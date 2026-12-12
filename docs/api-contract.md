@@ -1,0 +1,199 @@
+# Zero To LMS · API contract
+
+The front end calls one typed layer (`lib/api/index.ts`). Every function below maps to exactly one endpoint.
+Build the backend against this file; the UI does not change when the base URL is pointed at it.
+
+## Conventions
+
+- Base URL: `NEXT_PUBLIC_API_URL` (no trailing slash). All paths below are relative to it.
+- Transport: JSON in, JSON out. `content-type: application/json`, `accept: application/json`.
+- Auth: cookie session (`credentials: 'include'`). Unauthenticated calls get `401`.
+- Role rules are enforced server side: `/me/*` needs `STUDENT`, `/trainer/*` needs `TRAINER`, `/admin/*` needs `ADMIN`. Wrong role gets `403`.
+- Dates: ISO 8601 with offset, e.g. `2026-12-14T19:00:00+02:00`. Scores are numbers (`6.0`), percentages are 0-100 integers.
+- Ids: opaque strings.
+- Error body: `{ "message": "human readable", "code": "machine_code" }`.
+- Status codes: `400` bad request, `401` not signed in, `403` wrong role, `404` not found, `409` conflict (e.g. version already submitted), `422` validation, `500` server error.
+- Empty collections return `200` with empty arrays, never `null`. `null` is reserved for "no current value" fields such as `nextSession` or `currentTask`.
+
+## Student
+
+### GET /me/dashboard → `DashboardView`
+
+Response:
+```json
+{
+  "studentName": "يوسف عادل",
+  "trackName": "مسار المنتج",
+  "week": 3,
+  "weeks": 12,
+  "axisName": "محور التحقق من السوق",
+  "lastSubmissionAt": "2026-12-07T21:00:00+02:00",
+  "delta": 0.8,
+  "score": 6.0,
+  "tasksDone": 6,
+  "tasksTotal": 12,
+  "nextSession": { "id": "ses_005", "startsAt": "...", "minutes": 45, "coach": "م. سلمى", "title": "..." },
+  "currentTask": {
+    "id": "tsk_001", "week": 3, "title": "...", "brief": "...", "dueDays": 3,
+    "submissionsCount": 3, "gradedByTrainer": true, "progressPct": 50,
+    "steps": [{ "id": "stp_001", "text": "...", "done": true, "completedAt": "...", "progress": { "done": 3, "total": 5 } }]
+  },
+  "timeline": { "weeks": 12, "currentWeek": 3, "axisName": "محور المنتج", "axisCount": 6 },
+  "review": { "id": "rev_009", "at": "...", "score": 6.0, "quote": { "before": "...", "mark": "...", "after": "..." }, "points": 3, "coachName": "...", "coachRole": "..." },
+  "axes": [{ "id": "ax_market", "name": "فهم السوق", "score": 6.2 }]
+}
+```
+`score` is the mean of `axes[].score`. `delta` is this week's score minus the previous week's. `dueDays` is signed days from today (negative = late).
+
+### GET /me/tasks → `TasksView`
+
+```json
+{
+  "counts": { "open": 3, "late": 1, "back": 2, "reviewing": 1, "graded": 6 },
+  "groups": [
+    { "key": "open", "items": [{ "id": "tsk_001", "title": "...", "state": "open", "dueDays": 3, "hasDraft": true, "started": true, "returnedAt": null, "submittedAt": null, "score": null, "note": null, "isActive": true }] },
+    { "key": "back", "items": [] },
+    { "key": "reviewing", "items": [] }
+  ],
+  "detail": {
+    "id": "tsk_001", "week": 3, "axisName": "...", "title": "...", "dueDays": 3, "brief": "...",
+    "versions": [{ "id": "sub_014", "version": 3, "state": "draft", "savedAt": "...", "submittedAt": null, "score": null, "note": null, "missing": "ناقص مقابلة" }]
+  }
+}
+```
+`state` ∈ `open | reviewing | back | graded`. `versions[].state` ∈ `draft | reviewing | returned | graded`. `detail` is the current task; `null` when the student has no open task.
+
+### POST /me/tasks/{taskId}/submissions → `Submission`
+
+Request: `{ "summary": "one line describing this version" }`
+Response: `{ "id": "sub_015", "taskId": "tsk_001", "version": 4, "state": "reviewing", "summary": "...", "submittedAt": "..." }`
+Errors: `404` task not yours, `409` a version is already in review.
+
+### GET /me/sessions → `SessionsView`
+
+```json
+{
+  "upcoming": { "id": "ses_005", "startsAt": "...", "minutes": 45, "coach": "م. سلمى عبد الرحمن", "title": "...", "agenda": ["..."], "prepTask": "..." },
+  "past": [{ "id": "ses_004", "startsAt": "...", "title": "...", "coach": "م. سلمى", "minutes": 45, "hasNotes": true, "hasRecording": false, "score": 6.0 }]
+}
+```
+`upcoming` is `null` when nothing is booked. `past` is newest first.
+
+### GET /me/submissions → `SubmissionsView`
+
+```json
+{
+  "counts": { "all": 5, "reviewing": 1, "returned": 2, "graded": 2 },
+  "groups": [{ "taskId": "tsk_001", "taskTitle": "...", "dueAt": "...", "rows": [{ "id": "sub_014", "version": 3, "state": "draft", "summary": "...", "at": "...", "score": null, "hasNotes": false }] }]
+}
+```
+
+### GET /me/assessment → `AssessmentView`
+
+```json
+{
+  "score": 66, "outOf": 100,
+  "firstWeek": { "tasks": 4, "dueAt": "2026-12-16T23:59:00+02:00" },
+  "question": { "index": 7, "count": 18, "axis": "...", "text": "...", "secondsLeft": 760, "progressPct": 39,
+    "options": [{ "id": "o_1", "text": "...", "selected": true }] },
+  "axes": [{ "id": "dax_market", "name": "فهم السوق", "score": 80, "note": "...", "band": "high" }]
+}
+```
+`band` ∈ `low | mid | high`. Before the assessment is finished, return the current question and `score: 0`; after, return the last question with `secondsLeft: 0`.
+
+### POST /me/assessment/answers → `AssessmentView`
+
+Request: `{ "answers": [{ "questionId": "q_007", "optionId": "o_1" }] }`
+Response: the same `AssessmentView` shape with the answers applied (and the score once the last question is answered).
+Errors: `422` unknown question or option, `409` assessment already submitted.
+
+## Trainer
+
+### GET /trainer/queue → `TrainerQueueView`
+
+```json
+{ "trainerId": "usr_002", "items": [{ "id": "qi_001", "submissionId": "sub_021", "lateDays": 0, "submittedAt": "..." }] }
+```
+Oldest first. `lateDays` is days past the task due date at submission time.
+
+### GET /trainer/submissions/{submissionId} → `Submission`
+Full submission including `summary`, `note`, `score`, `savedAt`, `submittedAt`. `404` when it is not in this trainer's cohorts.
+
+### GET /trainer/submissions/{submissionId}/grade → `GradeView`
+Everything the grading screen renders.
+
+```json
+{
+  "submissionId": "sub_021", "studentName": "يوسف عادل", "taskTitle": "تعريف الشريحة", "version": 3,
+  "submittedAt": "...", "versionNote": "النسخة التالتة · بعد ملاحظاتك على تسليم 2",
+  "body": ["paragraph", "paragraph"],
+  "file": { "name": "تعريف-الشريحة-v3.pdf", "sizeKb": 240 },
+  "rubric": [{ "id": "rub_1", "name": "وضوح الفئة", "hint": "...", "score": 7 }],
+  "maxPerAxis": 10, "totalSoFar": 13, "maxTotal": 40
+}
+```
+`rubric[].score` is `null` until the trainer scores that criterion.
+
+### PATCH /trainer/submissions/{submissionId}/grade → `Submission`
+
+Request: `{ "score": 6.5, "note": "what to fix" }`
+Response: the updated `Submission` with `state: "graded"`.
+Errors: `422` score outside 0-10, `409` already graded by someone else.
+
+### GET /trainer/cohorts/{cohortId} → `CohortView`
+```json
+{
+  "cohortName": "دفعة ديسمبر 2026",
+  "students": [{ "id": "stu_001", "name": "يوسف عادل", "trackName": "مسار المنتج", "doneTasks": 3, "totalTasks": 4, "score": 6.0, "lateDays": 0, "lastActiveAt": "..." }],
+  "tracks": [{ "name": "مسار المنتج", "count": 5 }],
+  "needsAttention": 3
+}
+```
+`403` when the cohort is not the trainer's.
+
+## Admin
+
+### GET /admin/overview → `AdminOverviewView`
+
+```json
+{
+  "cohorts": [{ "id": "coh_2026_12", "name": "دفعة ديسمبر 2026", "students": 24, "week": 3, "weeks": 12 }],
+  "invoices": [{ "id": "inv_001", "amount": 4500, "currency": "EGP", "state": "paid", "issuedAt": "..." }],
+  "collected": 4500,
+  "outstanding": 9000
+}
+```
+`collected` and `outstanding` are sums over `invoices`; do not send them un-aggregated.
+
+### GET /admin/payments → `PaymentsView`
+```json
+{
+  "rows": [{ "id": "inv_001", "invoiceNo": "ZT-2026-0412", "studentName": "يوسف عادل", "cohortName": "دفعة ديسمبر 2026", "period": "فاتورة نوفمبر", "amount": 18000, "currency": "EGP", "state": "overdue", "issuedAt": "...", "dueAt": "...", "paidAt": null, "daysOverdue": 12 }],
+  "collected": 36000,
+  "outstanding": 36000,
+  "currency": "EGP"
+}
+```
+`state` ∈ `paid | due | overdue`. `collected` and `outstanding` are sums over `rows`.
+
+### GET /admin/cohorts → `AdminCohortRow[]`
+```json
+[{ "id": "coh_2026_12", "name": "ديسمبر 2026", "startsOn": "...", "status": "running", "week": 3, "weeks": 12, "seats": 12, "seatsTotal": 20, "collected": 36000, "outstanding": 36000, "currency": "EGP", "needsAttention": 3 }]
+```
+`status` ∈ `running | enrolling | finished`.
+
+## Mutations used by the UI
+
+| Screen | Action | Endpoint |
+| --- | --- | --- |
+| Task detail | upload a new version | `POST /me/tasks/{taskId}/submissions` |
+| Grading panel | approve score / send back | `PATCH /trainer/submissions/{submissionId}/grade` |
+| Assessment | answer the current question | `POST /me/assessment/answers` |
+
+They are called from `app/actions.ts` (server actions), which call `lib/api` like every read does.
+
+## Front-end wiring
+
+- Live by default in production. `NEXT_PUBLIC_API_MODE=mock` uses the mock adapter for design review; `NEXT_PUBLIC_API_MODE=live` forces the real API in development.
+- The mock lives in `lib/api/mock/` and is only imported from the development branch in `lib/api/index.ts`.
+- Mutations are exposed as typed functions today; wire them to server actions or route handlers when the backend lands.

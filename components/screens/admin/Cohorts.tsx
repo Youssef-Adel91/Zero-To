@@ -1,0 +1,24 @@
+import CohortRows from './CohortRows'
+import { countPhrase, fill, num, plural } from '@/lib/format'
+import { cohorts as t, common } from '@/lib/i18n'
+import type { AdminCohortRow } from '@/lib/types'
+
+const TRACK_COUNT = 3
+
+export default function Cohorts({ rows }: { rows: AdminCohortRow[] }) {
+  const students = rows.reduce((sum, row) => sum + row.seats, 0)
+  return (
+    <>
+      <div className="phead flex items-end gap-5">
+        <div>
+          <h1>{t.title}</h1>
+          <p>{fill(t.sub, { cohorts: plural(rows.length, { one: t.cohortCount.one, two: t.cohortCount.two, few: fill(t.cohortCount.few, { n: num(rows.length) }), many: fill(t.cohortCount.many, { n: num(rows.length) }) }), students: plural(students, { one: t.studentCount.one, two: t.studentCount.two, few: fill(t.studentCount.few, { n: num(students) }), many: fill(t.studentCount.many, { n: num(students) }) }), tracks: countPhrase(TRACK_COUNT, common.trackCount) })}</p>
+        </div>
+        <button className="btn ms-auto h-9 px-4 text-[12.5px]">{t.create}</button>
+      </div>
+      <div className="max-w-[1040px]">
+        <CohortRows rows={rows} />
+      </div>
+    </>
+  )
+}

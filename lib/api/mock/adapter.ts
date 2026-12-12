@@ -1,0 +1,87 @@
+/**
+ * Development mock behind the same interface as the live API.
+ * Only reached when NEXT_PUBLIC_API_MODE is not 'live' and NODE_ENV is not production.
+ */
+import type {
+  AdminOverviewView,
+  AdminCohortRow,
+  AssessmentView,
+  CohortView,
+  DashboardView,
+  PaymentsView,
+  GradeView,
+
+  SessionsView,
+  SubmissionsView,
+  Submission,
+  TasksView,
+  TrainerQueueView,
+} from '@/lib/types'
+import { adminCohortsView, adminOverview, assessmentView, cohortView, gradeView, paymentsView, sessionsView, studentHome, submissionsView, tasksView, trainerQueue } from './selectors'
+import { submissions } from './student'
+
+type DemoState = 'ready' | 'loading' | 'empty' | 'error'
+
+function demoState(): DemoState {
+  const state = process.env.NEXT_PUBLIC_DEMO_STATE
+  return state === 'loading' || state === 'empty' || state === 'error' ? state : 'ready'
+}
+
+async function load<T>(read: () => T): Promise<T> {
+  const state = demoState()
+  if (state === 'loading') return new Promise<T>(() => {})
+  if (state === 'error') throw new Error('api_error')
+  if (state === 'empty') return null as T
+  return read()
+}
+
+export const getDashboard = (): Promise<DashboardView> => load(studentHome)
+export const getTasks = (): Promise<TasksView> => load(tasksView)
+export const getSessions = (): Promise<SessionsView> => load(sessionsView)
+export const getSubmissions = (): Promise<SubmissionsView> => load(submissionsView)
+export const getAssessment = (): Promise<AssessmentView> => load(() => assessmentView())
+export const getQueue = (): Promise<TrainerQueueView> => load(trainerQueue)
+export const getOverview = (): Promise<AdminOverviewView> => load(adminOverview)
+export const getPayments = (): Promise<PaymentsView> => load(paymentsView)
+export const getCohorts = (): Promise<AdminCohortRow[]> => load(adminCohortsView)
+export const getCohort = (cohortId: string): Promise<CohortView> => load(() => cohortView(cohortId))
+
+export const getGrade = (submissionId: string): Promise<GradeView> => load(() => gradeView(submissionId))
+
+export async function getSubmission(submissionId: string): Promise<Submission> {
+  const found = submissions.find((item) => item.id === submissionId)
+  if (!found) throw new Error('not_found')
+  return found
+}
+
+export async function submitVersion(taskId: string, body: { summary: string }): Promise<Submission> {
+  const next = submissions.filter((item) => item.taskId === taskId)
+  const version = next.reduce((max, item) => Math.max(max, item.version), 0) + 1
+  return {
+    id: `sub_mock_${version}`,
+    taskId,
+    version,
+    state: 'reviewing',
+    summary: body.summary,
+    submittedAt: new Date().toISOString(),
+  }
+}
+
+export async function gradeSubmission(submissionId: string, body: { score: number; note: string }): Promise<Submission> {
+  const found = await getSubmission(submissionId)
+  return { ...found, state: 'graded', score: body.score, note: body.note }
+}
+
+export async function submitAssessment(body: { answers: { questionId: string; optionId: string }[] }): Promise<AssessmentView> {
+  const view = assessmentView()
+  return {
+    ...view,
+    question: {
+      ...view.question,
+      options: view.question.options.map((option) => ({
+        ...option,
+        selected: body.answers.some((answer) => answer.optionId === option.id),
+      })),
+    },
+  }
+}

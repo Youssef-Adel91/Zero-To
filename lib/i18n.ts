@@ -1,0 +1,58 @@
+/**
+ * One place that picks the active locale. Every screen imports its strings from
+ * here, so NEXT_PUBLIC_LOCALE=en builds the English version with the same
+ * components, keys and layout (dir flips to ltr).
+ */
+import arAdmin from '@/i18n/ar/admin'
+import arAssess from '@/i18n/ar/assess'
+import arCohort from '@/i18n/ar/cohort'
+import arCohorts from '@/i18n/ar/cohorts'
+import arCommon from '@/i18n/ar/common'
+import arDashboard from '@/i18n/ar/dashboard'
+import arGrade from '@/i18n/ar/grade'
+import arLanding from '@/i18n/ar/landing'
+import arPayments from '@/i18n/ar/payments'
+import arQueue from '@/i18n/ar/queue'
+import arResult from '@/i18n/ar/result'
+import arSessions from '@/i18n/ar/sessions'
+import arShell from '@/i18n/ar/shell'
+import arSubmissions from '@/i18n/ar/submissions'
+import arTasks from '@/i18n/ar/tasks'
+import arTheme from '@/i18n/ar/theme'
+import enAdmin from '@/i18n/en/admin'
+import enAssess from '@/i18n/en/assess'
+import enCohort from '@/i18n/en/cohort'
+import enCohorts from '@/i18n/en/cohorts'
+import enCommon from '@/i18n/en/common'
+import enDashboard from '@/i18n/en/dashboard'
+import enGrade from '@/i18n/en/grade'
+import enLanding from '@/i18n/en/landing'
+import enPayments from '@/i18n/en/payments'
+import enQueue from '@/i18n/en/queue'
+import enResult from '@/i18n/en/result'
+import enSessions from '@/i18n/en/sessions'
+import enShell from '@/i18n/en/shell'
+import enSubmissions from '@/i18n/en/submissions'
+import enTasks from '@/i18n/en/tasks'
+import enTheme from '@/i18n/en/theme'
+
+export const locale: 'ar' | 'en' = process.env.NEXT_PUBLIC_LOCALE === 'en' ? 'en' : 'ar'
+export const dir = locale === 'ar' ? 'rtl' : 'ltr'
+
+export const admin = locale === 'en' ? enAdmin : arAdmin
+export const assess = locale === 'en' ? enAssess : arAssess
+export const cohort = locale === 'en' ? enCohort : arCohort
+export const cohorts = locale === 'en' ? enCohorts : arCohorts
+export const common = locale === 'en' ? enCommon : arCommon
+export const dashboard = locale === 'en' ? enDashboard : arDashboard
+export const landing = locale === 'en' ? enLanding : arLanding
+
+export const grade = locale === 'en' ? enGrade : arGrade
+export const payments = locale === 'en' ? enPayments : arPayments
+export const queue = locale === 'en' ? enQueue : arQueue
+export const result = locale === 'en' ? enResult : arResult
+export const sessions = locale === 'en' ? enSessions : arSessions
+export const shell = locale === 'en' ? enShell : arShell
+export const submissions = locale === 'en' ? enSubmissions : arSubmissions
+export const tasks = locale === 'en' ? enTasks : arTasks
+export const theme = locale === 'en' ? enTheme : arTheme
