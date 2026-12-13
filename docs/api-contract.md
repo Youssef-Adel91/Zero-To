@@ -235,7 +235,7 @@ Errors: `422` with `code`:
   "reading": false
 }
 ```
-`state` ∈ `reading | done`. `reading` is true while any file is still being read; the screen hides the continue button until it is false.
+`state` ∈ `reading | done`. `reading` is true while any file is still being read; the screen hides the continue button until it is false and asks again every 1.2 s (`router.refresh()`) until it is.
 
 ### GET /assess/questions → `AssessQuestionView`
 
@@ -253,7 +253,7 @@ The question is built from the story, the files and the answers so far. `remaini
 Request: `{ "questionId": "q_3", "text": "free text", "unsure": false }`
 Response: `{ "question": AssessQuestionView, "finished": true }`
 `unsure: true` means the founder picked «مش متأكد من الإجابة»; it counts as an answer but not as a confident one.
-Errors: `422` unknown question.
+Errors: `422` (`unknown_question`) when the id is not the current question; the screen reloads the current one.
 
 ### DELETE /assess/answers/last → `AssessQuestionView`
 
@@ -269,7 +269,9 @@ Drops the last answer and returns the question it belonged to. Used by the back 
 ```
 `band` ∈ `above | below`. `above` shows the booking call to action; `below` shows the explicit message plus the basics track. Every gap carries a quote taken from the founder's words or one of their files, and `source` says which.
 
-### GET /assess/booking → `AssessBookingView`
+### GET /assess/booking?dayId={dayId} → `AssessBookingView`
+
+`dayId` is optional; without it the server picks the day of the booked slot, or the first sensible day. Slot ids are unique across days.
 
 ```json
 {
@@ -284,7 +286,8 @@ Drops the last answer and returns the question it belonged to. Used by the back 
 
 ### POST /assess/booking → `AssessBookingView`
 
-Request: `{ "slotId": "s_14" }`. Response is the same view with `booked` filled. Errors: `409` the slot was taken in the meantime.
+Request: `{ "slotId": "s_22_14" }`. Response is the same view with `booked` filled.
+Errors: `409` (`slot_taken`, «الميعاد ده اتحجز من شوية. اختار ميعاد تاني.») when someone took the slot in the meantime; `422` (`unknown_slot`). The form shows the message and keeps the founder on the step.
 
 ## AI surfaces
 

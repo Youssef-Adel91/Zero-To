@@ -4,7 +4,7 @@ const en: AssessFlowDict = {
   brandTag: 'Free business assessment',
   free: 'Free · no sign-up',
   minutes: 'Takes 4 minutes',
-  stepLabel: 'Step {n} of 4 · {name}',
+  stepLabel: 'Step {n} of {total} · {name}',
   step: { intro: 'Tell me about the business', analysis: 'Reading what you sent', questions: 'Questions built for you', result: 'The result', book: 'Book a call' },
 
   intro: {
@@ -46,6 +46,7 @@ const en: AssessFlowDict = {
     title: 'Reading what you sent',
     body: 'I pull numbers and claims out of the files and compare them with what you wrote. The next questions are built on what comes out here, which is why you do not see questions before the reading finishes.',
     filesLabel: 'Files',
+    noFiles: 'No files, so I am reading your words only. Expect a few more questions to cover what the files would have said.',
     filesMeta: '{files} · {questions} questions will come out of this',
     done: 'Done',
     reading: 'Reading',
@@ -114,6 +115,11 @@ const en: AssessFlowDict = {
     bookedTitle: 'Booked',
     bookedBody: 'The confirmation and the call link are on their way by email. To move it, reply to that email.',
     bookedBack: 'Back to the report',
+    bookError: {
+      no_slot: 'Pick a time first.',
+      slot_taken: 'Someone just took that time. Pick another one.',
+      book_failed: 'The booking did not go through. Try again in a moment.',
+    },
     pick: 'Pick a time first.',
   },
 }

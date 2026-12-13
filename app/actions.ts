@@ -13,7 +13,7 @@ import {
   submitVersion,
   uploadFile,
 } from '@/lib/api'
-import type { AssessFileRef, AssessStartErrorCode, AssessStartState, UploadErrorCode, UploadResult } from '@/lib/types'
+import type { AssessBookState, AssessFileRef, AssessStartErrorCode, AssessStartState, UploadErrorCode, UploadResult } from '@/lib/types'
 import { checkUpload } from '@/lib/uploads'
 
 /** Mutations live here and call the same typed layer the screens read from. */
@@ -93,18 +93,33 @@ export async function answerAssessmentAction(formData: FormData) {
   const questionId = String(formData.get('questionId') ?? '')
   const text = String(formData.get('text') ?? '')
   const unsure = formData.get('unsure') === 'on'
-  const result = await answerAssessment({ questionId, text, unsure })
-  redirect(result.finished ? '/assess/result' : '/assess/questions')
+  let finished = false
+  try {
+    finished = (await answerAssessment({ questionId, text, unsure })).finished
+  } catch (error) {
+    // 422: the question moved on (e.g. a second tab). Reload the current one.
+    if (!(error instanceof ApiError && error.status === 422)) throw error
+  }
+  revalidatePath('/assess/questions')
+  redirect(finished ? '/assess/result' : '/assess/questions')
 }
 
 export async function backAssessmentAction() {
   await backAssessment()
+  revalidatePath('/assess/questions')
   redirect('/assess/questions')
 }
 
-export async function bookAssessmentAction(formData: FormData) {
+/** Step 5. A 409 (slot taken meanwhile) comes back to the form as a code. */
+export async function bookAssessmentAction(_previous: AssessBookState, formData: FormData): Promise<AssessBookState> {
   const slotId = String(formData.get('slotId') ?? '')
-  if (slotId) await bookAssessment(slotId)
+  if (!slotId) return { error: 'no_slot' }
+  try {
+    await bookAssessment(slotId)
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) return { error: 'slot_taken' }
+    return { error: 'book_failed' }
+  }
   revalidatePath('/assess/book')
   redirect('/assess/book')
 }

@@ -5,8 +5,10 @@ import { getAssessmentBooking } from '@/lib/api'
 
 export const metadata: Metadata = { title: 'احجز مقابلة مجانية' }
 
-export default async function AssessBookPage() {
-  const view = await getAssessmentBooking()
+export default async function AssessBookPage({ searchParams }: { searchParams: { day?: string } }) {
+  const view = await getAssessmentBooking(searchParams.day)
   if (!view) return <Empty />
-  return <AssessBooking view={view} />
+  const day = view.days.find((item) => item.selected)?.id ?? ''
+  // A new day resets the picked time.
+  return <AssessBooking key={day} view={view} />
 }

@@ -172,9 +172,9 @@ export async function getAssessmentResult(): Promise<AssessResultView> {
 }
 
 /** Step 5: the slots and the booking summary. */
-export async function getAssessmentBooking(): Promise<AssessBookingView> {
-  if (useMock) return (await mock()).getAssessmentBooking()
-  return http.get<AssessBookingView>('/assess/booking')
+export async function getAssessmentBooking(dayId?: string): Promise<AssessBookingView> {
+  if (useMock) return (await mock()).getAssessmentBooking(dayId)
+  return http.get<AssessBookingView>(dayId ? `/assess/booking?dayId=${encodeURIComponent(dayId)}` : '/assess/booking')
 }
 
 export async function bookAssessment(slotId: string): Promise<AssessBookingView> {

@@ -3,6 +3,7 @@ import { fill, num } from '@/lib/format'
 import { assessFlow as t } from '@/lib/i18n'
 import type { AssessAnalysisView } from '@/lib/types'
 import AssessFrame from './Frame'
+import RefreshWhile from './RefreshWhile'
 
 export default function AssessAnalysis({ view }: { view: AssessAnalysisView }) {
   const pages = view.files.length
@@ -22,6 +23,7 @@ export default function AssessAnalysis({ view }: { view: AssessAnalysisView }) {
         </>
       }
     >
+      <RefreshWhile active={view.reading} />
       <div>
         <h1 className="text-[26px] font-bold tracking-[-.4px] leading-[1.35]">{t.analysis.title}</h1>
         <p className="text-[13px] text-muted leading-[1.95] mt-2 max-w-[660px]">{t.analysis.body}</p>
@@ -37,6 +39,9 @@ export default function AssessAnalysis({ view }: { view: AssessAnalysisView }) {
           </div>
 
           <div className="mt-3 flex flex-col gap-2">
+            {view.files.length === 0 ? (
+              <p className="text-[12px] text-muted leading-[1.9] border border-dashed border-line rounded-[11px] px-[13px] py-[11px]">{t.analysis.noFiles}</p>
+            ) : null}
             {view.files.map((file) => (
               <div key={file.id} className="flex items-start gap-3 border border-line rounded-[11px] px-[13px] py-[11px]">
                 <span className="text-[10px] font-bold text-muted bg-chip border border-linesoft rounded-[6px] px-[6px] py-[3px] shrink-0">

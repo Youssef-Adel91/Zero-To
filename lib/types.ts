@@ -599,6 +599,13 @@ export interface AssessStartState {
   error: AssessStartErrorCode | null
 }
 
+/** Why booking failed; the screen maps each code to its i18n line. */
+export type AssessBookErrorCode = 'no_slot' | 'slot_taken' | 'book_failed'
+
+export interface AssessBookState {
+  error: AssessBookErrorCode | null
+}
+
 /** The next question, and whether the last one was just answered. */
 export interface AssessAnswerResult {
   question: AssessQuestionView

@@ -8,5 +8,6 @@ export const metadata: Metadata = { title: 'أسئلة على مقاسك' }
 export default async function AssessQuestionsPage() {
   const view = await getAssessmentQuestion()
   if (!view) return <Empty />
-  return <AssessQuestion view={view} />
+  // Keyed by question so the answer box starts empty on every question.
+  return <AssessQuestion key={view.id} view={view} />
 }

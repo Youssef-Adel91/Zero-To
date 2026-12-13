@@ -116,7 +116,7 @@ export const startAssessment = (input: AssessStartInput): Promise<{ id: string }
 export const getAssessmentAnalysis = (): Promise<AssessAnalysisView> => load(funnel.getAnalysis)
 export const getAssessmentQuestion = (): Promise<AssessQuestionView> => load(funnel.getQuestion)
 export const getAssessmentResult = (): Promise<AssessResultView> => load(funnel.getResult)
-export const getAssessmentBooking = (): Promise<AssessBookingView> => load(funnel.getBooking)
+export const getAssessmentBooking = (dayId?: string): Promise<AssessBookingView> => load(() => funnel.getBooking(dayId))
 
 export function answerAssessment(input: AssessAnswerInput): Promise<AssessAnswerResult> {
   return load(() => funnel.answerAssessment(input))
