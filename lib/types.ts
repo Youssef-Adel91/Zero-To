@@ -364,6 +364,8 @@ export interface SessionView {
   title: string
   agenda: string[]
   prepTask: string | null
+  /** Meeting link, https only; null until the admin sets one. */
+  joinUrl: string | null
 }
 
 export interface SessionsView {
@@ -401,6 +403,7 @@ export interface AssessmentView {
   /** What the result screen offers next. */
   firstWeek: { tasks: number; dueAt: string }
   question: {
+    id: string
     index: number
     count: number
     axis: string
@@ -707,11 +710,14 @@ export interface AiAssistantView {
 
 export interface AiCoachView {
   studentName: string
+  /** The submission the draft was built on; null when the queue is empty. */
+  submissionId: string | null
   taskTitle: string
   meta: string
   quote: { text: string; source: string }
   criteria: { id: string; text: string; state: 'clear' | 'missing'; note: string }[]
-  draft: { score: string; text: string }
+  /** suggestedScore is 0 to 10, only when every criterion already has a score. */
+  draft: { score: string; text: string; suggestedScore: number | null }
   note: AiMessageView
   trace: AiTrace
 }
@@ -722,6 +728,44 @@ export interface AiAdminView {
   summary: { body: string; foot: string }
   actions: { id: string; initials: string; title: string; body: string }[]
   trace: AiTrace
+}
+
+// ---- Cohort mates, account, admin tools ----
+
+export interface PeersView {
+  cohortName: string
+  peers: { id: string; name: string; initials: string; submitted: number; isMe: boolean }[]
+  trainers: { id: string; name: string; initials: string; title: string }[]
+}
+
+export interface AccountView {
+  name: string
+  /** null in the demo, where nobody signs in. */
+  email: string | null
+}
+
+export interface CreateCohortInput {
+  sourceId: string
+  name: string
+  startsOn: string
+}
+
+export type FormErrorCode =
+  | 'invalid_name' | 'invalid_start' | 'name_taken' | 'cohort_not_found'
+  | 'user_not_found' | 'is_admin' | 'has_submissions' | 'failed'
+
+export interface FormState {
+  error: FormErrorCode | null
+  done?: boolean
+}
+
+// ---- Task submission form ----
+
+export type SubmitTaskErrorCode = 'summary_missing' | 'version_in_review' | 'file_too_large' | 'unsupported_type' | 'failed'
+
+export interface SubmitTaskState {
+  error: SubmitTaskErrorCode | null
+  sent?: boolean
 }
 
 // ---- Sign-in ----

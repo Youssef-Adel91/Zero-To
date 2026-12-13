@@ -5,6 +5,7 @@
  */
 import { decideAsk } from '@/lib/ai/policy'
 import type {
+  AccountView,
   AdminCohortRow,
   AdminOverviewView,
   AiAdminView,
@@ -22,10 +23,12 @@ import type {
   AssessmentAnswersInput,
   AssessmentView,
   CohortView,
+  CreateCohortInput,
   DashboardView,
   GradeInput,
   GradeView,
   PaymentsView,
+  PeersView,
   Role,
   SessionsView,
   ShellViewer,
@@ -35,7 +38,8 @@ import type {
   TasksView,
   TrainerQueueView,
 } from '@/lib/types'
-import { rpc } from './rpc'
+import { supabaseServer } from '@/lib/supabase/server'
+import { rpc, toApiError } from './rpc'
 import { ensureVisitor, readVisitor } from './visitor'
 
 export { uploadFile } from './uploads'
@@ -49,6 +53,20 @@ export const getTasks = () => rpc<TasksView>('me_tasks')
 export const getSessions = () => rpc<SessionsView>('me_sessions')
 export const getSubmissions = () => rpc<SubmissionsView>('me_submissions')
 export const getAssessment = () => rpc<AssessmentView>('me_assessment')
+export const getPeers = () => rpc<PeersView>('me_peers')
+
+/** Name from the profile, email from the auth session. */
+export async function getAccount(): Promise<AccountView> {
+  const client = supabaseServer()
+  const { data: auth } = await client.auth.getUser()
+  if (!auth.user) throw toApiError({ code: 'PGRST301', message: 'unauthenticated' })
+  const { data } = await client.from('profiles').select('full_name').eq('id', auth.user.id).maybeSingle()
+  return { name: data?.full_name ?? '', email: auth.user.email ?? null }
+}
+
+export function updateName(name: string) {
+  return rpc<{ fullName: string }>('me_update_name', { p_full_name: name })
+}
 
 export function submitVersion(taskId: string, body: SubmitVersionInput) {
   return rpc<Submission>('me_submit_version', { p_task_id: taskId, p_summary: body.summary, p_file_id: body.fileId })
@@ -83,6 +101,18 @@ export function getCohort(cohortId: string) {
 export const getOverview = () => rpc<AdminOverviewView>('admin_overview')
 export const getPayments = () => rpc<PaymentsView>('admin_payments')
 export const getCohorts = () => rpc<AdminCohortRow[]>('admin_cohorts')
+
+export function createCohort(input: CreateCohortInput) {
+  return rpc<{ id: string; name: string }>('admin_create_cohort', {
+    p_source: input.sourceId,
+    p_name: input.name,
+    p_starts_on: input.startsOn,
+  })
+}
+
+export function assignTrainer(cohortId: string, email: string) {
+  return rpc<{ trainerId: string; sessionsAssigned: number }>('admin_assign_trainer', { p_cohort: cohortId, p_email: email })
+}
 
 // ---- Public assessment funnel ----
 

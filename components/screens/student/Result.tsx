@@ -1,4 +1,5 @@
 import Flow from '@/components/Flow'
+import Link from 'next/link'
 import { fill, num, weekdayDate } from '@/lib/format'
 import { result as t } from '@/lib/i18n'
 import type { AssessmentView } from '@/lib/types'
@@ -45,8 +46,8 @@ export default function Result({ view, firstDueAt, firstWeekTasks }: { view: Ass
         </div>
 
         <div className="mt-7.5 flex items-center gap-3">
-          <button className="btn h-11 px-5.5 text-13.5">{t.start}</button>
-          <button className="btn btn-ghost h-11 px-4 text-12.5">{t.review}</button>
+          <Link href="/student" className="btn h-11 px-5.5 text-13.5">{t.start}</Link>
+          <Link href="/student/assess" className="btn btn-ghost h-11 px-4 text-12.5">{t.review}</Link>
           <div className="ms-auto text-12 text-muted leading-1.8 text-end">
             {fill(t.nextTitle, { n: num(firstWeekTasks) })}
             <br />

@@ -10,6 +10,7 @@ import { authEnabled } from '@/lib/supabase/env'
 import { http } from './client'
 import type { UploadScope } from './supabase/uploads'
 import type {
+  AccountView,
   AdminCohortRow,
   AiAdminView,
   AiAskInput,
@@ -27,10 +28,12 @@ import type {
   AssessmentAnswersInput,
   AssessmentView,
   CohortView,
+  CreateCohortInput,
   DashboardView,
   GradeInput,
   GradeView,
   PaymentsView,
+  PeersView,
   Role,
   SessionsView,
   ShellViewer,
@@ -107,6 +110,24 @@ export async function getAssessment(): Promise<AssessmentView> {
   return http.get<AssessmentView>('/me/assessment')
 }
 
+export async function getPeers(): Promise<PeersView> {
+  if (useMock) return (await mock()).getPeers()
+  if (useSupabase) return (await supabase()).getPeers()
+  return http.get<PeersView>('/me/peers')
+}
+
+export async function getAccount(): Promise<AccountView> {
+  if (useMock) return (await mock()).getAccount()
+  if (useSupabase) return (await supabase()).getAccount()
+  return http.get<AccountView>('/me/account')
+}
+
+export async function updateName(name: string): Promise<{ fullName: string }> {
+  if (useMock) return (await mock()).updateName(name)
+  if (useSupabase) return (await supabase()).updateName(name)
+  return http.patch<{ fullName: string }>('/me/profile', { fullName: name })
+}
+
 export async function submitAssessment(body: AssessmentAnswersInput): Promise<AssessmentView> {
   if (useMock) return (await mock()).submitAssessment(body)
   if (useSupabase) return (await supabase()).submitAssessment(body)
@@ -159,6 +180,20 @@ export async function getCohorts(): Promise<AdminCohortRow[]> {
   if (useMock) return (await mock()).getCohorts()
   if (useSupabase) return (await supabase()).getCohorts()
   return http.get<AdminCohortRow[]>('/admin/cohorts')
+}
+
+/** A new cohort copied from an existing one: programme and sessions, no people. */
+export async function createCohort(input: CreateCohortInput): Promise<{ id: string; name: string }> {
+  if (useMock) return (await mock()).createCohort(input)
+  if (useSupabase) return (await supabase()).createCohort(input)
+  return http.post<{ id: string; name: string }>('/admin/cohorts', input)
+}
+
+/** Makes an existing account the cohort's trainer and gives it the cohort's unstaffed sessions. */
+export async function assignTrainer(cohortId: string, email: string): Promise<{ trainerId: string; sessionsAssigned: number }> {
+  if (useMock) return (await mock()).assignTrainer(cohortId, email)
+  if (useSupabase) return (await supabase()).assignTrainer(cohortId, email)
+  return http.post<{ trainerId: string; sessionsAssigned: number }>(`/admin/cohorts/${cohortId}/trainers`, { email })
 }
 
 // ---- Uploads ----

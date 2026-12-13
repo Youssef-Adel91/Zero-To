@@ -61,7 +61,9 @@ where extract(dow from d) between 0 and 4
 on conflict (starts_at) do nothing;
 ```
 
-Before real students join, rename or replace the demo cohort and its tasks from the Table Editor, and set `auto_enroll` on the cohort new sign-ups should join.
+Before real students join, make your own cohort from the demo one on `/admin/cohorts` (it copies the programme with new dates) or edit it in the Table Editor, then set `auto_enroll` on the cohort new sign-ups should join and turn it off on the demo cohort. Coaches sign up like anyone, then an admin assigns them on `/admin/cohorts`.
+
+Session join links live in `sessions.join_url` (https only). Set them in the Table Editor; the student's session card shows the Join button once a link is there.
 
 ## Types
 

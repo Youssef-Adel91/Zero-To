@@ -47,7 +47,9 @@ export type Database = {
     }
     Views: { [_ in never]: never }
     Functions: {
+      admin_assign_trainer: { Args: { p_cohort: string; p_email: string }; Returns: Json }
       admin_cohorts: { Args: NoArgs; Returns: Json }
+      admin_create_cohort: { Args: { p_name: string; p_source: string; p_starts_on: string }; Returns: Json }
       admin_insights: { Args: NoArgs; Returns: Json }
       admin_overview: { Args: NoArgs; Returns: Json }
       admin_payments: { Args: NoArgs; Returns: Json }
@@ -68,11 +70,13 @@ export type Database = {
       me_assistant: { Args: NoArgs; Returns: Json }
       me_assistant_ask: { Args: { p_conversation: string; p_decision: string; p_text: string }; Returns: Json }
       me_dashboard: { Args: NoArgs; Returns: Json }
+      me_peers: { Args: NoArgs; Returns: Json }
       me_sessions: { Args: NoArgs; Returns: Json }
       me_shell: { Args: NoArgs; Returns: Json }
       me_submissions: { Args: NoArgs; Returns: Json }
       me_submit_version: { Args: { p_file_id?: string; p_summary: string; p_task_id: string }; Returns: Json }
       me_tasks: { Args: NoArgs; Returns: Json }
+      me_update_name: { Args: { p_full_name: string }; Returns: Json }
       trainer_assistant: { Args: NoArgs; Returns: Json }
       trainer_cohort: { Args: { p_cohort?: string }; Returns: Json }
       trainer_grade: { Args: { p_id: string; p_note: string; p_return?: boolean; p_score: number }; Returns: Json }

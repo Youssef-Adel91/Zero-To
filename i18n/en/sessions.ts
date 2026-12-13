@@ -7,7 +7,7 @@ const en: SessionsDict = {
   none: 'No session booked yet',
   upcoming: {
     who: '{coach} · {clock} · {minutes} min · online',
-    join: 'Join the session', cal: 'Add to calendar', prep: 'Prepare {task} first',
+    join: 'Join the session', noLink: 'The session link shows here before it starts', cal: 'Add to calendar', prep: 'Prepare {task} first',
   },
   pastTitle: 'Past sessions',
   pastMeta: '{coach} · {minutes} min',

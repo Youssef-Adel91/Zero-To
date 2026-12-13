@@ -1,4 +1,5 @@
 import Icon from '@/components/icons'
+import Link from 'next/link'
 import AssistantPanel from './AssistantPanel'
 import { ai } from '@/lib/i18n'
 import { num } from '@/lib/format'
@@ -14,7 +15,7 @@ export default function StudentAssistant({ view }: { view: AiStudentView }) {
           <h1>{task.title}</h1>
           <p>{task.meta}</p>
         </div>
-        <button className="btn btn-ghost btn-sm ms-auto" type="button">{ai.student.deliver}</button>
+        <Link href="/student/tasks" className="btn btn-ghost btn-sm ms-auto">{ai.student.deliver}</Link>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-135-65 items-start">

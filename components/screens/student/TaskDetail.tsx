@@ -2,6 +2,7 @@ import { dayMonth, dayMonthClock, fill, num, score } from '@/lib/format'
 import { dueText } from '@/lib/due'
 import StatusChip, { type ChipKind } from '@/components/ui/StatusChip'
 import { tasks as t } from '@/lib/i18n'
+import TaskSubmit from './TaskSubmit'
 import type { TaskVersionView, TasksView } from '@/lib/types'
 
 type Detail = NonNullable<TasksView['detail']>
@@ -21,7 +22,7 @@ function versionMeta(version: TaskVersionView): string {
 }
 
 export default function TaskDetail({ detail }: { detail: Detail }) {
-  const draft = detail.versions.find((version) => version.state === 'draft')
+  const latest = detail.versions.reduce<TaskVersionView | undefined>((top, version) => (!top || version.version > top.version ? version : top), undefined)
   return (
     <div className="card overflow-hidden">
       <div className="dhead">
@@ -44,15 +45,15 @@ export default function TaskDetail({ detail }: { detail: Detail }) {
               </div>
               <div className="r2">{versionMeta(version)}</div>
             </div>
-            {version.state === 'draft' ? <button className="btn h-8 px-3.5 text-11.5">{t.detail.cta}</button> : null}
             {version.score !== undefined && version.score !== null ? <span className="text-13 font-bold"><bdi>{score(version.score)}</bdi></span> : null}
           </div>
         ))}
       </div>
 
-      <div className="dact">
-        {draft ? <button className="btn btn-ghost h-8.5 px-3.5 text-12">{t.detail.edit}</button> : null}
-        <span className="hint">{t.detail.hint}</span>
+      <div className="dact block">
+        {latest?.state === 'reviewing' ? <p className="text-12.5 text-muted">{t.submit.inReview}</p>
+          : latest?.state === 'graded' ? <p className="text-12.5 text-muted">{t.submit.graded}</p>
+          : <TaskSubmit taskId={detail.id} />}
       </div>
     </div>
   )

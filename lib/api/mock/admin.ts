@@ -26,7 +26,7 @@ export const todayOps = { done: 12, total: 20, lateStudents: 3 }
 export const adminStudents = { active: 12, total: 20, inactiveFiveDays: 3 }
 export const adminLate = { count: 7, tasks: 4, oldestDays: 4 }
 export const adminActions = [
-  { id: 'act_001', title: '3 طلاب مفتحوش المنصة من 5 أيام', meta: 'يوسف عادل · نور مصطفى · كريم رشاد — آخر دخول 8 ديسمبر', cta: 'ابعت تذكير' },
-  { id: 'act_002', title: 'فاتورتين مستحقتين من نوفمبر', meta: '2 طالب · 36,000 جنيه · متأخرين 12 يوم', cta: 'افتح المدفوعات' },
-  { id: 'act_003', title: 'جلسة يوم 16 ديسمبر من غير مرشد', meta: 'الدفعة ب · مسار التصميم · 6 طلاب', cta: 'عيّن مرشد' },
+  { id: 'inactive_students', title: '3 طلاب مفتحوش المنصة من 5 أيام', meta: 'يوسف عادل · نور مصطفى · كريم رشاد — آخر دخول 8 ديسمبر', cta: 'افتح الدفعات' },
+  { id: 'overdue_invoices', title: 'فاتورتين مستحقتين من نوفمبر', meta: '2 طالب · 36,000 جنيه · متأخرين 12 يوم', cta: 'افتح المدفوعات' },
+  { id: 'session_mock_16', title: 'جلسة يوم 16 ديسمبر من غير مرشد', meta: 'الدفعة ب · مسار التصميم · 6 طلاب', cta: 'عيّن مرشد' },
 ]

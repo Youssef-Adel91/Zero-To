@@ -1,4 +1,5 @@
 import Icon from '@/components/icons'
+import Link from 'next/link'
 import Kpi from '@/components/ui/Kpi'
 import CurrentTaskCard from './CurrentTaskCard'
 import TimelineCard from './TimelineCard'
@@ -26,7 +27,7 @@ export default function Dashboard({ view }: { view: HomeView }) {
             })}
           </p>
         </div>
-        <button className="btn ms-auto">{d.cta} <Icon name="arrow" size={16} /></button>
+        <Link href="/student/tasks" className="btn ms-auto">{d.cta} <Icon name="arrow" size={16} /></Link>
       </div>
 
       <div className="grid grid-cols-2 gap-3.5">

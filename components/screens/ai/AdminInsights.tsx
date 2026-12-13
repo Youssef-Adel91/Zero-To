@@ -1,4 +1,5 @@
 import TraceLine from './TraceLine'
+import PrintButton from '@/components/ui/PrintButton'
 import { ai } from '@/lib/i18n'
 import type { AiAdminView } from '@/lib/types'
 
@@ -11,7 +12,7 @@ export default function AdminInsights({ view }: { view: AiAdminView }) {
           <h1>{ai.admin.title}</h1>
           <p>{view.meta}</p>
         </div>
-        <button className="btn btn-ghost btn-sm ms-auto" type="button">{ai.admin.export}</button>
+        <PrintButton label={ai.admin.export} className="btn btn-ghost btn-sm ms-auto" />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 max-w-1040">
@@ -55,7 +56,6 @@ export default function AdminInsights({ view }: { view: AiAdminView }) {
                   <b className="block text-12 font-semibold leading-1.5">{action.title}</b>
                   <p className="text-11 text-muted leading-1.85 mt-0.5">{action.body}</p>
                 </div>
-                <button className="ms-auto text-11 font-semibold text-teal-deep shrink-0" type="button">{ai.admin.open}</button>
               </div>
             ))}
           </div>

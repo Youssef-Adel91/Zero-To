@@ -1,0 +1,62 @@
+import type { PortalDict } from '@/i18n/ar/portal'
+
+const en: PortalDict = {
+  settings: {
+    sub: 'Your name as your coach and cohort see it, and the email you sign in with.',
+    nameLabel: 'Name',
+    emailLabel: 'Email',
+    emailDemo: 'Nobody signs in on the demo',
+    save: 'Save name',
+    saved: 'Saved.',
+    signOutTitle: 'Sign out',
+    signOutBody: 'You sign out on this device only.',
+  },
+  peers: {
+    sub: 'Your classmates in {cohort} and your coaches.',
+    trainersTitle: 'Coaches',
+    peersTitle: 'Students',
+    submitted: '{n} tasks handed in',
+    none: 'Nobody has joined the cohort yet.',
+    me: 'You',
+    noCohort: 'You are not enrolled in a cohort yet.',
+  },
+  reports: {
+    sub: 'Where you stand today. Print it or save it as a PDF.',
+    print: 'Print report',
+    scoreTitle: 'Overall level',
+    scoreOf: 'out of 10',
+    tasks: '{done} of {total} tasks done',
+    axesTitle: 'Axes',
+    gradedTitle: 'Graded submissions',
+    noGraded: 'Nothing has been graded yet.',
+    version: 'Version {n}',
+  },
+  cohortForm: {
+    title: 'New cohort',
+    lead: 'Copied from an existing cohort: axes, tasks, rubric and sessions, with every date moved to the new start. Students and coaches are not copied.',
+    source: 'Copy from',
+    name: 'Cohort name',
+    startsOn: 'Start date',
+    submit: 'Create cohort',
+    done: 'Cohort created.',
+  },
+  trainerForm: {
+    title: 'Assign a coach',
+    lead: 'The coach needs an account first. It becomes a coach account and takes the cohort’s sessions that have no coach.',
+    cohort: 'Cohort',
+    email: 'Coach email',
+    submit: 'Assign',
+    done: 'Assigned.',
+  },
+  errors: {
+    invalid_name: 'The name must be 2 to 80 characters.',
+    invalid_start: 'The start date must be today or later.',
+    name_taken: 'A cohort with this name already exists.',
+    cohort_not_found: 'That cohort does not exist.',
+    user_not_found: 'No account has this email. Ask the coach to sign up first.',
+    is_admin: 'This is an admin account and can’t become a coach here.',
+    has_submissions: 'This student account has submissions and can’t become a coach.',
+    failed: 'Something went wrong. Try again.',
+  },
+}
+export default en

@@ -11,6 +11,22 @@ const ar = {
     meta: { draft: 'آخر حفظ {at} · {missing}', reviewing: 'اترفعت {at}', returned: '{at} · «{note}»', graded: '{at}' },
     cta: 'ارفعها', edit: 'عدّل المسودة', hint: 'النسخة الجديدة بتبدأ من آخر مسودة',
   },
+  submit: {
+    title: 'ارفع نسخة',
+    summary: 'اكتب في سطرين إيه اللي في النسخة دي',
+    file: 'ملف (اختياري)',
+    send: 'ابعتها للمراجعة',
+    sent: 'اتبعتت. هتوصلك المراجعة هنا.',
+    inReview: 'نسختك تحت المراجعة دلوقتي. تقدر ترفع نسخة جديدة بعد ما المرشدة ترد.',
+    graded: 'المهمة دي اتقيّمت خلاص.',
+    errors: {
+      summary_missing: 'اكتب سطر يوصف النسخة دي.',
+      version_in_review: 'فيه نسخة لسه بتتراجع. استنى الرد عليها.',
+      file_too_large: 'الملف أكبر من 10 ميجا.',
+      unsupported_type: 'نوع الملف ده مش مقبول.',
+      failed: 'ما اتبعتتش، جرّب تاني.',
+    },
+  },
 }
 export default ar
 export type TasksDict = typeof ar

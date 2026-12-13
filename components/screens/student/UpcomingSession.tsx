@@ -2,6 +2,22 @@ import { clock, dayMonth, fill, num } from '@/lib/format'
 import { sessions as t } from '@/lib/i18n'
 import type { SessionView } from '@/lib/types'
 
+/** One-event calendar file, built in the page so no server route is needed. */
+function icsHref(session: SessionView): string {
+  const stamp = (date: Date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+  const start = new Date(session.startsAt)
+  const end = new Date(start.getTime() + session.minutes * 60_000)
+  const text = (value: string) => value.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, ' ')
+  const lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Zero To//Sessions//AR', 'BEGIN:VEVENT',
+    `UID:${session.id}@zero-to`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`,
+    `SUMMARY:${text(session.title)}`,
+    ...(session.joinUrl ? [`URL:${session.joinUrl}`] : []),
+    'END:VEVENT', 'END:VCALENDAR',
+  ]
+  return `data:text/calendar;charset=utf-8,${encodeURIComponent(lines.join('\r\n'))}`
+}
+
 export default function UpcomingSession({ session }: { session: SessionView }) {
   const [day, month] = dayMonth(session.startsAt).split(' ')
   return (
@@ -25,8 +41,12 @@ export default function UpcomingSession({ session }: { session: SessionView }) {
             ))}
           </div>
           <div className="flex gap-2 mt-4.5 items-center">
-            <button className="btn h-9.5 px-4.5 text-12.5">{t.upcoming.join}</button>
-            <button className="btn btn-ghost h-9.5 px-3.5 text-12.5">{t.upcoming.cal}</button>
+            {session.joinUrl ? (
+              <a href={session.joinUrl} target="_blank" rel="noopener noreferrer" className="btn h-9.5 px-4.5 text-12.5">{t.upcoming.join}</a>
+            ) : (
+              <button type="button" disabled title={t.upcoming.noLink} className="btn h-9.5 px-4.5 text-12.5 opacity-42">{t.upcoming.join}</button>
+            )}
+            <a href={icsHref(session)} download="zero-to-session.ics" className="btn btn-ghost h-9.5 px-3.5 text-12.5">{t.upcoming.cal}</a>
             {session.prepTask ? <span className="text-11.5 text-muted ms-3.5">{fill(t.upcoming.prep, { task: session.prepTask })}</span> : null}
           </div>
         </div>

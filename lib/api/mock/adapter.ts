@@ -2,6 +2,7 @@
  * Development mock behind the same interface as the live API.
  * Only reached when NEXT_PUBLIC_API_MODE is not 'live' and NODE_ENV is not production.
  */
+import type { AccountView, CreateCohortInput, PeersView } from '@/lib/types'
 import type {
   AdminOverviewView,
   AiAdminView,
@@ -41,6 +42,7 @@ import * as funnel from './assess'
 import * as uploads from './uploads'
 import { aiAdmin, aiCoach, aiStudent } from './ai'
 import * as assistant from './assistant'
+import * as extras from './extras'
 
 type DemoState = 'ready' | 'loading' | 'empty' | 'error'
 
@@ -69,6 +71,11 @@ export const getOverview = (): Promise<AdminOverviewView> => load(adminOverview)
 export const getPayments = (): Promise<PaymentsView> => load(paymentsView)
 export const getCohorts = (): Promise<AdminCohortRow[]> => load(adminCohortsView)
 export const getCohort = (cohortId: string): Promise<CohortView> => load(() => cohortView(cohortId))
+export const getPeers = (): Promise<PeersView> => load(() => extras.peers)
+export const getAccount = (): Promise<AccountView> => load(() => extras.account)
+export const updateName = async (name: string) => ({ fullName: name })
+export const createCohort = async (input: CreateCohortInput) => extras.createCohort(input)
+export const assignTrainer = async (_cohortId: string, _email: string) => extras.assignTrainer()
 
 export const getGrade = (submissionId: string): Promise<GradeView> => load(() => gradeView(submissionId))
 
@@ -94,7 +101,7 @@ export async function submitVersion(taskId: string, body: SubmitVersionInput): P
 
 export async function gradeSubmission(submissionId: string, body: GradeInput): Promise<Submission> {
   const found = await getSubmission(submissionId)
-  return { ...found, state: 'graded', score: body.score, note: body.note }
+  return { ...found, state: body.returnToStudent ? 'returned' : 'graded', score: body.score, note: body.note }
 }
 
 export async function submitAssessment(body: AssessmentAnswersInput): Promise<AssessmentView> {

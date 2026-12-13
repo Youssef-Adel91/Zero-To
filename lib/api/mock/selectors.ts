@@ -236,6 +236,7 @@ export function sessionsView(now: Date = new Date()): SessionsView {
           title: next.title,
           agenda: next.agenda ?? [],
           prepTask: next.taskId ? studentDb.tasks.find((task) => task.id === next.taskId)?.title ?? null : null,
+          joinUrl: null,
         }
       : null,
     past: sorted
@@ -297,6 +298,7 @@ export function assessmentView(): AssessmentView {
     outOf: assessment.outOf,
     firstWeek: { tasks: firstWeekTaskCount(), dueAt: nextDueAt() },
     question: {
+      id: assessment.question.id,
       index: assessment.question.index,
       count: assessment.questionCount,
       axis: assessment.question.axis,

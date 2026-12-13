@@ -14,7 +14,17 @@ import {
   submitVersion,
   uploadFile,
 } from '@/lib/api'
-import type { AiAskState, AssessBookState, AssessFileRef, AssessStartErrorCode, AssessStartState, UploadErrorCode, UploadResult } from '@/lib/types'
+import type {
+  AiAskState,
+  AssessBookState,
+  AssessFileRef,
+  AssessStartErrorCode,
+  AssessStartState,
+  SubmitTaskErrorCode,
+  SubmitTaskState,
+  UploadErrorCode,
+  UploadResult,
+} from '@/lib/types'
 import { checkUpload } from '@/lib/uploads'
 
 /** Mutations live here and call the same typed layer the screens read from. */
@@ -23,23 +33,54 @@ export async function gradeSubmissionAction(submissionId: string, formData: Form
   const note = String(formData.get('note') ?? '')
   const scores = formData.getAll('score').map((value) => Number(value)).filter((value) => Number.isFinite(value))
   const score = scores.length ? scores.reduce((sum, value) => sum + value, 0) / scores.length : 0
-  await gradeSubmission(submissionId, { score, note })
+  const returnToStudent = formData.get('intent') === 'return'
+  await gradeSubmission(submissionId, { score, note, returnToStudent })
   revalidatePath('/trainer')
   revalidatePath(`/trainer/grade/${submissionId}`)
+  redirect('/trainer')
 }
 
-export async function submitVersionAction(taskId: string, formData: FormData) {
-  const summary = String(formData.get('summary') ?? '')
-  const fileId = String(formData.get('fileId') ?? '') || undefined
-  await submitVersion(taskId, { summary, fileId })
+const SUBMIT_CODES: SubmitTaskErrorCode[] = ['summary_missing', 'version_in_review', 'file_too_large', 'unsupported_type']
+
+/** A new version of a task: a summary and, optionally, one file uploaded on the way. */
+export async function submitVersionAction(taskId: string, _previous: SubmitTaskState, formData: FormData): Promise<SubmitTaskState> {
+  const summary = String(formData.get('summary') ?? '').trim()
+  if (!summary) return { error: 'summary_missing' }
+  const file = formData.get('file')
+  try {
+    let fileId: string | undefined
+    if (file instanceof File && file.size > 0) {
+      const rejected = checkUpload(file)
+      if (rejected === 'file_too_large' || rejected === 'unsupported_type') return { error: rejected }
+      fileId = (await uploadFile(file, 'task')).id
+    }
+    await submitVersion(taskId, { summary, fileId })
+  } catch (error) {
+    const code = error instanceof ApiError ? SUBMIT_CODES.find((item) => item === error.code) : undefined
+    return { error: code ?? 'failed' }
+  }
   revalidatePath('/student/tasks')
+  revalidatePath('/student/submissions')
   revalidatePath('/student')
+  return { error: null, sent: true }
 }
 
 export async function submitAssessmentAction(questionId: string, formData: FormData) {
   const optionId = String(formData.get('optionId') ?? '')
-  await submitAssessment({ answers: [{ questionId, optionId }] })
+  if (!optionId) redirect('/student/assess')
+  let finished = false
+  try {
+    const view = await submitAssessment({ answers: [{ questionId, optionId }] })
+    // The view moves to the next unanswered question; once none is left it stays on the last one, answered.
+    finished = view.question.options.some((option) => option.selected)
+  } catch (error) {
+    // 409: already submitted (a second tab). The result is the right place.
+    if (!(error instanceof ApiError && error.status === 409)) throw error
+    finished = true
+  }
   revalidatePath('/student/assess')
+  revalidatePath('/student/result')
+  redirect(finished ? '/student/result' : '/student/assess')
 }
 
 // ---- Uploads ----

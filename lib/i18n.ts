@@ -8,6 +8,7 @@ import arAi from '@/i18n/ar/ai'
 import arAssess from '@/i18n/ar/assess'
 import arAssessFlow from '@/i18n/ar/assessFlow'
 import arAuth from '@/i18n/ar/auth'
+import arPortal from '@/i18n/ar/portal'
 import arCohort from '@/i18n/ar/cohort'
 import arCohorts from '@/i18n/ar/cohorts'
 import arCommon from '@/i18n/ar/common'
@@ -28,6 +29,7 @@ import enAi from '@/i18n/en/ai'
 import enAssess from '@/i18n/en/assess'
 import enAssessFlow from '@/i18n/en/assessFlow'
 import enAuth from '@/i18n/en/auth'
+import enPortal from '@/i18n/en/portal'
 import enCohort from '@/i18n/en/cohort'
 import enCohorts from '@/i18n/en/cohorts'
 import enCommon from '@/i18n/en/common'
@@ -52,6 +54,7 @@ export const ai = locale === 'en' ? enAi : arAi
 export const assess = locale === 'en' ? enAssess : arAssess
 export const assessFlow = locale === 'en' ? enAssessFlow : arAssessFlow
 export const auth = locale === 'en' ? enAuth : arAuth
+export const portal = locale === 'en' ? enPortal : arPortal
 export const cohort = locale === 'en' ? enCohort : arCohort
 export const cohorts = locale === 'en' ? enCohorts : arCohorts
 export const common = locale === 'en' ? enCommon : arCommon

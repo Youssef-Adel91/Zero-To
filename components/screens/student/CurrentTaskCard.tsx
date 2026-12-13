@@ -1,4 +1,5 @@
 import Icon from '@/components/icons'
+import Link from 'next/link'
 import { fill, num, pct, dayMonth } from '@/lib/format'
 import { dueText } from '@/lib/due'
 import { dashboard as d } from '@/lib/i18n'
@@ -21,7 +22,7 @@ function stepNote(step: Task['steps'][number]): string {
 export default function CurrentTaskCard({ task }: { task: Task | null }) {
   return (
     <div className="card">
-      <div className="card-h"><h2>{d.task.title}</h2><span className="more">{d.task.more}</span></div>
+      <div className="card-h"><h2>{d.task.title}</h2><Link href="/student/tasks" className="more">{d.task.more}</Link></div>
       {!task ? (
         <div className="p-4.5 text-12.5 text-muted">{d.task.none}</div>
       ) : (
@@ -48,7 +49,7 @@ export default function CurrentTaskCard({ task }: { task: Task | null }) {
           <div className="flex items-center gap-3 mt-4">
             <div className="bar"><i style={{ width: pct(task.progressPct) }} /></div>
             <div className="text-12 font-semibold text-teal-deep"><bdi>{pct(task.progressPct)}</bdi> {d.task.pctLabel}</div>
-            <button className="btn btn-ghost btn-sm">{d.task.upload}</button>
+            <Link href="/student/tasks" className="btn btn-ghost btn-sm">{d.task.upload}</Link>
           </div>
         </div>
       )}

@@ -1,4 +1,5 @@
 import StatusChip from '@/components/ui/StatusChip'
+import Link from 'next/link'
 import { dayMonthClock, fill, initials, num } from '@/lib/format'
 import { daysPhrase, hoursPhrase } from '@/lib/due'
 import { queue as t } from '@/lib/i18n'
@@ -29,9 +30,9 @@ export default function QueueList({ items }: { items: TrainerQueueView['items'] 
           </div>
           <StatusChip kind="due" label={waiting(item)} />
           <span className="w-27.5 flex-none text-11.5 text-muted text-end"><bdi>{dayMonthClock(item.submittedAt)}</bdi></span>
-          <button className={index === 0 ? 'btn h-8.5 px-4 text-12.5' : 'btn btn-ghost h-8.5 px-4 text-12.5'}>
+          <Link href={`/trainer/grade/${item.submissionId}`} className={index === 0 ? 'btn h-8.5 px-4 text-12.5' : 'btn btn-ghost h-8.5 px-4 text-12.5'}>
             {t.grade}
-          </button>
+          </Link>
         </div>
       ))}
     </div>

@@ -73,11 +73,28 @@ Errors: `404` task not yours, `409` a version is already in review.
 
 ```json
 {
-  "upcoming": { "id": "ses_005", "startsAt": "...", "minutes": 45, "coach": "م. سلمى عبد الرحمن", "title": "...", "agenda": ["..."], "prepTask": "..." },
+  "upcoming": { "id": "ses_005", "startsAt": "...", "minutes": 45, "coach": "م. سلمى عبد الرحمن", "title": "...", "agenda": ["..."], "prepTask": "...", "joinUrl": "https://..." },
   "past": [{ "id": "ses_004", "startsAt": "...", "title": "...", "coach": "م. سلمى", "minutes": 45, "hasNotes": true, "hasRecording": false, "score": 6.0 }]
 }
 ```
-`upcoming` is `null` when nothing is booked. `past` is newest first.
+`upcoming` is `null` when nothing is booked. `past` is newest first. `joinUrl` is an https meeting link or `null` until one is set.
+
+### GET /me/peers → `PeersView`
+
+```json
+{
+  "cohortName": "دفعة ديسمبر 2026",
+  "peers": [{ "id": "...", "name": "نور مصطفى", "initials": "نم", "submitted": 2, "isMe": false }],
+  "trainers": [{ "id": "...", "name": "م. سلمى عبد الرحمن", "initials": "سع", "title": "مدربة · منتج" }]
+}
+```
+Students in the caller's cohort with how many tasks each handed in. Never scores or feedback.
+
+### GET /me/account → `AccountView`
+`{ "name": "يوسف عادل", "email": "..." }`. `email` is `null` where nobody signs in (the demo).
+
+### PATCH /me/profile → `{ "fullName": "..." }`
+Request: `{ "fullName": "يوسف عادل" }`. Errors: `422 invalid_name` outside 2 to 80 characters. The role can't be changed here.
 
 ### GET /me/submissions → `SubmissionsView`
 
@@ -136,8 +153,8 @@ Everything the grading screen renders.
 
 ### PATCH /trainer/submissions/{submissionId}/grade → `Submission`
 
-Request: `{ "score": 6.5, "note": "what to fix" }`
-Response: the updated `Submission` with `state: "graded"`.
+Request: `{ "score": 6.5, "note": "what to fix", "returnToStudent": false }`
+Response: the updated `Submission` with `state: "graded"`, or `state: "returned"` when `returnToStudent` is true (the student then submits a new version).
 Errors: `422` score outside 0-10, `409` already graded by someone else.
 
 ### GET /trainer/cohorts/{cohortId} → `CohortView`
@@ -164,6 +181,12 @@ Errors: `422` score outside 0-10, `409` already graded by someone else.
 }
 ```
 `collected` and `outstanding` are sums over `invoices`; do not send them un-aggregated.
+
+### POST /admin/cohorts → `{ "id": "...", "name": "..." }`
+Request: `{ "sourceId": "coh_...", "name": "دفعة مارس", "startsOn": "2027-03-01" }`. Copies the source cohort's axes, tasks, steps, rubric and sessions, moving every date by the gap between the start dates. No students, trainers, submissions or invoices. Errors: `404 cohort_not_found`, `422 invalid_name` / `invalid_start` (before today), `409 name_taken`.
+
+### POST /admin/cohorts/{cohortId}/trainers → `{ "trainerId": "...", "sessionsAssigned": 3 }`
+Request: `{ "email": "coach@..." }`. The account must exist. It becomes a trainer, joins the cohort, leaves any student enrollment, and takes the cohort's upcoming sessions that have no trainer. Errors: `404 user_not_found`, `409 is_admin`, `409 has_submissions`.
 
 ### GET /admin/payments → `PaymentsView`
 ```json
@@ -313,7 +336,7 @@ Request: `{ "conversationId": "conv_…", "text": "اشرحلي الخطوة 3" 
 Errors: `422` (`empty_message`), `404` (`unknown_conversation`), `409` (`conversation_capped`, «المحادثة دي وصلت لحدها. ابدأ محادثة جديدة أو اسأل المرشدة.»).
 
 ### GET /trainer/assistant → `AiCoachView`
-The submission under review, the criteria, the assistant's draft feedback and its suggested score, and `trace`. The draft is never sent on its own; the trainer edits and sends.
+The submission under review (`submissionId`, `null` when the queue is empty), the criteria, the assistant's draft feedback with `draft.suggestedScore` (0 to 10, or `null` until every criterion is scored), and `trace`. The draft is never sent on its own; the trainer edits and sends.
 
 ### GET /admin/insights → `AiAdminView`
 The weekly numbers, the assistant's summary, the suggested interventions and `trace`. Every figure in the summary must come from the cohort data returned with it.
@@ -329,8 +352,12 @@ The weekly numbers, the assistant's summary, the suggested interventions and `tr
 | Assessment funnel | start with a story and files | `POST /assess/sessions` |
 | Assessment funnel | answer, go back, book | `POST /assess/answers`, `DELETE /assess/answers/last`, `POST /assess/booking` |
 | Task assistant | ask a question | `POST /me/assistant/messages` |
+| Coach draft | send the edited draft, or send it back | `PATCH /trainer/submissions/{submissionId}/grade` |
+| Settings | change display name | `PATCH /me/profile` |
+| Admin cohorts | new cohort from an existing one | `POST /admin/cohorts` |
+| Admin cohorts | assign a coach | `POST /admin/cohorts/{cohortId}/trainers` |
 
-They are called from `app/actions.ts` (server actions), which call `lib/api` like every read does.
+They are called from `app/actions.ts` and `app/admin-actions.ts` (server actions), which call `lib/api` like every read does.
 
 ## Front-end wiring
 

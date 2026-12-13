@@ -61,6 +61,7 @@ export const aiStudent: AiStudentView = {
 
 export const aiCoach: AiCoachView = {
   studentName: 'أحمد سيد',
+  submissionId: 'sub_021',
   taskTitle: 'تحديد شريحة العميل',
   meta: 'أحمد سيد · الأسبوع 3 · اتسلّم النهاردة 9:12 ص',
   quote: {
@@ -74,6 +75,7 @@ export const aiCoach: AiCoachView = {
   ],
   draft: {
     score: '68/100 مقترح',
+    suggestedScore: 6.8,
     text: 'أحمد، الشريحة عندك محددة كويس (عدد الكراسي + الوجع بالفلوس)، وده أقوى جزء في التسليم. اللي ناقص: مين اللي بياخد قرار الشراء، صاحب العيادة ولا مدير الحسابات؟ من غير النقطة دي الخطة التسويقية هتضرب في الفراغ. جرّب تكتبها في سطر واحد وتسلّم تاني.',
   },
   note: {

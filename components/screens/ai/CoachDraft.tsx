@@ -1,5 +1,6 @@
 import Icon from '@/components/icons'
 import TraceLine from './TraceLine'
+import CoachSend from './CoachSend'
 import { ai } from '@/lib/i18n'
 import type { AiCoachView } from '@/lib/types'
 
@@ -12,7 +13,6 @@ export default function CoachDraft({ view }: { view: AiCoachView }) {
           <h1>{view.taskTitle}</h1>
           <p>{view.meta}</p>
         </div>
-        <button className="btn btn-ghost btn-sm ms-auto" type="button">{ai.coach.previous}</button>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-130-70 items-start">
@@ -54,14 +54,12 @@ export default function CoachDraft({ view }: { view: AiCoachView }) {
           </div>
 
           <div className="p-4">
-            <div className="border border-line rounded-11 bg-chip p-3">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-10 font-bold bg-lime text-lime-ink rounded-5 px-1.5 py-0.5">{ai.coach.draftLabel}</span>
-                <span className="text-10.5 text-muted">{ai.coach.draftState}</span>
-                <span className="ms-auto text-10.5 font-bold text-muted"><bdi>{view.draft.score}</bdi></span>
-              </div>
-              <p className="text-12 leading-1.95">{view.draft.text}</p>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-10 font-bold bg-lime text-lime-ink rounded-5 px-1.5 py-0.5">{ai.coach.draftLabel}</span>
+              <span className="text-10.5 text-muted">{ai.coach.draftState}</span>
+              <span className="ms-auto text-10.5 font-bold text-muted"><bdi>{view.draft.score}</bdi></span>
             </div>
+            <CoachSend view={view} />
 
             <div className="mt-3 rounded-11 px-3.25 py-2.5 text-12 leading-1.9 bg-surface border border-line">
               <span className="block text-10 font-bold text-faint mb-1">{ai.coach.assistantWho}</span>
@@ -70,8 +68,6 @@ export default function CoachDraft({ view }: { view: AiCoachView }) {
           </div>
 
           <div className="px-4 pb-4 flex flex-col gap-2">
-            <button className="btn btn-ghost h-9.5 text-12.5" type="button">{ai.coach.edit}</button>
-            <button className="btn h-9.5 text-12.5" type="button">{ai.coach.send}</button>
             <div className="text-10.5 text-faint leading-1.7 mt-1">{ai.coach.foot}</div>
             <TraceLine trace={view.trace} />
           </div>

@@ -50,7 +50,7 @@ export default function GradePanel({ view }: { view: GradeView }) {
           className="w-full border border-line rounded-10 p-3 text-12.5 bg-surface text-ink resize-none" />
         <div className="flex gap-2 mt-3">
           <button type="submit" className="btn h-9 px-4 text-12.5">{t.approve}</button>
-          <button type="submit" className="btn btn-ghost h-9 px-4 text-12.5">{t.sendBack}</button>
+          <button type="submit" name="intent" value="return" className="btn btn-ghost h-9 px-4 text-12.5">{t.sendBack}</button>
         </div>
       </div>
     </form>

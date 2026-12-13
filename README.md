@@ -105,3 +105,5 @@ tailwind.config.ts   design tokens: colour, type scale, spacing, radius, widths,
 
 - A real model behind the assistant. Replies come from a fixed set picked by `lib/ai/policy.ts`; the trace, cap and handoff are real. See `docs/backend.md`.
 - Payments. `/admin/payments` reads invoices from the database; nothing charges anyone, and invoices are added by hand for now.
+- Email reminders to inactive students. They need SMTP set up in Supabase first; the admin action opens the cohorts screen instead.
+- Editing a cohort's tasks and sessions from the app. A new cohort is copied from an existing one; changes go through the Supabase Table Editor. The session join link is the `join_url` column on `sessions`.

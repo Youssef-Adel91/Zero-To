@@ -5,7 +5,7 @@ const ar = {
   none: 'مفيش جلسة قادمة محددة',
   upcoming: {
     who: '{coach} · {clock} · {minutes} دقيقة · أونلاين',
-    join: 'انضم للجلسة', cal: 'أضف للتقويم', prep: 'جهّز {task} قبلها',
+    join: 'انضم للجلسة', noLink: 'لينك الجلسة هيظهر هنا قبلها', cal: 'أضف للتقويم', prep: 'جهّز {task} قبلها',
   },
   pastTitle: 'جلسات فاتت',
   pastMeta: '{coach} · {minutes} دقيقة',

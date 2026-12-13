@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import PrintButton from '@/components/ui/PrintButton'
 import { fill, num } from '@/lib/format'
 import { assessFlow as t } from '@/lib/i18n'
 import type { AssessResultView } from '@/lib/types'
@@ -22,7 +23,7 @@ export default function AssessResult({ view }: { view: AssessResultView }) {
           {above ? (
             <>
               <Link href="/assess/book" className="btn h-10.5 px-5.5 text-13">{t.result.bookCta}</Link>
-              <button className="btn btn-ghost h-10.5 px-4.5 text-12.5" type="button">{t.result.reportCta}</button>
+              <PrintButton label={t.result.reportCta} className="btn btn-ghost h-10.5 px-4.5 text-12.5" />
             </>
           ) : (
             <>

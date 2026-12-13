@@ -34,7 +34,7 @@ function meterText(role: Role, viewer: ShellViewer) {
 export default function Sidebar({ role, viewer, active }: { role: Role; viewer: ShellViewer; active: NavKey | null }) {
   const meter = meterText(role, viewer)
   return (
-    <aside className="w-shell shrink-0 bg-surface border-e border-line flex flex-col px-4 pt-5.5 pb-4">
+    <aside className="w-shell shrink-0 print:hidden bg-surface border-e border-line flex flex-col px-4 pt-5.5 pb-4">
       <Link href={`/${role === 'student' ? 'student' : role}`} className="flex items-center gap-2.5 px-1.5 pb-4.5">
         <Mark />
         <span className="font-bold text-17 tracking-neg-0.3 [direction:ltr]">Zero To</span>

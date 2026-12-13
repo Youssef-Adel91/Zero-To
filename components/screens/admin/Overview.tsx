@@ -1,4 +1,5 @@
 import Kpi from '@/components/ui/Kpi'
+import PrintButton from '@/components/ui/PrintButton'
 import ActionList from './ActionList'
 import { countPhrase, fill, num } from '@/lib/format'
 import { daysPhrase } from '@/lib/due'
@@ -16,7 +17,7 @@ export default function Overview({ view }: { view: AdminOverviewView }) {
           <h1>{t.overview.title}</h1>
           <p>{fill(t.overview.sub, { cohort: cohort?.name ?? '', students: countPhrase(view.students.active, common.studentCount), tracks: countPhrase(view.cohorts.length, common.trackCount), actions: num(view.actions.length) })}</p>
         </div>
-        <button className="btn btn-ghost ms-auto h-9 px-4 text-12.5">{t.overview.report}</button>
+        <PrintButton label={t.overview.report} className="btn btn-ghost ms-auto h-9 px-4 text-12.5" />
       </div>
       <div className="max-w-1040 flex flex-col gap-4">
         <div className="grid grid-cols-3 gap-3.5">

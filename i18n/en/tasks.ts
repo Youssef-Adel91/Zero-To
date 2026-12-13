@@ -13,5 +13,21 @@ const en: TasksDict = {
     meta: { draft: 'saved {at} · {missing}', reviewing: 'submitted {at}', returned: '{at} · “{note}”', graded: '{at}' },
     cta: 'Upload it', edit: 'Edit the draft', hint: 'A new version starts from the last draft',
   },
+  submit: {
+    title: 'Submit a version',
+    summary: 'Say in two lines what this version has',
+    file: 'File (optional)',
+    send: 'Send for review',
+    sent: 'Sent. The review will show up here.',
+    inReview: 'Your version is under review. You can send a new one after the mentor replies.',
+    graded: 'This task is already graded.',
+    errors: {
+      summary_missing: 'Write a line describing this version.',
+      version_in_review: 'A version is still under review. Wait for the reply.',
+      file_too_large: 'The file is over 10 MB.',
+      unsupported_type: 'That file type is not accepted.',
+      failed: 'It did not go through. Try again.',
+    },
+  },
 }
 export default en
