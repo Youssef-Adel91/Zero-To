@@ -17,16 +17,20 @@ import type {
   AssessResultView,
   AssessStartInput,
   AdminOverviewView,
+  AssessmentAnswersInput,
   AssessmentView,
   CohortView,
   DashboardView,
+  GradeInput,
   GradeView,
   PaymentsView,
   SessionsView,
   SubmissionsView,
   Submission,
+  SubmitVersionInput,
   TasksView,
   TrainerQueueView,
+  UploadedFile,
 } from '@/lib/types'
 
 export { ApiError } from './client'
@@ -51,7 +55,7 @@ export async function getTasks(): Promise<TasksView> {
   return http.get<TasksView>('/me/tasks')
 }
 
-export async function submitVersion(taskId: string, body: { summary: string }): Promise<Submission> {
+export async function submitVersion(taskId: string, body: SubmitVersionInput): Promise<Submission> {
   if (useMock) return (await mock()).submitVersion(taskId, body)
   return http.post<Submission>(`/me/tasks/${taskId}/submissions`, body)
 }
@@ -71,7 +75,7 @@ export async function getAssessment(): Promise<AssessmentView> {
   return http.get<AssessmentView>('/me/assessment')
 }
 
-export async function submitAssessment(body: { answers: { questionId: string; optionId: string }[] }): Promise<AssessmentView> {
+export async function submitAssessment(body: AssessmentAnswersInput): Promise<AssessmentView> {
   if (useMock) return (await mock()).submitAssessment(body)
   return http.post<AssessmentView>('/me/assessment/answers', body)
 }
@@ -91,7 +95,7 @@ export async function getSubmission(submissionId: string): Promise<Submission> {
   return http.get<Submission>(`/trainer/submissions/${submissionId}`)
 }
 
-export async function gradeSubmission(submissionId: string, body: { score: number; note: string }): Promise<Submission> {
+export async function gradeSubmission(submissionId: string, body: GradeInput): Promise<Submission> {
   if (useMock) return (await mock()).gradeSubmission(submissionId, body)
   return http.patch<Submission>(`/trainer/submissions/${submissionId}/grade`, body)
 }
@@ -114,6 +118,20 @@ export async function getPayments(): Promise<PaymentsView> {
 export async function getCohorts(): Promise<AdminCohortRow[]> {
   if (useMock) return (await mock()).getCohorts()
   return http.get<AdminCohortRow[]>('/admin/cohorts')
+}
+
+// ---- Uploads ----
+
+/**
+ * POST /uploads: one binary file as multipart/form-data under the field `file`.
+ * Returns the stored file; later requests refer to it by id. Rejects with
+ * ApiError 413 (too large), 415 (type not allowed) or 422 (no file).
+ */
+export async function uploadFile(file: File): Promise<UploadedFile> {
+  if (useMock) return (await mock()).uploadFile(file)
+  const body = new FormData()
+  body.append('file', file, file.name)
+  return http.postForm<UploadedFile>('/uploads', body)
 }
 
 // ---- Public assessment funnel: no auth, no role ----

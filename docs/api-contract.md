@@ -6,13 +6,13 @@ Build the backend against this file; the UI does not change when the base URL is
 ## Conventions
 
 - Base URL: `NEXT_PUBLIC_API_URL` (no trailing slash). All paths below are relative to it.
-- Transport: JSON in, JSON out. `content-type: application/json`, `accept: application/json`.
+- Transport: JSON in, JSON out. `content-type: application/json`, `accept: application/json`. The one exception is `POST /uploads`, which takes `multipart/form-data`.
 - Auth: cookie session (`credentials: 'include'`). Unauthenticated calls get `401`.
 - Role rules are enforced server side: `/me/*` needs `STUDENT`, `/trainer/*` needs `TRAINER`, `/admin/*` needs `ADMIN`. Wrong role gets `403`.
 - Dates: ISO 8601 with offset, e.g. `2026-12-14T19:00:00+02:00`. Scores are numbers (`6.0`), percentages are 0-100 integers.
 - Ids: opaque strings.
 - Error body: `{ "message": "human readable", "code": "machine_code" }`.
-- Status codes: `400` bad request, `401` not signed in, `403` wrong role, `404` not found, `409` conflict (e.g. version already submitted), `422` validation, `500` server error.
+- Status codes: `400` bad request, `401` not signed in, `403` wrong role, `404` not found, `409` conflict (e.g. version already submitted), `413` file too large, `415` file type not allowed, `422` validation, `500` server error.
 - Empty collections return `200` with empty arrays, never `null`. `null` is reserved for "no current value" fields such as `nextSession` or `currentTask`.
 
 ## Student
@@ -65,7 +65,7 @@ Response:
 
 ### POST /me/tasks/{taskId}/submissions → `Submission`
 
-Request: `{ "summary": "one line describing this version" }`
+Request: `{ "summary": "one line describing this version", "fileId": "upl_7f3a" }` (`fileId` optional, from `POST /uploads`)
 Response: `{ "id": "sub_015", "taskId": "tsk_001", "version": 4, "state": "reviewing", "summary": "...", "submittedAt": "..." }`
 Errors: `404` task not yours, `409` a version is already in review.
 
@@ -182,6 +182,32 @@ Errors: `422` score outside 0-10, `409` already graded by someone else.
 ```
 `status` ∈ `running | enrolling | finished`.
 
+## Uploads
+
+### POST /uploads → `UploadedFile`
+
+The only binary endpoint. One file per request.
+
+- Request: `multipart/form-data` with one field, `file`.
+- Auth: none for the public funnel (the upload is tied to the visitor's assessment cookie); the student and trainer surfaces send their session cookie as usual.
+- Limits: at most **10 MB** per file (`UPLOAD_MAX_KB` = 10240 in `lib/uploads.ts`) and at most **6 files** per assessment session.
+- Allowed types (`UPLOAD_TYPES` in `lib/uploads.ts`): `application/pdf`, `image/png`, `image/jpeg`, `image/webp`, `text/csv`, `text/plain`, `application/vnd.ms-excel`, and the Office Open XML types for `.xlsx`, `.docx`, `.pptx`. The server checks the bytes, not only the extension.
+
+Response:
+```json
+{ "id": "upl_7f3a", "name": "deck.pdf", "sizeKb": 2458, "mimeType": "application/pdf" }
+```
+
+Errors (Arabic `message`, stable `code`):
+
+| Status | `code` | `message` |
+| --- | --- | --- |
+| `413` | `file_too_large` | الملف أكبر من ١٠ ميجا. صغّره أو ابعت جزء منه. |
+| `415` | `unsupported_type` | نوع الملف ده مش مدعوم. ابعت PDF أو صورة أو Excel أو Word أو PowerPoint. |
+| `422` | `file_missing` | مفيش ملف في الطلب. |
+
+The front end sends the file from a server action (`uploadFileAction` in `app/actions.ts`), which receives the `FormData`, checks the same limits and forwards the file to this endpoint. Next's server action body limit is raised to 11 MB in `next.config.mjs` for that reason.
+
 ## Public assessment funnel
 
 No auth, no role. One session per visitor, kept server side and keyed by cookie; every call below reads or advances that session.
@@ -190,11 +216,14 @@ No auth, no role. One session per visitor, kept server side and keyed by cookie;
 
 Request:
 ```json
-{ "story": "six to eight lines about the business", "files": [{ "name": "deck.pdf", "sizeKb": 2458 }] }
+{ "story": "six to eight lines about the business", "files": [{ "id": "upl_7f3a" }] }
 ```
-`files` is metadata only: the browser reads names and sizes and posts them with the story. Binary upload is out of scope for this contract; if the backend wants the bytes, add a separate upload endpoint and return its ids in `files[]`.
+`files[]` takes ids returned by `POST /uploads`. For backward compatibility the older metadata form is still accepted: `[{ "name": "deck.pdf", "sizeKb": 2458 }]`. `files` may be empty: the reader then works from the story alone.
 
-Errors: `422` story shorter than three lines.
+Errors: `422` with `code`:
+- `story_too_short`: fewer than three non-empty lines. Message: «اكتب ٣ سطور على الأقل عشان نقدر نبني عليها أسئلة.»
+- `too_many_files`: more than six files.
+- `unknown_upload`: an id that `POST /uploads` did not return for this visitor.
 
 ### GET /assess/analysis → `AssessAnalysisView`
 
@@ -275,6 +304,7 @@ The weekly numbers, the assistant's summary, and the suggested interventions. Ev
 | Task detail | upload a new version | `POST /me/tasks/{taskId}/submissions` |
 | Grading panel | approve score / send back | `PATCH /trainer/submissions/{submissionId}/grade` |
 | Assessment | answer the current question | `POST /me/assessment/answers` |
+| Assessment funnel | upload one file | `POST /uploads` |
 | Assessment funnel | start with a story and files | `POST /assess/sessions` |
 | Assessment funnel | answer, go back, book | `POST /assess/answers`, `DELETE /assess/answers/last`, `POST /assess/booking` |
 
@@ -284,4 +314,4 @@ They are called from `app/actions.ts` (server actions), which call `lib/api` lik
 
 - Live by default in production. `NEXT_PUBLIC_API_MODE=mock` uses the mock adapter for design review; `NEXT_PUBLIC_API_MODE=live` forces the real API in development.
 - The mock lives in `lib/api/mock/` and is only imported from the development branch in `lib/api/index.ts`.
-- Mutations are exposed as typed functions today; wire them to server actions or route handlers when the backend lands.
+- Every mutation goes through a server action in `app/actions.ts`, which calls `lib/api` and revalidates the paths it changed.

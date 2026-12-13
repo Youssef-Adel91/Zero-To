@@ -1,30 +1,28 @@
 'use client'
 
 import { useState } from 'react'
+import { useFormState } from 'react-dom'
 import { startAssessmentAction } from '@/app/actions'
-import Icon from '@/components/icons'
 import { fill, num } from '@/lib/format'
 import { assessFlow as t } from '@/lib/i18n'
+import type { AssessStartState } from '@/lib/types'
 import AssessFrame from './Frame'
 import Submit from './Submit'
+import UploadBox from './UploadBox'
+import { useUploads } from './useUploads'
 
-interface Attached {
-  name: string
-  sizeKb: number
-}
+/** Same rule the API enforces with a 422. */
+const MIN_LINES = 3
+const INITIAL: AssessStartState = { error: null }
 
 export default function AssessIntro() {
   const [story, setStory] = useState('')
-  const [files, setFiles] = useState<Attached[]>([])
-  const [error, setError] = useState('')
+  const [short, setShort] = useState(false)
+  const [state, action] = useFormState(startAssessmentAction, INITIAL)
+  const uploads = useUploads()
 
-  function attach(list: FileList | null) {
-    if (!list) return
-    const next = Array.from(list).map((file) => ({ name: file.name, sizeKb: Math.max(1, Math.round(file.size / 1024)) }))
-    setFiles((current) => [...current, ...next].slice(0, 6))
-  }
-
-  const lines = story.trim() ? story.trim().split(/\n+/).length : 0
+  const lines = story.split('\n').filter((line) => line.trim()).length
+  const error = short ? t.intro.short : state.error ? t.intro.startError[state.error] : ''
 
   return (
     <AssessFrame
@@ -34,7 +32,8 @@ export default function AssessIntro() {
         <>
           <div className="text-[11.5px] text-faint leading-[1.7] max-w-[420px]">{t.intro.meta}</div>
           <span className="ms-auto" />
-          <Submit label={t.intro.cta} form="assess-start" icon />
+          {uploads.busy ? <span className="text-[11.5px] text-muted">{t.intro.waitUploads}</span> : null}
+          <Submit label={t.intro.cta} form="assess-start" icon disabled={uploads.busy} />
         </>
       }
     >
@@ -43,11 +42,11 @@ export default function AssessIntro() {
         <p className="text-[13px] text-muted leading-[1.95] mt-2 max-w-[640px]">{t.intro.body}</p>
       </div>
 
-      <form id="assess-start" action={startAssessmentAction} className="card p-5"
+      <form id="assess-start" action={action} className="card p-5"
         onSubmit={(event) => {
-          if (lines < 3) {
+          if (lines < MIN_LINES) {
             event.preventDefault()
-            setError(t.intro.short)
+            setShort(true)
           }
         }}>
         <div className="flex items-baseline gap-2">
@@ -60,7 +59,7 @@ export default function AssessIntro() {
           value={story}
           onChange={(event) => {
             setStory(event.target.value)
-            if (error) setError('')
+            if (short) setShort(false)
           }}
           placeholder={t.intro.placeholder}
           rows={8}
@@ -72,44 +71,10 @@ export default function AssessIntro() {
           <span>{t.intro.edit}</span>
         </div>
 
-        {error ? <p className="text-[11.5px] text-amber mt-2">{error}</p> : null}
+        {error ? <p role="alert" className="text-[11.5px] text-amber mt-2">{error}</p> : null}
 
-        <div className="mt-4 border border-dashed border-line rounded-[12px] bg-chip px-[16px] py-[14px] flex items-center gap-3">
-          <span className="w-[30px] h-[30px] rounded-[9px] bg-surface border border-line flex items-center justify-center text-teal-deep shrink-0">
-            <Icon name="up" size={15} />
-          </span>
-          <div className="min-w-0">
-            <b className="block text-[12.5px] font-semibold">{t.intro.uploadTitle}</b>
-            <span className="block text-[11px] text-muted mt-[2px]">{t.intro.uploadBody}</span>
-          </div>
-          <label className="ms-auto shrink-0 cursor-pointer text-[11.5px] font-semibold border border-line rounded-[8px] px-3 py-[7px] bg-surface">
-            {t.intro.pick}
-            <input type="file" multiple className="hidden" onChange={(event) => attach(event.target.files)} />
-          </label>
-        </div>
-
-        {files.length ? (
-          <div className="mt-3 flex flex-col gap-2">
-            <span className="text-[11px] font-bold text-faint">{fill(t.intro.fileCount, { n: num(files.length) })}</span>
-            {files.map((file, index) => (
-              <div key={`${file.name}-${index}`} className="flex items-center gap-3 border border-line rounded-[10px] px-3 py-2">
-                <span className="text-[10px] font-bold text-muted bg-chip border border-linesoft rounded-[6px] px-[6px] py-[2px]">
-                  {file.name.split('.').pop()?.toUpperCase().slice(0, 3) ?? 'DOC'}
-                </span>
-                <b className="text-[12px] font-semibold truncate">{file.name}</b>
-                <span className="text-[11px] text-muted">{file.sizeKb >= 1024 ? `${(file.sizeKb / 1024).toFixed(1)} ميجا` : `${file.sizeKb} كيلو`}</span>
-                <button type="button" onClick={() => setFiles((current) => current.filter((_, i) => i !== index))}
-                  className="ms-auto text-[11px] text-faint">{t.intro.remove}</button>
-              </div>
-            ))}
-            {files.map((file, index) => (
-              <span key={`hidden-${file.name}-${index}`}>
-                <input type="hidden" name="fileName" value={file.name} />
-                <input type="hidden" name="fileSize" value={file.sizeKb} />
-              </span>
-            ))}
-          </div>
-        ) : null}
+        <UploadBox items={uploads.items} full={uploads.full} onAdd={uploads.add} onRemove={uploads.remove} />
+        {uploads.ids.map((id) => <input key={id} type="hidden" name="fileId" value={id} />)}
 
         <div className="mt-4 text-[11.5px] text-muted flex items-center gap-2">
           <span className="w-[6px] h-[6px] rounded-full bg-teal" />

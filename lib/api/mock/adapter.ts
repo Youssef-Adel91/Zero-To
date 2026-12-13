@@ -15,21 +15,25 @@ import type {
   AssessResultView,
   AssessStartInput,
   AdminCohortRow,
+  AssessmentAnswersInput,
   AssessmentView,
   CohortView,
   DashboardView,
   PaymentsView,
+  GradeInput,
   GradeView,
-
   SessionsView,
   SubmissionsView,
   Submission,
+  SubmitVersionInput,
   TasksView,
   TrainerQueueView,
+  UploadedFile,
 } from '@/lib/types'
 import { adminCohortsView, adminOverview, assessmentView, cohortView, gradeView, paymentsView, sessionsView, studentHome, submissionsView, tasksView, trainerQueue } from './selectors'
 import { submissions } from './student'
 import * as funnel from './assess'
+import * as uploads from './uploads'
 import { aiAdmin, aiCoach, aiStudent } from './ai'
 
 type DemoState = 'ready' | 'loading' | 'empty' | 'error'
@@ -66,7 +70,7 @@ export async function getSubmission(submissionId: string): Promise<Submission> {
   return found
 }
 
-export async function submitVersion(taskId: string, body: { summary: string }): Promise<Submission> {
+export async function submitVersion(taskId: string, body: SubmitVersionInput): Promise<Submission> {
   const next = submissions.filter((item) => item.taskId === taskId)
   const version = next.reduce((max, item) => Math.max(max, item.version), 0) + 1
   return {
@@ -75,16 +79,17 @@ export async function submitVersion(taskId: string, body: { summary: string }): 
     version,
     state: 'reviewing',
     summary: body.summary,
+    fileId: body.fileId,
     submittedAt: new Date().toISOString(),
   }
 }
 
-export async function gradeSubmission(submissionId: string, body: { score: number; note: string }): Promise<Submission> {
+export async function gradeSubmission(submissionId: string, body: GradeInput): Promise<Submission> {
   const found = await getSubmission(submissionId)
   return { ...found, state: 'graded', score: body.score, note: body.note }
 }
 
-export async function submitAssessment(body: { answers: { questionId: string; optionId: string }[] }): Promise<AssessmentView> {
+export async function submitAssessment(body: AssessmentAnswersInput): Promise<AssessmentView> {
   const view = assessmentView()
   return {
     ...view,
@@ -96,6 +101,13 @@ export async function submitAssessment(body: { answers: { questionId: string; op
       })),
     },
   }
+}
+
+// ---- Uploads ----
+
+/** Not wrapped in load(): a mutation answers even when the demo state is empty. */
+export async function uploadFile(file: File): Promise<UploadedFile> {
+  return uploads.uploadFile(file)
 }
 
 // ---- Public assessment funnel ----

@@ -7,6 +7,7 @@ const ar = {
   retry: 'جرّب تاني',
   studentCount: { one: 'طالب واحد', two: 'طالبان', few: '{n} طلاب', many: '{n} طالبًا' },
   trackCount: { one: 'مسار واحد', two: 'مسارين', few: '{n} مسارات', many: '{n} مسارًا' },
+  size: { kb: '{n} كيلو', mb: '{n} ميجا' },
   due: { future: 'باقي {days}', today: 'النهاردة آخر يوم', late: 'متأخرة {days}' },
 }
 export default ar

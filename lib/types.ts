@@ -96,6 +96,25 @@ export interface Submission {
   score?: number
   note?: string
   missing?: string
+  /** Id of the uploaded file attached to this version, from POST /uploads. */
+  fileId?: Id
+}
+
+/** Body of POST /me/tasks/{taskId}/submissions. fileId is optional and comes from POST /uploads. */
+export interface SubmitVersionInput {
+  summary: string
+  fileId?: Id
+}
+
+/** Body of PATCH /trainer/submissions/{submissionId}/grade. score is 0-10. */
+export interface GradeInput {
+  score: number
+  note: string
+}
+
+/** Body of POST /me/assessment/answers. */
+export interface AssessmentAnswersInput {
+  answers: { questionId: Id; optionId: Id }[]
 }
 
 export interface Session {
@@ -455,6 +474,22 @@ export interface AdminCohortRow {
   needsAttention: number
 }
 
+// ---- Uploads (binary) ----
+
+/** A file the API stored. Returned by POST /uploads; other requests refer to it by id. */
+export interface UploadedFile {
+  id: Id
+  name: string
+  sizeKb: number
+  mimeType: string
+}
+
+/** Machine codes for a rejected upload: 413, 415, 422, or a failed request. */
+export type UploadErrorCode = 'file_too_large' | 'unsupported_type' | 'file_missing' | 'upload_failed'
+
+/** What the upload server action hands back to the screen. */
+export type UploadResult = { ok: true; file: UploadedFile } | { ok: false; code: UploadErrorCode }
+
 // ---- Public assessment funnel (no auth, no role) ----
 
 export type AssessFileState = 'reading' | 'done'
@@ -544,10 +579,24 @@ export interface AssessBookingView {
   booked: { day: string; time: string; place: string } | null
 }
 
+/**
+ * A file attached to the assessment: an uploaded file by its id (POST /uploads),
+ * or the older name-and-size metadata. The API accepts both.
+ */
+export type AssessFileRef = { id: Id } | { name: string; sizeKb: number }
+
 /** What the intro screen sends when the founder starts. */
 export interface AssessStartInput {
   story: string
-  files: { name: string; sizeKb: number }[]
+  files: AssessFileRef[]
+}
+
+/** Why the intro step refused to start; the screen maps each code to its i18n line. */
+export type AssessStartErrorCode = 'story_too_short' | 'too_many_files' | 'start_failed'
+
+/** State the intro form keeps between submits (server action with useFormState). */
+export interface AssessStartState {
+  error: AssessStartErrorCode | null
 }
 
 /** The next question, and whether the last one was just answered. */

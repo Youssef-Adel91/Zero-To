@@ -15,6 +15,9 @@ import type {
   AssessResultView,
   AssessStartInput,
 } from '@/lib/types'
+import { UPLOAD_MAX_FILES } from '@/lib/uploads'
+import { ApiError } from '../client'
+import { resolveFile } from './uploads'
 
 interface Session {
   story: string
@@ -194,10 +197,18 @@ function fileView(file: { name: string; sizeKb: number }, index: number): Assess
   }
 }
 
+/** Same rule as the API: three non-empty lines at least. */
+export const MIN_STORY_LINES = 3
+
 export function startAssessment(input: AssessStartInput): { id: string } {
+  const lines = input.story.split('\n').filter((line) => line.trim()).length
+  if (lines < MIN_STORY_LINES) throw new ApiError(422, 'اكتب ٣ سطور على الأقل عشان نقدر نبني عليها أسئلة.', 'story_too_short')
+  if (input.files.length > UPLOAD_MAX_FILES) throw new ApiError(422, 'أقصى عدد ملفات ٦.', 'too_many_files')
+  const files = input.files.map(resolveFile)
   session = {
     story: input.story,
-    files: input.files.length ? input.files : SAMPLE_FILES,
+    // No files is a valid path: the reader works from the story alone.
+    files,
     answers: {},
     booked: null,
   }

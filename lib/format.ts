@@ -57,6 +57,11 @@ export function mean(values: number[]): number {
   return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0
 }
 
+/** File size from kilobytes: 840 KB, 2.4 MB. Units come from i18n common.size. */
+export function fileSize(kb: number, units: { kb: string; mb: string }): string {
+  return kb >= 1024 ? fill(units.mb, { n: num(kb / 1024, 1) }) : fill(units.kb, { n: num(kb) })
+}
+
 /** Replaces {placeholders} in an i18n template. */
 export function fill(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_match: string, key: string) =>
