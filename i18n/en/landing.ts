@@ -59,6 +59,27 @@ const en: LandingDict = {
       { q: 'Is this platform live?', a: 'This is the first build of the interface, running on sample data. Sign-up and accounts are being built in the backend.' },
     ],
   },
+  band: {
+    eyebrow: 'Free assessment',
+    title: 'Three minutes to see where the company stands',
+    lead: 'Not a form. Describe the business in your own words, attach anything you have (deck, financials, an ad screenshot), and the AI builds its questions from what you sent and returns a score with three gaps, each with evidence.',
+    points: [
+      'You write six to eight lines about the company, there is no fixed list',
+      'Questions are built from your answers and files, one per screen',
+      'The result: a score and three gaps, each with a quote from your words or your file',
+    ],
+    cta: 'Start the assessment',
+    secondary: 'See how it works',
+    meta: 'No sign-up · no payment',
+    preview: {
+      badge: 'Preview',
+      title: 'Nawah report · three gaps',
+      score: '78',
+      scoreNote: 'out of 100 · ready for the next stage',
+      gaps: ['No clear path from an enquiry to a customer', 'Two different prices for the same plan', 'No number for the cost of a customer'],
+      foot: 'Every gap is tied to evidence in your files',
+    },
+  },
   footer: { line: 'Zero To · Cairo', note: 'First interface build · sample data', enter: 'Open the platform' },
 }
 export default en

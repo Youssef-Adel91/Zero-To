@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Mark } from '@/components/icons'
 import RolePicker from './landing/RolePicker'
 import Hero from './landing/Hero'
+import AssessBand from './landing/AssessBand'
 import { Faq, Footer, How, MapSection, RolesSection, Stats, Who } from './landing/Sections'
 
 export default function Landing() {
@@ -20,6 +21,7 @@ export default function Landing() {
       </header>
       <main>
         <Hero />
+        <AssessBand />
         <Stats />
         <How />
         <MapSection />

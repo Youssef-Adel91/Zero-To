@@ -6,6 +6,16 @@
 import { http } from './client'
 import type {
   AdminCohortRow,
+  AiAdminView,
+  AiCoachView,
+  AiStudentView,
+  AssessAnalysisView,
+  AssessAnswerInput,
+  AssessAnswerResult,
+  AssessBookingView,
+  AssessQuestionView,
+  AssessResultView,
+  AssessStartInput,
   AdminOverviewView,
   AssessmentView,
   CohortView,
@@ -104,4 +114,69 @@ export async function getPayments(): Promise<PaymentsView> {
 export async function getCohorts(): Promise<AdminCohortRow[]> {
   if (useMock) return (await mock()).getCohorts()
   return http.get<AdminCohortRow[]>('/admin/cohorts')
+}
+
+// ---- Public assessment funnel: no auth, no role ----
+
+/** Step 1: the founder's story plus the files they chose to attach. */
+export async function startAssessment(input: AssessStartInput): Promise<{ id: string }> {
+  if (useMock) return (await mock()).startAssessment(input)
+  return http.post<{ id: string }>('/assess/sessions', input)
+}
+
+/** Step 2: what the reader is pulling out of each file. */
+export async function getAssessmentAnalysis(): Promise<AssessAnalysisView> {
+  if (useMock) return (await mock()).getAssessmentAnalysis()
+  return http.get<AssessAnalysisView>('/assess/analysis')
+}
+
+/** Step 3: the current adaptive question. */
+export async function getAssessmentQuestion(): Promise<AssessQuestionView> {
+  if (useMock) return (await mock()).getAssessmentQuestion()
+  return http.get<AssessQuestionView>('/assess/questions')
+}
+
+export async function answerAssessment(input: AssessAnswerInput): Promise<AssessAnswerResult> {
+  if (useMock) return (await mock()).answerAssessment(input)
+  return http.post<AssessAnswerResult>('/assess/answers', input)
+}
+
+/** Back one question: the last answer is dropped and the question comes back. */
+export async function backAssessment(): Promise<AssessQuestionView> {
+  if (useMock) return (await mock()).backAssessment()
+  return http.delete<AssessQuestionView>('/assess/answers/last')
+}
+
+/** Step 4: score and the three gaps. `band` decides the branch on the screen. */
+export async function getAssessmentResult(): Promise<AssessResultView> {
+  if (useMock) return (await mock()).getAssessmentResult()
+  return http.get<AssessResultView>('/assess/result')
+}
+
+/** Step 5: the slots and the booking summary. */
+export async function getAssessmentBooking(): Promise<AssessBookingView> {
+  if (useMock) return (await mock()).getAssessmentBooking()
+  return http.get<AssessBookingView>('/assess/booking')
+}
+
+export async function bookAssessment(slotId: string): Promise<AssessBookingView> {
+  if (useMock) return (await mock()).bookAssessment(slotId)
+  return http.post<AssessBookingView>('/assess/booking', { slotId })
+}
+
+// ---- AI surfaces ----
+
+export async function getAiStudent(): Promise<AiStudentView> {
+  if (useMock) return (await mock()).getAiStudent()
+  return http.get<AiStudentView>('/me/assistant')
+}
+
+export async function getAiCoach(): Promise<AiCoachView> {
+  if (useMock) return (await mock()).getAiCoach()
+  return http.get<AiCoachView>('/trainer/assistant')
+}
+
+export async function getAiAdmin(): Promise<AiAdminView> {
+  if (useMock) return (await mock()).getAiAdmin()
+  return http.get<AiAdminView>('/admin/insights')
 }

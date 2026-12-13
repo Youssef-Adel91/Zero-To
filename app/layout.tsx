@@ -1,10 +1,6 @@
 import type { Metadata } from 'next'
-import { Noto_Kufi_Arabic, Noto_Sans_Arabic } from 'next/font/google'
 import './globals.css'
 import { dir, locale } from '@/lib/i18n'
-
-const sans = Noto_Sans_Arabic({ subsets: ['arabic'], weight: ['400', '500', '600', '700'], variable: '--font-sans', display: 'swap' })
-const display = Noto_Kufi_Arabic({ subsets: ['arabic'], weight: ['400', '700'], variable: '--font-display', display: 'swap' })
 
 export const metadata: Metadata = {
   title: { default: 'Zero To · LMS', template: '%s · Zero To' },
@@ -13,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={locale} dir={dir} className={`${sans.variable} ${display.variable}`} suppressHydrationWarning>
+    <html lang={locale} dir={dir} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

@@ -454,3 +454,153 @@ export interface AdminCohortRow {
   currency: string
   needsAttention: number
 }
+
+// ---- Public assessment funnel (no auth, no role) ----
+
+export type AssessFileState = 'reading' | 'done'
+
+export interface AssessFileView {
+  id: string
+  name: string
+  /** Human meta line: kind, pages and size, e.g. PDF · ٦ صفحات · ٢.٤ ميجا. */
+  meta: string
+  /** What the reader is pulling out of this file. */
+  reading: string
+  /** 0-100 reading progress. */
+  pct: number
+  state: AssessFileState
+}
+
+export interface AssessFindingView {
+  id: string
+  title: string
+  body: string
+}
+
+/** Step 2: what the reader is doing with the story and the files. */
+export interface AssessAnalysisView {
+  files: AssessFileView[]
+  findings: AssessFindingView[]
+  /** How many adaptive questions the reading produced. */
+  questionsCount: number
+  /** True while at least one file is still being read. */
+  reading: boolean
+}
+
+/** Step 3: one adaptive question per screen. */
+export interface AssessQuestionView {
+  id: string
+  index: number
+  count: number
+  axis: string
+  text: string
+  /** Why this question exists, naming the story or the file it came from. */
+  why: string
+  /** Questions left after this one. */
+  remaining: number
+}
+
+export interface AssessGapView {
+  id: string
+  title: string
+  body: string
+  /** Verbatim line from the founder's story or file. */
+  quote: string
+  /** Where the quote comes from: من كلامك, من ملفك: deck.pdf · صفحة 3. */
+  source: string
+}
+
+/** Step 4: the score and the three gaps. The screen picks the branch by band. */
+export interface AssessResultView {
+  score: number
+  outOf: number
+  /** above → book a call; below → the explicit message plus the alternative path. */
+  band: 'above' | 'below'
+  gaps: AssessGapView[]
+}
+
+export interface AssessDayView {
+  id: string
+  /** Weekday name, e.g. الاثنين. */
+  label: string
+  /** Day of the month as a string, e.g. 22. */
+  day: string
+  selected: boolean
+}
+
+export interface AssessSlotView {
+  id: string
+  time: string
+  state: 'free' | 'taken' | 'selected'
+}
+
+/** Step 5: picking a slot, and the confirmation once it is booked. */
+export interface AssessBookingView {
+  monthLabel: string
+  timezone: string
+  days: AssessDayView[]
+  slots: AssessSlotView[]
+  summary: { day: string; time: string; place: string; price: string; note: string }
+  booked: { day: string; time: string; place: string } | null
+}
+
+/** What the intro screen sends when the founder starts. */
+export interface AssessStartInput {
+  story: string
+  files: { name: string; sizeKb: number }[]
+}
+
+/** The next question, and whether the last one was just answered. */
+export interface AssessAnswerResult {
+  question: AssessQuestionView
+  finished: boolean
+}
+
+export interface AssessAnswerInput {
+  questionId: string
+  text: string
+  /** The founder picked «مش متأكد من الإجابة». */
+  unsure: boolean
+}
+
+// ---- AI surfaces ----
+
+export interface AiMessageView {
+  id: string
+  from: 'assistant' | 'me'
+  text: string
+}
+
+export interface AiStudentView {
+  task: {
+    title: string
+    meta: string
+    tag: string
+    due: string
+    brief: string
+    steps: { id: string; text: string; state: 'done' | 'open'; note: string }[]
+    progressPct: number
+    foot: string
+  }
+  assistant: {
+    messages: AiMessageView[]
+    chips: string[]
+  }
+}
+
+export interface AiCoachView {
+  studentName: string
+  taskTitle: string
+  meta: string
+  quote: { text: string; source: string }
+  criteria: { id: string; text: string; state: 'clear' | 'missing'; note: string }[]
+  draft: { score: string; text: string }
+  note: AiMessageView
+}
+
+export interface AiAdminView {
+  meta: string
+  kpis: { id: 'onTime' | 'late' | 'atRisk'; value: string; unit: string; foot: string; trend: string | null }[]
+  summary: { body: string; foot: string }
+  actions: { id: string; initials: string; title: string; body: string }[]
+}

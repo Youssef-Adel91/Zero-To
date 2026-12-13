@@ -182,6 +182,92 @@ Errors: `422` score outside 0-10, `409` already graded by someone else.
 ```
 `status` ∈ `running | enrolling | finished`.
 
+## Public assessment funnel
+
+No auth, no role. One session per visitor, kept server side and keyed by cookie; every call below reads or advances that session.
+
+### POST /assess/sessions → `{ "id": "assess_01" }`
+
+Request:
+```json
+{ "story": "six to eight lines about the business", "files": [{ "name": "deck.pdf", "sizeKb": 2458 }] }
+```
+`files` is metadata only: the browser reads names and sizes and posts them with the story. Binary upload is out of scope for this contract; if the backend wants the bytes, add a separate upload endpoint and return its ids in `files[]`.
+
+Errors: `422` story shorter than three lines.
+
+### GET /assess/analysis → `AssessAnalysisView`
+
+```json
+{
+  "files": [{ "id": "file_1", "name": "deck.pdf", "meta": "PDF · ٦ صفحات · ٢.٤ ميجا", "reading": "بيقرأ: العرض، الشريحة المستهدفة، الأسعار", "pct": 100, "state": "done" }],
+  "findings": [{ "id": "fnd_price", "title": "...", "body": "..." }],
+  "questionsCount": 7,
+  "reading": false
+}
+```
+`state` ∈ `reading | done`. `reading` is true while any file is still being read; the screen hides the continue button until it is false.
+
+### GET /assess/questions → `AssessQuestionView`
+
+```json
+{
+  "id": "q_3", "index": 3, "count": 7, "axis": "التحويل",
+  "text": "...", "why": "why this question exists, naming the story or the file",
+  "remaining": 4
+}
+```
+The question is built from the story, the files and the answers so far. `remaining` is how many come after this one; `0` marks the last.
+
+### POST /assess/answers → `AssessAnswerResult`
+
+Request: `{ "questionId": "q_3", "text": "free text", "unsure": false }`
+Response: `{ "question": AssessQuestionView, "finished": true }`
+`unsure: true` means the founder picked «مش متأكد من الإجابة»; it counts as an answer but not as a confident one.
+Errors: `422` unknown question.
+
+### DELETE /assess/answers/last → `AssessQuestionView`
+
+Drops the last answer and returns the question it belonged to. Used by the back button.
+
+### GET /assess/result → `AssessResultView`
+
+```json
+{
+  "score": 78, "outOf": 100, "band": "above",
+  "gaps": [{ "id": "gap_price", "title": "...", "body": "...", "quote": "«...»", "source": "من ملفك: deck.pdf · صفحة 3" }]
+}
+```
+`band` ∈ `above | below`. `above` shows the booking call to action; `below` shows the explicit message plus the basics track. Every gap carries a quote taken from the founder's words or one of their files, and `source` says which.
+
+### GET /assess/booking → `AssessBookingView`
+
+```json
+{
+  "monthLabel": "ديسمبر 2026", "timezone": "بتوقيت القاهرة",
+  "days": [{ "id": "d_22", "label": "الاثنين", "day": "22", "selected": true }],
+  "slots": [{ "id": "s_14", "time": "2:00 م", "state": "selected" }],
+  "summary": { "day": "...", "time": "...", "place": "...", "price": "...", "note": "..." },
+  "booked": null
+}
+```
+`slots[].state` ∈ `free | taken | selected`. `booked` is `null` until the slot is confirmed, then the booked slot.
+
+### POST /assess/booking → `AssessBookingView`
+
+Request: `{ "slotId": "s_14" }`. Response is the same view with `booked` filled. Errors: `409` the slot was taken in the meantime.
+
+## AI surfaces
+
+### GET /me/assistant → `AiStudentView`
+The task the student is on plus the assistant's thread. The assistant explains and points; it never writes the submission. `assistant.messages[].from` ∈ `assistant | me`.
+
+### GET /trainer/assistant → `AiCoachView`
+The submission under review, the criteria, the assistant's draft feedback and its suggested score. The draft is never sent on its own; the trainer edits and sends.
+
+### GET /admin/insights → `AiAdminView`
+The weekly numbers, the assistant's summary, and the suggested interventions. Every figure in the summary must come from the cohort data returned with it.
+
 ## Mutations used by the UI
 
 | Screen | Action | Endpoint |
@@ -189,6 +275,8 @@ Errors: `422` score outside 0-10, `409` already graded by someone else.
 | Task detail | upload a new version | `POST /me/tasks/{taskId}/submissions` |
 | Grading panel | approve score / send back | `PATCH /trainer/submissions/{submissionId}/grade` |
 | Assessment | answer the current question | `POST /me/assessment/answers` |
+| Assessment funnel | start with a story and files | `POST /assess/sessions` |
+| Assessment funnel | answer, go back, book | `POST /assess/answers`, `DELETE /assess/answers/last`, `POST /assess/booking` |
 
 They are called from `app/actions.ts` (server actions), which call `lib/api` like every read does.
 

@@ -13,6 +13,7 @@ const PATHS: Record<string, JSX.Element> = {
   arrow: <path d="M19 12H5m0 0 6-6m-6 6 6 6" />,
   check: <path d="m5 12 4.5 4.5L19 7" />,
   money: <><rect x="3" y="6" width="18" height="12" rx="3" /><path d="M3 10h18M7 14h4" /></>,
+  spark: <><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21" /><circle cx="12" cy="12" r="3.4" /></>,
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19" /></>,
 }

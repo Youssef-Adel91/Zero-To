@@ -4,6 +4,7 @@ const ar = {
     reports: 'التقارير', peers: 'زملاء الدفعة', settings: 'الإعدادات',
     queue: 'طابور المراجعة', cohort: 'الدفعة',
     overview: 'نظرة عامة', cohorts: 'الدفعات', payments: 'المدفوعات',
+    assistant: 'المساعد', ai: 'مسودة التصحيح', insights: 'رؤى الأسبوع',
   },
   groupProgram: 'البرنامج',
   groupAccount: 'الحساب',

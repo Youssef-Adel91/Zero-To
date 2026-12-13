@@ -10,8 +10,9 @@ import { fill } from '@/lib/format'
 import { shell } from '@/lib/i18n'
 
 function activeKey(role: Role, pathname: string): NavKey | null {
-  const items = NAV[role].filter(isItem)
-  const match = items.find((entry) => pathname === entry.href || pathname.startsWith(`${entry.href}/`))
+  // Longest href wins, so /student/tasks is not shadowed by /student.
+  const items = NAV[role].filter(isItem).filter((entry) => pathname === entry.href || pathname.startsWith(`${entry.href}/`))
+  const match = items.sort((a, b) => b.href.length - a.href.length)[0]
   return match ? match.key : null
 }
 

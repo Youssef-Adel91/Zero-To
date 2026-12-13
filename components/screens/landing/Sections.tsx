@@ -30,7 +30,7 @@ export function Stats() {
 
 export function How() {
   return (
-    <section className="mx-auto max-w-[1180px] px-5 py-16 lg:py-24">
+    <section id="how" className="mx-auto max-w-[1180px] px-5 py-16 lg:py-24">
       <Head title={t.how.title} lead={t.how.lead} />
       <div className="grid gap-4 mt-10 md:grid-cols-3">
         {t.how.steps.map((step) => (

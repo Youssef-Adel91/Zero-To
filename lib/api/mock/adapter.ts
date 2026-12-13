@@ -4,6 +4,16 @@
  */
 import type {
   AdminOverviewView,
+  AiAdminView,
+  AiCoachView,
+  AiStudentView,
+  AssessAnalysisView,
+  AssessAnswerInput,
+  AssessAnswerResult,
+  AssessBookingView,
+  AssessQuestionView,
+  AssessResultView,
+  AssessStartInput,
   AdminCohortRow,
   AssessmentView,
   CohortView,
@@ -19,6 +29,8 @@ import type {
 } from '@/lib/types'
 import { adminCohortsView, adminOverview, assessmentView, cohortView, gradeView, paymentsView, sessionsView, studentHome, submissionsView, tasksView, trainerQueue } from './selectors'
 import { submissions } from './student'
+import * as funnel from './assess'
+import { aiAdmin, aiCoach, aiStudent } from './ai'
 
 type DemoState = 'ready' | 'loading' | 'empty' | 'error'
 
@@ -85,3 +97,29 @@ export async function submitAssessment(body: { answers: { questionId: string; op
     },
   }
 }
+
+// ---- Public assessment funnel ----
+
+export const startAssessment = (input: AssessStartInput): Promise<{ id: string }> => load(() => funnel.startAssessment(input))
+export const getAssessmentAnalysis = (): Promise<AssessAnalysisView> => load(funnel.getAnalysis)
+export const getAssessmentQuestion = (): Promise<AssessQuestionView> => load(funnel.getQuestion)
+export const getAssessmentResult = (): Promise<AssessResultView> => load(funnel.getResult)
+export const getAssessmentBooking = (): Promise<AssessBookingView> => load(funnel.getBooking)
+
+export function answerAssessment(input: AssessAnswerInput): Promise<AssessAnswerResult> {
+  return load(() => funnel.answerAssessment(input))
+}
+
+export function backAssessment(): Promise<AssessQuestionView> {
+  return load(funnel.backAssessment)
+}
+
+export function bookAssessment(slotId: string): Promise<AssessBookingView> {
+  return load(() => funnel.bookAssessment(slotId))
+}
+
+// ---- AI surfaces ----
+
+export const getAiStudent = (): Promise<AiStudentView> => load(() => aiStudent)
+export const getAiCoach = (): Promise<AiCoachView> => load(() => aiCoach)
+export const getAiAdmin = (): Promise<AiAdminView> => load(() => aiAdmin)
