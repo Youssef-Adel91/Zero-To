@@ -8,24 +8,24 @@ export default function Assess({ view }: { view: AssessmentView }) {
   const { question } = view
   return (
     <Flow mid={t.mid} quit={t.quit}>
-      <div className="w-[720px]">
-        <div className="flex items-baseline gap-2 text-[12px] text-muted">
+      <div className="w-180">
+        <div className="flex items-baseline gap-2 text-12 text-muted">
           <b className="text-ink font-bold">{fill(t.counter, { index: num(question.index), count: num(question.count) })}</b>
           <span>·</span>
           <span>{question.axis}</span>
         </div>
-        <div className="h-1 rounded-full bg-line mt-[10px] overflow-hidden">
+        <div className="h-1 rounded-full bg-line mt-2.5 overflow-hidden">
           <i className="block h-full bg-teal rounded-full" style={{ width: `${question.progressPct}%` }} />
         </div>
 
-        <div className="mt-[34px]">
-          <h1 className="text-[23px] font-bold leading-[1.55] tracking-[-.3px]">{question.text}</h1>
-          <div className="mt-[26px] flex flex-col gap-[9px]">
+        <div className="mt-8.5">
+          <h1 className="text-23 font-bold leading-1.55 tracking-neg-0.3">{question.text}</h1>
+          <div className="mt-6.5 flex flex-col gap-2.25">
             {question.options.map((option) => (
               <div key={option.id}
-                className={'flex items-center gap-3 border rounded-[11px] px-4 py-[14px] text-[13.5px] bg-surface ' +
-                  (option.selected ? 'border-teal bg-teal-wash shadow-[0_0_0_3px_rgba(0,168,143,.09)]' : 'border-line')}>
-                <span className={'w-[17px] h-[17px] rounded-full flex items-center justify-center shrink-0 border-[1.5px] ' +
+                className={'flex items-center gap-3 border rounded-11 px-4 py-3.5 text-13.5 bg-surface ' +
+                  (option.selected ? 'border-teal bg-teal-wash shadow-focus' : 'border-line')}>
+                <span className={'w-4.25 h-4.25 rounded-full flex items-center justify-center shrink-0 border-1.5 ' +
                   (option.selected ? 'border-teal bg-teal text-white' : 'border-line')}>
                   {option.selected ? <Icon name="check" size={9} /> : null}
                 </span>
@@ -33,14 +33,14 @@ export default function Assess({ view }: { view: AssessmentView }) {
               </div>
             ))}
           </div>
-          <div className="flex items-center gap-[10px] mt-[26px]">
-            <button className="btn btn-ghost h-[38px] px-4 text-[12.5px]">{t.prev}</button>
-            <button className="btn h-[38px] px-5 text-[12.5px]">
+          <div className="flex items-center gap-2.5 mt-6.5">
+            <button className="btn btn-ghost h-9.5 px-4 text-12.5">{t.prev}</button>
+            <button className="btn h-9.5 px-5 text-12.5">
               {t.next}
               <Icon name="arrow" size={14} className="rotate-180" />
             </button>
-            <span className="text-[11.5px] text-muted ms-auto">{t.timer} <b className="text-ink"><bdi>{countdown(question.secondsLeft)}</bdi></b></span>
-            <span className="text-[11.5px] text-muted">{t.skip}</span>
+            <span className="text-11.5 text-muted ms-auto">{t.timer} <b className="text-ink"><bdi>{countdown(question.secondsLeft)}</bdi></b></span>
+            <span className="text-11.5 text-muted">{t.skip}</span>
           </div>
         </div>
       </div>

@@ -12,7 +12,7 @@ export default function TraceLine({ trace }: { trace: AiTrace }) {
     cap: num(trace.capUsd, 2),
   })
   return (
-    <details className="text-[10.5px] text-faint leading-[1.7]">
+    <details className="text-10.5 text-faint leading-1.7">
       <summary className="cursor-pointer">{summary}</summary>
       <ol className="mt-2 flex flex-col gap-1">
         {trace.steps.map((step) => (

@@ -6,13 +6,13 @@ export default function ActionList({ actions }: { actions: AdminAction[] }) {
     <div className="card overflow-hidden">
       <div className="card-h"><h2>{t.overview.actionsTitle}</h2></div>
       {actions.map((action) => (
-        <div key={action.id} className="flex items-center gap-3 px-5 py-[15px] border-b border-linesoft last:border-b-0">
-          <div className="w-[26px] h-[26px] flex-none rounded-[8px] bg-amber-wash text-amber flex items-center justify-center text-[12px] font-bold">!</div>
+        <div key={action.id} className="flex items-center gap-3 px-5 py-3.75 border-b border-linesoft last:border-b-0">
+          <div className="w-6.5 h-6.5 flex-none rounded-8 bg-amber-wash text-amber flex items-center justify-center text-12 font-bold">!</div>
           <div className="flex-1">
-            <b className="block text-[12.5px] font-semibold">{action.title}</b>
-            <span className="block text-[11px] text-muted mt-[3px]">{action.meta}</span>
+            <b className="block text-12.5 font-semibold">{action.title}</b>
+            <span className="block text-11 text-muted mt-0.75">{action.meta}</span>
           </div>
-          <button className="btn btn-ghost h-[34px] px-4 text-[12px]">{action.cta}</button>
+          <button className="btn btn-ghost h-8.5 px-4 text-12">{action.cta}</button>
         </div>
       ))}
     </div>

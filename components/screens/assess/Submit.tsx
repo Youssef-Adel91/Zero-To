@@ -22,7 +22,7 @@ export default function Submit({
       type="submit"
       form={form}
       disabled={disabled}
-      className={'btn h-[42px] px-[22px] text-[13px]' + (ghost ? ' btn-ghost' : '') + (disabled ? ' opacity-45' : '')}
+      className={'btn h-10.5 px-5.5 text-13' + (ghost ? ' btn-ghost' : '') + (disabled ? ' opacity-45' : '')}
     >
       {label}
       {icon ? <Icon name="arrow" size={14} className="rotate-180" /> : null}

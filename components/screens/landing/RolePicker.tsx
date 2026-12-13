@@ -12,7 +12,7 @@ const TARGETS = [
 ] as const
 
 const BUTTON: Record<string, string> = {
-  hero: 'btn h-12 w-full px-7 text-[14px] sm:w-auto',
+  hero: 'btn h-12 w-full px-7 text-14 sm:w-auto',
   header: 'btn btn-sm',
   footer: 'btn btn-ghost h-11 px-6',
 }
@@ -46,25 +46,25 @@ export default function RolePicker({ variant = 'hero' }: { variant?: 'hero' | 'h
             role="dialog"
             aria-modal="true"
             aria-labelledby="role-picker-title"
-            className="w-full max-w-[540px] bg-surface text-ink border border-line rounded-[18px] shadow-card p-5 sm:p-6"
+            className="w-full max-w-540 bg-surface text-ink border border-line rounded-18 shadow-card p-5 sm:p-6"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start gap-3">
-              <h2 id="role-picker-title" className="font-display text-[22px] font-bold tracking-[-.4px]">{t.nav.pickTitle}</h2>
-              <button type="button" autoFocus onClick={() => setOpen(false)} className="ms-auto text-[12px] font-semibold text-muted border border-line rounded-[8px] px-3 py-[5px]">
+              <h2 id="role-picker-title" className="font-display text-22 font-bold tracking-neg-0.4">{t.nav.pickTitle}</h2>
+              <button type="button" autoFocus onClick={() => setOpen(false)} className="ms-auto text-12 font-semibold text-muted border border-line rounded-8 px-3 py-1.25">
                 {t.nav.close}
               </button>
             </div>
-            <p className="text-[11.5px] text-muted leading-[1.8] mt-2">{t.nav.pickNote}</p>
+            <p className="text-11.5 text-muted leading-1.8 mt-2">{t.nav.pickNote}</p>
             <div className="flex flex-col gap-2 mt-4">
               {TARGETS.map((target) => (
-                <Link key={target.key} href={target.href} className="group flex items-center gap-3 bg-paper border border-line rounded-[12px] px-4 py-3 hover:border-teal hover:bg-teal-wash">
-                  <span className="w-[8px] h-[8px] rounded-full bg-lime shrink-0" />
+                <Link key={target.key} href={target.href} className="group flex items-center gap-3 bg-paper border border-line rounded-12 px-4 py-3 hover:border-teal hover:bg-teal-wash">
+                  <span className="w-2 h-2 rounded-full bg-lime shrink-0" />
                   <span className="flex-1">
-                    <b className="block text-[13px] font-bold">{t.roles[target.key].title}</b>
-                    <span className="block text-[11.5px] text-muted leading-[1.7] mt-[2px]">{t.roles[target.key].body}</span>
+                    <b className="block text-13 font-bold">{t.roles[target.key].title}</b>
+                    <span className="block text-11.5 text-muted leading-1.7 mt-0.5">{t.roles[target.key].body}</span>
                   </span>
-                  <span className="text-[15px] text-teal-deep leading-none">←</span>
+                  <span className="text-15 text-teal-deep leading-none">←</span>
                 </Link>
               ))}
             </div>

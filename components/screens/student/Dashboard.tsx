@@ -29,7 +29,7 @@ export default function Dashboard({ view }: { view: HomeView }) {
         <button className="btn ms-auto">{d.cta} <Icon name="arrow" size={16} /></button>
       </div>
 
-      <div className="grid grid-cols-2 gap-[14px]">
+      <div className="grid grid-cols-2 gap-3.5">
         <Kpi
           label={d.score.label}
           value={score(view.score)}
@@ -44,7 +44,7 @@ export default function Dashboard({ view }: { view: HomeView }) {
         />
       </div>
 
-      <div className="grid grid-cols-[1fr_356px] gap-4 items-start">
+      <div className="grid grid-cols-fill-356 gap-4 items-start">
         <div className="flex flex-col gap-4">
           <CurrentTaskCard task={view.currentTask} />
           <TimelineCard timeline={view.timeline} />

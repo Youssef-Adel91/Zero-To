@@ -18,18 +18,18 @@ export default function Submissions({ view }: { view: SubmissionsView }) {
           <p>{fill(t.sub, { all: num(view.counts.all), tasks: num(view.groups.length) })}</p>
         </div>
       </div>
-      <div className="max-w-[1040px]">
-        <div className="flex gap-2 mb-[14px]">
+      <div className="max-w-1040">
+        <div className="flex gap-2 mb-3.5">
           {filters.map((filter) => (
             <div key={filter.key}
-              className={'h-8 rounded-full px-[15px] text-[12px] border flex items-center gap-[7px] ' +
+              className={'h-8 rounded-full px-3.75 text-12 border flex items-center gap-1.75 ' +
                 (filter.on ? 'bg-ink text-paper border-ink' : 'bg-surface text-ink border-line')}>
               {filter.label}
-              <b className={'text-[11.5px] font-bold ' + (filter.on ? 'opacity-70' : 'opacity-55')}>{num(view.counts[filter.key])}</b>
+              <b className={'text-11.5 font-bold ' + (filter.on ? 'opacity-70' : 'opacity-55')}>{num(view.counts[filter.key])}</b>
             </div>
           ))}
         </div>
-        <div className="flex flex-col gap-[14px]">
+        <div className="flex flex-col gap-3.5">
           {view.groups.map((group) => <SubmissionGroup key={group.taskId} group={group} />)}
         </div>
       </div>

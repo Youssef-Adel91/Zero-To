@@ -14,7 +14,7 @@ export default function Queue({ view }: { view: TrainerQueueView }) {
           <p>{fill(t.sub, { count: num(view.items.length), oldest: fill(t.waiting.days, { days: daysPhrase(oldest) }) })}</p>
         </div>
       </div>
-      <div className="max-w-[1040px]">
+      <div className="max-w-1040">
         <QueueList items={view.items} />
       </div>
     </>

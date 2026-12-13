@@ -9,10 +9,10 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-paper">
       <header className="sticky top-0 z-30 bg-paper/85 backdrop-blur border-b border-line">
-        <div className="mx-auto max-w-[1180px] px-5 h-[64px] flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-[10px]">
+        <div className="mx-auto max-w-1180 px-5 h-16 flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-2.5">
             <Mark size={26} />
-            <span className="font-bold text-[16px] tracking-[-.3px] [direction:ltr]">Zero To</span>
+            <span className="font-bold text-16 tracking-neg-0.3 [direction:ltr]">Zero To</span>
           </Link>
           <div className="ms-auto">
             <RolePicker variant="header" />

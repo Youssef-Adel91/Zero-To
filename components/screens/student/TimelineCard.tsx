@@ -7,12 +7,12 @@ export default function TimelineCard({ timeline }: { timeline: HomeView['timelin
   return (
     <div className="card">
       <div className="card-h"><h2>{fill(d.timeline.title, { weeks: num(timeline.weeks) })}</h2><span className="more">{d.timeline.more}</span></div>
-      <div className="px-[18px] pt-[18px] pb-[14px]">
-        <div className="flex justify-between text-[11.5px] text-muted mb-3">
+      <div className="px-4.5 pt-4.5 pb-3.5">
+        <div className="flex justify-between text-11.5 text-muted mb-3">
           <span>{timeline.axisName}</span>
           <span>{fill(d.timeline.head, { count: num(timeline.axisCount) })}</span>
         </div>
-        <div className="flex items-center gap-[6px]">
+        <div className="flex items-center gap-1.5">
           {weeks.map((week) => {
             const state = week < timeline.currentWeek ? 'node node-done' : week === timeline.currentWeek ? 'node node-now' : 'node'
             return <div key={week} className={state}><div className="b2" /><span>{num(week)}</span></div>

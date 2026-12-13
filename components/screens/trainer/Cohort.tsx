@@ -16,15 +16,15 @@ export default function Cohort({ view }: { view: CohortView }) {
           <h1>{t.title}</h1>
           <p>{fill(t.sub, { students: countPhrase(view.students.length, common.studentCount), tracks: countPhrase(view.tracks.length, common.trackCount), attention: num(view.needsAttention) })}</p>
         </div>
-        <button className="btn btn-ghost ms-auto h-9 px-4 text-[12.5px]">{t.report}</button>
+        <button className="btn btn-ghost ms-auto h-9 px-4 text-12.5">{t.report}</button>
       </div>
-      <div className="max-w-[1040px]">
-        <div className="flex gap-2 mb-[14px]">
+      <div className="max-w-1040">
+        <div className="flex gap-2 mb-3.5">
           {chips.map((chip) => (
-            <div key={chip.key} className={'h-8 rounded-full px-[15px] text-[12px] border flex items-center gap-[7px] ' +
+            <div key={chip.key} className={'h-8 rounded-full px-3.75 text-12 border flex items-center gap-1.75 ' +
               (chip.on ? 'bg-ink text-paper border-ink' : 'bg-surface text-ink border-line')}>
               {chip.label}
-              <b className={'text-[11.5px] font-bold ' + (chip.on ? 'opacity-70' : 'opacity-55')}>{num(chip.count)}</b>
+              <b className={'text-11.5 font-bold ' + (chip.on ? 'opacity-70' : 'opacity-55')}>{num(chip.count)}</b>
             </div>
           ))}
         </div>

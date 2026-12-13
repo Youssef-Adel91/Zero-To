@@ -30,16 +30,16 @@ export default function AssessIntro() {
       name={t.step.intro}
       footer={
         <>
-          <div className="text-[11.5px] text-faint leading-[1.7] max-w-[420px]">{t.intro.meta}</div>
+          <div className="text-11.5 text-faint leading-1.7 max-w-420">{t.intro.meta}</div>
           <span className="ms-auto" />
-          {uploads.busy ? <span className="text-[11.5px] text-muted">{t.intro.waitUploads}</span> : null}
+          {uploads.busy ? <span className="text-11.5 text-muted">{t.intro.waitUploads}</span> : null}
           <Submit label={t.intro.cta} form="assess-start" icon disabled={uploads.busy} />
         </>
       }
     >
       <div>
-        <h1 className="text-[26px] font-bold tracking-[-.4px] leading-[1.35]">{t.intro.title}</h1>
-        <p className="text-[13px] text-muted leading-[1.95] mt-2 max-w-[640px]">{t.intro.body}</p>
+        <h1 className="text-26 font-bold tracking-neg-0.4 leading-1.35">{t.intro.title}</h1>
+        <p className="text-13 text-muted leading-1.95 mt-2 max-w-640">{t.intro.body}</p>
       </div>
 
       <form id="assess-start" action={action} className="card p-5"
@@ -50,8 +50,8 @@ export default function AssessIntro() {
           }
         }}>
         <div className="flex items-baseline gap-2">
-          <span className="text-[11.5px] font-bold text-faint">{t.intro.label}</span>
-          <span className="text-[11px] text-faint">{t.intro.labelHint}</span>
+          <span className="text-11.5 font-bold text-faint">{t.intro.label}</span>
+          <span className="text-11 text-faint">{t.intro.labelHint}</span>
         </div>
 
         <textarea
@@ -63,21 +63,21 @@ export default function AssessIntro() {
           }}
           placeholder={t.intro.placeholder}
           rows={8}
-          className="w-full mt-[10px] border border-line rounded-[11px] bg-surface px-[14px] py-3 text-[13px] leading-[1.95] outline-none focus:border-teal resize-y"
+          className="w-full mt-2.5 border border-line rounded-11 bg-surface px-3.5 py-3 text-13 leading-1.95 outline-none focus:border-teal resize-y"
         />
 
-        <div className="flex items-center justify-between text-[11px] text-faint mt-[6px]">
+        <div className="flex items-center justify-between text-11 text-faint mt-1.5">
           <span>{fill(t.intro.chars, { n: num(story.length) })}</span>
           <span>{t.intro.edit}</span>
         </div>
 
-        {error ? <p role="alert" className="text-[11.5px] text-amber mt-2">{error}</p> : null}
+        {error ? <p role="alert" className="text-11.5 text-amber mt-2">{error}</p> : null}
 
         <UploadBox items={uploads.items} full={uploads.full} onAdd={uploads.add} onRemove={uploads.remove} />
         {uploads.ids.map((id) => <input key={id} type="hidden" name="fileId" value={id} />)}
 
-        <div className="mt-4 text-[11.5px] text-muted flex items-center gap-2">
-          <span className="w-[6px] h-[6px] rounded-full bg-teal" />
+        <div className="mt-4 text-11.5 text-muted flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-teal" />
           {t.intro.noFiles}
         </div>
       </form>

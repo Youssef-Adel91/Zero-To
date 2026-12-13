@@ -16,10 +16,10 @@ const line = points.map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.t
 export default function WeekMap() {
   return (
     <div className="mt-8">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11.5px] text-paper/70">
-        <span className="flex items-center gap-2"><i className="w-[7px] h-[7px] rounded-full bg-paper/40" />{t.map.task}</span>
-        <span className="flex items-center gap-2"><i className="w-[9px] h-[9px] rounded-full border-[1.5px] border-paper" />{t.map.submit}</span>
-        <span className="flex items-center gap-2"><i className="w-[11px] h-[11px] rounded-full bg-lime" />{t.map.review}</span>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-11.5 text-paper/70">
+        <span className="flex items-center gap-2"><i className="w-1.75 h-1.75 rounded-full bg-paper/40" />{t.map.task}</span>
+        <span className="flex items-center gap-2"><i className="w-2.25 h-2.25 rounded-full border-1.5 border-paper" />{t.map.submit}</span>
+        <span className="flex items-center gap-2"><i className="w-2.75 h-2.75 rounded-full bg-lime" />{t.map.review}</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto mt-4" role="img" aria-label={t.map.title}>
         <path d={line} fill="none" stroke="currentColor" strokeWidth="2" className="text-lime opacity-70" />
@@ -28,14 +28,14 @@ export default function WeekMap() {
           return (
             <g key={point.week}>
               <circle cx={point.x} cy={point.y} r={isReview ? 12 : 8} className={isReview ? 'fill-lime' : 'fill-paper'} stroke="currentColor" strokeWidth={isReview ? 0 : 2} />
-              <text x={point.x} y={point.y + 30} textAnchor="middle" className="fill-paper/45 text-[11px] font-semibold">
+              <text x={point.x} y={point.y + 30} textAnchor="middle" className="fill-paper/45 text-11 font-semibold">
                 {point.week}
               </text>
             </g>
           )
         })}
       </svg>
-      <p className="text-[11.5px] text-paper/50 mt-6">{t.map.foot}</p>
+      <p className="text-11.5 text-paper/50 mt-6">{t.map.foot}</p>
     </div>
   )
 }

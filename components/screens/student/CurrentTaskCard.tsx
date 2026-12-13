@@ -23,19 +23,19 @@ export default function CurrentTaskCard({ task }: { task: Task | null }) {
     <div className="card">
       <div className="card-h"><h2>{d.task.title}</h2><span className="more">{d.task.more}</span></div>
       {!task ? (
-        <div className="p-[18px] text-[12.5px] text-muted">{d.task.none}</div>
+        <div className="p-4.5 text-12.5 text-muted">{d.task.none}</div>
       ) : (
-        <div className="p-[18px]">
-          <div className="flex items-center gap-[10px] mb-[10px]">
+        <div className="p-4.5">
+          <div className="flex items-center gap-2.5 mb-2.5">
             <span className="tag tag-live">{fill(d.task.weekTag, { week: num(task.week) })}</span>
             <span className="tag">{subsTag(task.submissionsCount)}</span>
             {task.gradedByTrainer ? <span className="tag">{d.task.gradedTag}</span> : null}
             {task.dueDays >= 0 ? <span className="due">{dueText(task.dueDays)}</span> : null}
           </div>
-          <h3 className="text-[18px] font-bold tracking-[-.3px] leading-[1.4]">{task.title}</h3>
-          <p className="text-[13px] text-muted mt-[6px] leading-[1.7] max-w-[560px]">{task.brief}</p>
+          <h3 className="text-18 font-bold tracking-neg-0.3 leading-1.4">{task.title}</h3>
+          <p className="text-13 text-muted mt-1.5 leading-1.7 max-w-560">{task.brief}</p>
 
-          <div className="mt-[14px]">
+          <div className="mt-3.5">
             {task.steps.map((step) => (
               <div key={step.id} className={`step${step.done ? ' step-done' : ''}`}>
                 <span className={`ck${step.done ? ' ck-done' : ''}`}>{step.done ? <Icon name="check" size={11} /> : null}</span>
@@ -47,7 +47,7 @@ export default function CurrentTaskCard({ task }: { task: Task | null }) {
 
           <div className="flex items-center gap-3 mt-4">
             <div className="bar"><i style={{ width: pct(task.progressPct) }} /></div>
-            <div className="text-[12px] font-semibold text-teal-deep"><bdi>{pct(task.progressPct)}</bdi> {d.task.pctLabel}</div>
+            <div className="text-12 font-semibold text-teal-deep"><bdi>{pct(task.progressPct)}</bdi> {d.task.pctLabel}</div>
             <button className="btn btn-ghost btn-sm">{d.task.upload}</button>
           </div>
         </div>

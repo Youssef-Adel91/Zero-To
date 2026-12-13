@@ -6,13 +6,13 @@ export default function AxesCard({ axes, reviewedAt }: { axes: HomeView['axes'];
   return (
     <div className="card">
       <div className="card-h"><h2>{d.axes.title}</h2><span className="more">{reviewedAt ? dayMonth(reviewedAt) : ''}</span></div>
-      <div className="px-[18px] pb-[18px] pt-2">
-        <div className="flex flex-col gap-[11px]">
+      <div className="px-4.5 pb-4.5 pt-2">
+        <div className="flex flex-col gap-2.75">
           {axes.map((axis) => (
-            <div key={axis.id} className="flex items-center gap-[10px] text-[12px]">
-              <span className="w-[86px] shrink-0 text-muted">{axis.name}</span>
+            <div key={axis.id} className="flex items-center gap-2.5 text-12">
+              <span className="w-21.5 shrink-0 text-muted">{axis.name}</span>
               <div className="bar"><i style={{ width: `${axis.score * 10}%` }} /></div>
-              <span className="w-[26px] shrink-0 font-bold"><bdi>{score(axis.score)}</bdi></span>
+              <span className="w-6.5 shrink-0 font-bold"><bdi>{score(axis.score)}</bdi></span>
             </div>
           ))}
         </div>

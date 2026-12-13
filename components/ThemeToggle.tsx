@@ -28,7 +28,7 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={dark ? theme.toLight : theme.toDark}
-      className="w-9 h-9 border border-line rounded-[10px] bg-surface flex items-center justify-center text-muted"
+      className="w-9 h-9 border border-line rounded-10 bg-surface flex items-center justify-center text-muted"
     >
       <Icon name={dark ? 'sun' : 'moon'} size={17} />
     </button>

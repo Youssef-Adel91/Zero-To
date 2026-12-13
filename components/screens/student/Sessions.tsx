@@ -13,8 +13,8 @@ export default function Sessions({ view }: { view: SessionsView }) {
           <p>{fill(view.upcoming ? t.sub : t.subNone, { past: num(view.past.length) })}</p>
         </div>
       </div>
-      <div className="max-w-[1040px] flex flex-col gap-4">
-        {view.upcoming ? <UpcomingSession session={view.upcoming} /> : <div className="card p-6 text-[12.5px] text-muted">{t.none}</div>}
+      <div className="max-w-1040 flex flex-col gap-4">
+        {view.upcoming ? <UpcomingSession session={view.upcoming} /> : <div className="card p-6 text-12.5 text-muted">{t.none}</div>}
         <PastSessions sessions={view.past} />
       </div>
     </>

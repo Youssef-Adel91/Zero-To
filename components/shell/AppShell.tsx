@@ -29,7 +29,7 @@ export default function AppShell({ role, viewer, children }: { role: Role; viewe
       <Sidebar role={role} viewer={viewer} active={active} />
       <main className="flex-1 flex flex-col min-w-0">
         <Topbar crumb={crumb} />
-        <div className="px-content pt-[26px] pb-8 flex flex-col gap-5">{children}</div>
+        <div className="px-content pt-6.5 pb-8 flex flex-col gap-5">{children}</div>
       </main>
     </div>
   )

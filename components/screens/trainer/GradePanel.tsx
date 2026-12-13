@@ -16,14 +16,14 @@ export default function GradePanel({ view }: { view: GradeView }) {
     <form action={gradeSubmissionAction.bind(null, view.submissionId)} className="card">
       <div className="card-h">
         <h2>{t.panel}</h2>
-        <span className="ms-auto text-[11px] text-muted">{fill(t.panelMeta, { count: num(view.rubric.length), max: num(view.maxPerAxis) })}</span>
+        <span className="ms-auto text-11 text-muted">{fill(t.panelMeta, { count: num(view.rubric.length), max: num(view.maxPerAxis) })}</span>
       </div>
       <div className="px-5 py-3">
         {view.rubric.map((row, index) => (
-          <div key={row.id} className="flex items-center gap-3 py-[11px] border-b border-linesoft last:border-b-0">
+          <div key={row.id} className="flex items-center gap-3 py-2.75 border-b border-linesoft last:border-b-0">
             <div className="flex-1">
-              <b className="block text-[12.5px] font-semibold">{row.name}</b>
-              <span className="block text-[11px] text-muted mt-[3px]">{row.hint}</span>
+              <b className="block text-12.5 font-semibold">{row.name}</b>
+              <span className="block text-11 text-muted mt-0.75">{row.hint}</span>
             </div>
             <input
               name="score"
@@ -36,21 +36,21 @@ export default function GradePanel({ view }: { view: GradeView }) {
                 next[index] = Math.max(0, Math.min(MAX_SCORE, Number(event.target.value) || 0))
                 setScores(next)
               }}
-              className="w-12 h-9 rounded-[10px] text-center text-[13px] font-bold border border-line bg-surface text-ink"
+              className="w-12 h-9 rounded-10 text-center text-13 font-bold border border-line bg-surface text-ink"
             />
           </div>
         ))}
       </div>
-      <div className="flex items-center justify-between px-5 py-3 border-t border-linesoft text-[12px]">
+      <div className="flex items-center justify-between px-5 py-3 border-t border-linesoft text-12">
         <span className="text-muted">{t.total}</span>
         <b><bdi>{num(total)} / {num(view.maxTotal)}</bdi></b>
       </div>
       <div className="px-5 pb-4">
         <textarea name="note" placeholder={t.notePlaceholder} rows={3}
-          className="w-full border border-line rounded-[10px] p-3 text-[12.5px] bg-surface text-ink resize-none" />
+          className="w-full border border-line rounded-10 p-3 text-12.5 bg-surface text-ink resize-none" />
         <div className="flex gap-2 mt-3">
-          <button type="submit" className="btn h-9 px-4 text-[12.5px]">{t.approve}</button>
-          <button type="submit" className="btn btn-ghost h-9 px-4 text-[12.5px]">{t.sendBack}</button>
+          <button type="submit" className="btn h-9 px-4 text-12.5">{t.approve}</button>
+          <button type="submit" className="btn btn-ghost h-9 px-4 text-12.5">{t.sendBack}</button>
         </div>
       </div>
     </form>

@@ -13,20 +13,20 @@ const CHIP: Record<SubmissionRowView['state'], ChipKind> = {
 export default function SubmissionGroup({ group }: { group: SubmissionsView['groups'][number] }) {
   return (
     <div className="card overflow-hidden">
-      <div className="flex items-baseline gap-[10px] px-5 pt-4 pb-3 bg-paper rounded-t-card">
-        <b className="text-[13.5px] font-bold">{group.taskTitle}</b>
-        <span className="text-[11.5px] text-muted">
+      <div className="flex items-baseline gap-2.5 px-5 pt-4 pb-3 bg-paper rounded-t-card">
+        <b className="text-13.5 font-bold">{group.taskTitle}</b>
+        <span className="text-11.5 text-muted">
           {fill(t.groupMeta, { n: num(group.rows.length), date: group.dueAt ? dayMonth(group.dueAt) : '' })}
         </span>
       </div>
       {group.rows.map((row) => (
-        <div key={row.id} className="flex items-center gap-[14px] px-5 py-[14px] border-b border-linesoft last:border-b-0">
-          <span className="w-[92px] shrink-0 text-[12px] text-muted">{fill(t.row, { n: num(row.version) })}</span>
-          <span className="flex-1 text-[12.5px] text-ink">{row.summary}</span>
-          <span className="w-[92px] shrink-0 text-[11.5px] text-muted text-start"><bdi>{row.at ? dayMonth(row.at) : ''}</bdi></span>
+        <div key={row.id} className="flex items-center gap-3.5 px-5 py-3.5 border-b border-linesoft last:border-b-0">
+          <span className="w-23 shrink-0 text-12 text-muted">{fill(t.row, { n: num(row.version) })}</span>
+          <span className="flex-1 text-12.5 text-ink">{row.summary}</span>
+          <span className="w-23 shrink-0 text-11.5 text-muted text-start"><bdi>{row.at ? dayMonth(row.at) : ''}</bdi></span>
           <StatusChip kind={CHIP[row.state]} label={t.state[row.state]} />
-          <span className="w-8 shrink-0 text-[12.5px] font-bold text-end"><bdi>{row.score === null ? '' : score(row.score)}</bdi></span>
-          <span className={`w-[86px] shrink-0 text-[11.5px] text-end ${row.hasNotes ? 'font-semibold text-teal-deep' : 'text-faint'}`}>
+          <span className="w-8 shrink-0 text-12.5 font-bold text-end"><bdi>{row.score === null ? '' : score(row.score)}</bdi></span>
+          <span className={`w-21.5 shrink-0 text-11.5 text-end ${row.hasNotes ? 'font-semibold text-teal-deep' : 'text-faint'}`}>
             {row.hasNotes ? t.notes : '—'}
           </span>
         </div>

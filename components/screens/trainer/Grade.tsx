@@ -13,7 +13,7 @@ export default function Grade({ view }: { view: GradeView }) {
           <p>{fill(t.sub, { student: view.studentName, task: view.taskTitle, version: num(view.version) })}</p>
         </div>
       </div>
-      <div className="grid grid-cols-[1fr_380px] gap-4 items-start max-w-[1120px]">
+      <div className="grid grid-cols-fill-380 gap-4 items-start max-w-1120">
         <GradeSheet view={view} />
         <GradePanel view={view} />
       </div>

@@ -10,7 +10,7 @@ export default function Kpi({ label, value, of, foot, small }: {
   return (
     <div className="kpi">
       <div className="lab">{label}</div>
-      <div className={small ? 'val !text-[21px]' : 'val'}>
+      <div className={small ? 'val !text-21' : 'val'}>
         <span dir="ltr"><bdi>{value}</bdi>{of ? <small> {of}</small> : null}</span>
       </div>
       {foot ? <div className="foot">{foot}</div> : null}

@@ -14,9 +14,9 @@ export default function Cohorts({ rows }: { rows: AdminCohortRow[] }) {
           <h1>{t.title}</h1>
           <p>{fill(t.sub, { cohorts: plural(rows.length, { one: t.cohortCount.one, two: t.cohortCount.two, few: fill(t.cohortCount.few, { n: num(rows.length) }), many: fill(t.cohortCount.many, { n: num(rows.length) }) }), students: plural(students, { one: t.studentCount.one, two: t.studentCount.two, few: fill(t.studentCount.few, { n: num(students) }), many: fill(t.studentCount.many, { n: num(students) }) }), tracks: countPhrase(TRACK_COUNT, common.trackCount) })}</p>
         </div>
-        <button className="btn ms-auto h-9 px-4 text-[12.5px]">{t.create}</button>
+        <button className="btn ms-auto h-9 px-4 text-12.5">{t.create}</button>
       </div>
-      <div className="max-w-[1040px]">
+      <div className="max-w-1040">
         <CohortRows rows={rows} />
       </div>
     </>

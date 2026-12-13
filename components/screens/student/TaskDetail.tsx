@@ -28,7 +28,7 @@ export default function TaskDetail({ detail }: { detail: Detail }) {
         <div className="k">{fill(t.detail.kicker, { week: num(detail.week), axis: detail.axisName })}</div>
         <h2>
           {detail.title}
-          <span className="due inline-block ms-[10px] align-[3px]">{dueText(detail.dueDays)}</span>
+          <span className="due inline-block ms-2.5 align-raise">{dueText(detail.dueDays)}</span>
         </h2>
       </div>
       <div className="dbrief">{detail.brief}</div>
@@ -44,14 +44,14 @@ export default function TaskDetail({ detail }: { detail: Detail }) {
               </div>
               <div className="r2">{versionMeta(version)}</div>
             </div>
-            {version.state === 'draft' ? <button className="btn h-8 px-[14px] text-[11.5px]">{t.detail.cta}</button> : null}
-            {version.score !== undefined && version.score !== null ? <span className="text-[13px] font-bold"><bdi>{score(version.score)}</bdi></span> : null}
+            {version.state === 'draft' ? <button className="btn h-8 px-3.5 text-11.5">{t.detail.cta}</button> : null}
+            {version.score !== undefined && version.score !== null ? <span className="text-13 font-bold"><bdi>{score(version.score)}</bdi></span> : null}
           </div>
         ))}
       </div>
 
       <div className="dact">
-        {draft ? <button className="btn btn-ghost h-[34px] px-[14px] text-[12px]">{t.detail.edit}</button> : null}
+        {draft ? <button className="btn btn-ghost h-8.5 px-3.5 text-12">{t.detail.edit}</button> : null}
         <span className="hint">{t.detail.hint}</span>
       </div>
     </div>

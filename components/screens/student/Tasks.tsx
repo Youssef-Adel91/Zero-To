@@ -13,7 +13,7 @@ export default function Tasks({ view }: { view: TasksView }) {
           <p>{fill(t.sub, { open: num(view.counts.open), late: num(view.counts.late), back: num(view.counts.back), reviewing: num(view.counts.reviewing) })}</p>
         </div>
       </div>
-      <div className="grid grid-cols-[380px_1fr] gap-4 items-start">
+      <div className="grid grid-cols-380-fill gap-4 items-start">
         <TaskList groups={view.groups} counts={view.counts} />
         {view.detail ? <TaskDetail detail={view.detail} /> : null}
       </div>
