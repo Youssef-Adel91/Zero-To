@@ -2,6 +2,7 @@ const ar = {
   description: 'منصة Zero To لإدارة برنامج المؤسسين: مهام، جلسات، تسليمات، ومراجعات.',
   /** Browser tab titles, one per route. */
   titles: {
+    login: 'الدخول',
     assess: 'تقييم مجاني لشركتك',
     assessQuestions: 'أسئلة على مقاسك',
     assessAnalysis: 'بقرأ اللي بعتّه',

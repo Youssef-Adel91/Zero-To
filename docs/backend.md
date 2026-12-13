@@ -1,0 +1,76 @@
+# Backend on Supabase
+
+The backend is Postgres on Supabase, with Supabase Auth for sign-in and Supabase Storage for files. There is no separate server: the Next.js app calls Postgres functions through PostgREST, and each function returns exactly the view type in `lib/types.ts`.
+
+## Setup
+
+1. **Database.** The migrations in `supabase/migrations/` are applied in name order. They are already applied to the project. For a new project, run them in the SQL editor in that order, or with the Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`.
+2. **Environment.** In Project Settings > API, copy the project URL and the anon (or publishable) key into `.env.local`:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon or publishable key>
+   NEXT_PUBLIC_API_MODE=live
+   ```
+   On Vercel (or any host), set the first two in the project's environment variables. Production uses the live backend by default, so `NEXT_PUBLIC_API_MODE` is only needed in development.
+3. **Auth URLs.** In Authentication > URL Configuration, set Site URL to the app's address and add `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback` for development) to Redirect URLs. The confirmation email links there.
+4. **Email.** Email confirmation is on by default. Supabase's built-in mail sender allows only a few emails per hour, which is fine for testing. Before real students sign up, add your own SMTP in Authentication > Emails.
+5. **First admin and trainer.** Everyone who signs up is a student. After you sign up with the account you want as admin, run this in the SQL editor:
+   ```sql
+   update public.profiles set role = 'admin'
+   where id = (select id from auth.users where email = 'you@example.com');
+   ```
+   For a trainer, set `role = 'trainer'`, remove their student enrolment and attach them to a cohort:
+   ```sql
+   update public.profiles set role = 'trainer', title = 'مرشدة'
+   where id = (select id from auth.users where email = 'trainer@example.com');
+   delete from public.enrollments
+   where student_id = (select id from auth.users where email = 'trainer@example.com');
+   insert into public.cohort_trainers (cohort_id, trainer_id)
+   select c.id, u.id from public.cohorts c, auth.users u
+   where c.name = 'دفعة تجريبية' and u.email = 'trainer@example.com';
+   ```
+
+## How it fits together
+
+- **Tables** live in `public` with row-level security on every one. Signed-in users can only read; the read policies limit a student to their own rows, a trainer to the cohorts they train, and an admin to everything. Visitors without an account reach no table directly.
+- **Writes** go through `SECURITY DEFINER` functions only (`me_submit_version`, `trainer_grade`, `assess_*`, `upload_*`, `me_assistant_ask`). Each checks the caller's role first. Helpers sit in a `private` schema that the API does not expose.
+- **Errors.** A function raises SQLSTATE `PT<status>` with the error code in DETAIL, for example `PT409` with `already_graded`. PostgREST returns that HTTP status, and `lib/api/supabase/rpc.ts` turns it into the same `ApiError(status, message, code)` the screens already handle.
+- **Public assessment.** Visitors have no account. The server keeps a random token in the httpOnly cookie `zt_visitor`, and the database stores only its sha256. One visitor can start at most 20 assessments a day. Interview booking can't double-book: each slot has a unique booking.
+- **Uploads.** The server action checks the file's first bytes against its type, then `upload_reserve` records a pending upload and returns a random path. The bytes go to the private `uploads` bucket (10 MB, the types in `lib/uploads.ts`), which refuses any path that wasn't reserved in the last 15 minutes. `upload_confirm` marks it stored.
+- **Route protection.** `middleware.ts` refreshes the session and sends a visitor without a session to `/login`, and a signed-in user of another role to their own home. This only guides the screens; the database checks the role again on every call.
+- **Mock mode** still works and needs no network: it is the default in `npm run dev` unless `NEXT_PUBLIC_API_MODE=live`.
+
+## The assistant
+
+No model is called yet. The student's question goes through `lib/ai/policy.ts` on the server, which picks one of three answers (explain, won't write it for you, hand off to the mentor). The database stores the matching reply from `ai_canned_replies`, the trace steps, and the cost, and stops the conversation at its 0.05 USD cap. The trainer's draft and the admin's weekly insights are built from real data by rules in SQL.
+
+To add a model, replace the canned reply in `me_assistant_ask` with a call from the Next server (keep the key on the server, never in a `NEXT_PUBLIC_` variable), then pass the model's text and real cost to the database the same way.
+
+## Demo data
+
+`20261213220700_demo_seed.sql` adds one clearly marked demo track and cohort («دفعة تجريبية», open for sign-up), 12 weekly tasks with rubrics, sessions, the six-question diagnostic, the funnel's question bank, and interview slots for the three weeks after it ran. It creates no users.
+
+Interview slots run out three weeks after the seed. To add more, change the dates and run:
+
+```sql
+insert into public.interview_slots (starts_at)
+select (d::date + t) at time zone 'Africa/Cairo'
+from generate_series(current_date + 1, current_date + 21, interval '1 day') d,
+     unnest(array[time '11:00', time '12:30', time '14:00', time '16:00', time '17:30', time '19:00']) t
+where extract(dow from d) between 0 and 4
+on conflict (starts_at) do nothing;
+```
+
+Before real students join, rename or replace the demo cohort and its tasks from the Table Editor, and set `auto_enroll` on the cohort new sign-ups should join.
+
+## Types
+
+`lib/supabase/database.types.ts` is generated from the project and trimmed to what the app uses. After a schema change:
+
+```bash
+npx supabase gen types typescript --project-id <ref> --schema public > lib/supabase/database.types.ts
+```
+
+## Security advisor notes
+
+The Supabase security advisor lists the `SECURITY DEFINER` functions that signed-in users and visitors can call. That is the design: they are the only write path and each checks the caller. It also lists the funnel tables as "RLS on, no policy", which is intended: nobody reads them directly.

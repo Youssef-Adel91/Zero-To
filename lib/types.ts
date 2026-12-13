@@ -130,6 +130,8 @@ export interface SubmitVersionInput {
 export interface GradeInput {
   score: number
   note: string
+  /** Send it back for another version instead of grading it. */
+  returnToStudent?: boolean
 }
 
 /** Body of POST /me/assessment/answers. */
@@ -720,4 +722,13 @@ export interface AiAdminView {
   summary: { body: string; foot: string }
   actions: { id: string; initials: string; title: string; body: string }[]
   trace: AiTrace
+}
+
+// ---- Sign-in ----
+
+export type AuthErrorCode = 'invalid' | 'missing' | 'weak' | 'taken' | 'unconfirmed' | 'failed' | 'disabled'
+
+export interface AuthState {
+  error: AuthErrorCode | null
+  notice?: 'check_email'
 }

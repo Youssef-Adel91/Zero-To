@@ -5,7 +5,8 @@ import Icon, { Mark } from '@/components/icons'
 import { NAV, isGroup, type NavKey, type Role } from '@/lib/nav'
 import type { ShellViewer } from '@/lib/types'
 import { fill, dayMonth, num } from '@/lib/format'
-import { shell } from '@/lib/i18n'
+import { auth, shell } from '@/lib/i18n'
+import { signOutAction } from '@/app/auth-actions'
 
 function meterText(role: Role, viewer: ShellViewer) {
   const { done, total, weeksLeft, endsOn, lateStudents, oldestWait } = viewer.meter
@@ -82,6 +83,9 @@ export default function Sidebar({ role, viewer, active }: { role: Role; viewer: 
           <b className="block text-12.5 font-semibold">{viewer.user.name}</b>
           <span className="block text-11 text-muted">{shell.role[role]}</span>
         </div>
+        <form action={signOutAction} className="ms-auto">
+          <button type="submit" className="text-11.5 font-semibold text-muted">{auth.signOut}</button>
+        </form>
       </div>
     </aside>
   )

@@ -3,6 +3,7 @@ import type { MetaDict } from '@/i18n/ar/meta'
 const en: MetaDict = {
   description: 'Zero To runs the founder programme: tasks, sessions, submissions and reviews.',
   titles: {
+    login: 'Sign in',
     assess: 'Free business assessment',
     assessQuestions: 'Questions built for you',
     assessAnalysis: 'Reading what you sent',

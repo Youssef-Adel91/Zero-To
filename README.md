@@ -1,7 +1,7 @@
 # Zero To · LMS
 
 Next.js (App Router) + TypeScript + Tailwind front end for the Zero To founder programme: student, trainer and admin surfaces, Arabic RTL first.
-The backend is built separately; this repo talks to it through one typed API layer. See `docs/api-contract.md`.
+The backend runs on Supabase (Postgres, Auth, Storage); the SQL is in `supabase/migrations/` and the app reaches it through one typed API layer. See `docs/backend.md` for setup and `docs/api-contract.md` for the shapes.
 
 ## Run
 
@@ -19,10 +19,14 @@ Environment:
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Base URL of the API. No trailing slash. |
-| `NEXT_PUBLIC_API_MODE` | `live` forces the real API in development. `mock` keeps the design mock in a production build (design review only). Unset = live in production, mock in development. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL. With the anon key set, the live backend is Supabase. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon or publishable key (public by design; RLS and the function grants decide what it reaches). |
+| `NEXT_PUBLIC_API_MODE` | `live` uses the live backend in development too. `mock` keeps the design mock in a production build (design review only). Unset = live in production, mock in development. |
+| `NEXT_PUBLIC_API_URL` | Only for a separate HTTP API that follows `docs/api-contract.md` instead of Supabase. No trailing slash. |
 | `NEXT_PUBLIC_DEMO_STATE` | `loading`, `empty` or `error` to review those states in the mock. |
 | `NEXT_PUBLIC_LOCALE` | `ar` (default) or `en`. The English build uses the same components, keys and layout with `dir="ltr"`. |
+
+Copy `.env.example` to `.env.local` and fill in the two Supabase values. Never put the service_role key or the database password in this app.
 
 Build the English version: `NEXT_PUBLIC_LOCALE=en npm run build`.
 Fonts: Noto Sans Arabic and Noto Kufi Arabic are committed under `public/fonts/` (arabic + latin subsets, variable
@@ -99,8 +103,5 @@ tailwind.config.ts   design tokens: colour, type scale, spacing, radius, widths,
 
 ## Not built yet
 
-- The real backend. Everything runs on the development mock behind `lib/api`; point `NEXT_PUBLIC_API_URL` at a backend that follows `docs/api-contract.md`.
-- Sign-in and roles. The role is chosen by the URL for now; the contract expects a cookie session and server-side role checks.
-- Payments. `/admin/payments` reads a list; nothing charges anyone.
-- A database or file storage. The mock keeps uploads and conversations in memory and loses them on restart, on purpose.
-- A real model behind the assistant. The mock replies are canned; the policy, trace, cap and handoff are in place for the backend to follow.
+- A real model behind the assistant. Replies come from a fixed set picked by `lib/ai/policy.ts`; the trace, cap and handoff are real. See `docs/backend.md`.
+- Payments. `/admin/payments` reads invoices from the database; nothing charges anyone, and invoices are added by hand for now.
