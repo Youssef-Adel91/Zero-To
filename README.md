@@ -11,6 +11,8 @@ npm run dev        # http://localhost:3000 -> public landing at /
 npm run build      # production build (no warnings)
 npm start          # serve the build
 npm run typecheck  # tsc --noEmit
+npm run lint       # next lint (next/core-web-vitals)
+npm run ai:eval    # the assistant's rules against evals/assistant-policy.json
 ```
 
 Environment:
@@ -26,24 +28,24 @@ Build the English version: `NEXT_PUBLIC_LOCALE=en npm run build`.
 Fonts: Noto Sans Arabic and Noto Kufi Arabic are committed under `public/fonts/` (arabic + latin subsets, variable
 weight) and declared with `@font-face` in `app/globals.css`, so the build never calls a font CDN.
 
-Dark mode: the theme toggle in the top bar flips the `dark` class on `<html>` and remembers the choice; `?theme=dark` in the URL forces it for a screenshot. All colours come from the token variables in `app/globals.css`.
+Theme: light by default. The toggle in the top bar flips the `dark` class on `<html>` and remembers the choice; `?theme=dark` in the URL forces it for a screenshot. Colours come from the token variables in `app/globals.css`; every size, spacing, radius and width comes from a key in `tailwind.config.ts`. Screens use no arbitrary values (`text-[13px]`) and no hex.
 
 ## Routes
 
 | Route | Role | Status |
 | --- | --- | --- |
 | `/` | public | landing page (no auth); its entry button goes to `/student`, the free-assessment band goes to `/assess` |
-| `/assess` | public | free assessment, step 1: the founder's story plus optional files |
-| `/assess/analysis` | public | step 2: what the reader is pulling out of each file |
+| `/assess` | public | free assessment, step 1: the founder's story (at least three lines) plus optional files, uploaded one by one to `POST /uploads` |
+| `/assess/analysis` | public | step 2: each file's state, percentage and what is being read; «كمّل» stays hidden while reading |
 | `/assess/questions` | public | step 3: one adaptive question per screen, with «مش متأكد» on every one |
 | `/assess/result` | public | step 4: score and three gaps with evidence; `above` books a call, `below` shows the basics track |
-| `/assess/book` | public | step 5: day, time, confirmation |
+| `/assess/book` | public | step 5: day, time, confirmation; a slot taken meanwhile comes back as 409 with a clear message |
 | `/student` | student | dashboard |
 | `/student/tasks` | student | tasks + task detail |
 | `/student/sessions` | student | sessions |
 | `/student/submissions` | student | submissions |
 | `/student/assess`, `/student/result` | student | top-bar-only flow |
-| `/student/assistant` | student | the task screen with the assistant panel beside it |
+| `/student/assistant` | student | the task screen with the assistant beside it: it answers, shows its trace and cost, and stops at the cap |
 | `/student/reports`, `/student/peers`, `/student/settings` | student | reserved |
 | `/trainer` (= queue), `/trainer/queue` | trainer | review queue |
 | `/trainer/grade/[submissionId]` | trainer | grading screen with rubric and server action |
@@ -57,7 +59,8 @@ Dark mode: the theme toggle in the top bar flips the `dark` class on `<html>` an
 ## Folder map
 
 ```
-app/                 routes; one layout per role, RTL root layout with the two Google fonts
+app/                 routes; one layout per role (each reads its sidebar from getShell), RTL root layout,
+                     loading/error per route group, root error and not-found
 components/shell/    Sidebar, Topbar, AppShell (client, active nav state)
 components/screens/  one folder per role plus the public landing and the assessment funnel
                      (components/screens/assess holds the five public steps); presentational only, no data access
@@ -68,10 +71,14 @@ lib/api/             the only data seam: client.ts (fetch), index.ts (typed func
 app/actions.ts       server actions for every mutation, calling lib/api
 lib/i18n.ts          picks the active locale; screens import their strings from here
 lib/types.ts         every entity shape and API view model, documented
+lib/uploads.ts       upload limits and accepted types, shared by the form and the server action
+lib/ai/policy.ts     what the assistant does with a question before any model call (handoff / no_write / explain)
+evals/               the assistant's test cases (20 to 50), run by npm run ai:eval
 lib/format.ts        all date, number and score formatting
 lib/due.ts           due-date wording
 i18n/ar, i18n/en     every user-facing string, typed so a missing English key fails the build
 docs/api-contract.md the contract the backend is built against
+tailwind.config.ts   design tokens: colour, type scale, spacing, radius, widths, shadows
 ```
 
 ## Data rules
@@ -80,3 +87,20 @@ docs/api-contract.md the contract the backend is built against
 - Every `lib/api` function returns a type from `lib/types.ts` and throws `ApiError` (status, message, code) on failure.
 - The mock lives in `lib/api/mock/` and is imported only from the development branch of `lib/api/index.ts`, so production builds never load it.
 - Errors render through `components/states/Failed` on every route; empty and loading are real network states, not simulated UI.
+
+## AI rules
+
+- No number, price, name or date without data: the assistant says «مش متأكد» and passes the question to a person (`handoff: true` on the message).
+- Every conversation carries its full trace (steps, tools, time, cost). The screens show it under each assistant.
+- Each conversation has a cost cap. When the next reply would pass it, the conversation stops and says so.
+- Conversations are stored per client; one client never reads another's.
+- The assistant assists only: the student's explains and never writes the work, the coach's draft is edited and sent by the coach, the admin summary's figures come from the cohort data.
+- No change to the assistant's rules or prompt without its test set: `npm run ai:eval` must pass.
+
+## Not built yet
+
+- The real backend. Everything runs on the development mock behind `lib/api`; point `NEXT_PUBLIC_API_URL` at a backend that follows `docs/api-contract.md`.
+- Sign-in and roles. The role is chosen by the URL for now; the contract expects a cookie session and server-side role checks.
+- Payments. `/admin/payments` reads a list; nothing charges anyone.
+- A database or file storage. The mock keeps uploads and conversations in memory and loses them on restart, on purpose.
+- A real model behind the assistant. The mock replies are canned; the policy, trace, cap and handoff are in place for the backend to follow.
