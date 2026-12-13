@@ -3,6 +3,7 @@ import { Mark } from '@/components/icons'
 import { landing as t } from '@/lib/i18n'
 import RolePicker from './RolePicker'
 import WeekMap from './WeekMap'
+import Image from 'next/image'
 
 function Head({ title, lead, tone = 'dark' }: { title: string; lead: string; tone?: 'dark' | 'light' }) {
   return (
@@ -88,7 +89,7 @@ export function RolesSection() {
           ))}
         </div>
         <figure className="mt-10 rounded-16 border-7 border-ink overflow-hidden shadow-card">
-          <img src="/landing/admin.jpg" alt="" width={1240} height={775} className="block w-full" loading="lazy" />
+          <Image src="/landing/admin.jpg" alt="" width={1240} height={775} className="block w-full" sizes="(min-width: 1024px) 50vw, 100vw" />
         </figure>
       </div>
     </section>

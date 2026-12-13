@@ -1,6 +1,7 @@
 import { Mark } from '@/components/icons'
 import { landing as t } from '@/lib/i18n'
 import RolePicker from './RolePicker'
+import Image from 'next/image'
 
 export default function Hero() {
   return (
@@ -30,10 +31,10 @@ export default function Hero() {
         <div className="relative">
           <div aria-hidden className="absolute inset-x-4 top-6 bottom-2 rounded-26 bg-teal-wash -rotate-2" />
           <figure className="relative -rotate-1.2 rounded-16 border-7 border-ink bg-ink overflow-hidden shadow-float">
-            <img src="/landing/student.jpg" alt={t.hero.art} width={1240} height={775} className="block w-full" fetchPriority="high" />
+            <Image src="/landing/student.jpg" alt={t.hero.art} width={1240} height={775} className="block w-full" priority sizes="(min-width: 1024px) 50vw, 100vw" />
           </figure>
           <figure className="hidden lg:block absolute -bottom-12 -start-2 w-42pct rotate-2.5 rounded-12 border-5 border-ink overflow-hidden shadow-card">
-            <img src="/landing/tasks.jpg" alt="" width={1240} height={775} className="block w-full" loading="lazy" />
+            <Image src="/landing/tasks.jpg" alt="" width={1240} height={775} className="block w-full" sizes="(min-width: 1024px) 50vw, 100vw" />
           </figure>
         </div>
       </div>
