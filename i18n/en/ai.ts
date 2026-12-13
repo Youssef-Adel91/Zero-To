@@ -10,6 +10,19 @@ const en: AiDict = {
     meWho: 'You',
     composer: 'Ask about any step in the task…',
     foot: 'The assistant does not submit for you. The work is graded on your own words.',
+    send: 'Ask',
+    handoff: 'Passed to your coach',
+    capped: 'This conversation reached its cost limit and stopped. If you still have a question, ask your coach in the next session.',
+    askError: {
+      empty: 'Write your question first.',
+      capped: 'This conversation reached its limit and takes no more questions.',
+      ask_failed: 'Your question did not go through. Try again.',
+    },
+  },
+  trace: {
+    summary: '{steps} steps · {sec}s · cost ${cost} of ${cap}',
+    kind: { model: 'Model', tool: 'Tool' },
+    ms: '{ms} ms',
   },
   coach: {
     previous: 'Previous submission',

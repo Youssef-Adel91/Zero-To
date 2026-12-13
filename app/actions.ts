@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import {
   ApiError,
   answerAssessment,
+  askAssistant,
   backAssessment,
   bookAssessment,
   gradeSubmission,
@@ -13,7 +14,7 @@ import {
   submitVersion,
   uploadFile,
 } from '@/lib/api'
-import type { AssessBookState, AssessFileRef, AssessStartErrorCode, AssessStartState, UploadErrorCode, UploadResult } from '@/lib/types'
+import type { AiAskState, AssessBookState, AssessFileRef, AssessStartErrorCode, AssessStartState, UploadErrorCode, UploadResult } from '@/lib/types'
 import { checkUpload } from '@/lib/uploads'
 
 /** Mutations live here and call the same typed layer the screens read from. */
@@ -122,4 +123,23 @@ export async function bookAssessmentAction(_previous: AssessBookState, formData:
   }
   revalidatePath('/assess/book')
   redirect('/assess/book')
+}
+
+/** The student's question to the task assistant. Empty text and a capped conversation come back as codes. */
+export async function askAssistantAction(_previous: AiAskState, formData: FormData): Promise<AiAskState> {
+  const conversationId = String(formData.get('conversationId') ?? '')
+  // A quick-question chip sends its own text; otherwise the composer's.
+  const text = String(formData.get('chip') || formData.get('text') || '').trim()
+  if (!text) return { error: 'empty' }
+  try {
+    await askAssistant({ conversationId, text })
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      revalidatePath('/student/assistant')
+      return { error: 'capped' }
+    }
+    return { error: 'ask_failed' }
+  }
+  revalidatePath('/student/assistant')
+  return { error: null }
 }

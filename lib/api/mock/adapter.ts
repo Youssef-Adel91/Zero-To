@@ -6,6 +6,8 @@ import type {
   AdminOverviewView,
   AiAdminView,
   AiCoachView,
+  AiAskInput,
+  AiAssistantView,
   AiStudentView,
   AssessAnalysisView,
   AssessAnswerInput,
@@ -38,6 +40,7 @@ import { submissions } from './student'
 import * as funnel from './assess'
 import * as uploads from './uploads'
 import { aiAdmin, aiCoach, aiStudent } from './ai'
+import * as assistant from './assistant'
 
 type DemoState = 'ready' | 'loading' | 'empty' | 'error'
 
@@ -137,6 +140,7 @@ export function bookAssessment(slotId: string): Promise<AssessBookingView> {
 
 // ---- AI surfaces ----
 
-export const getAiStudent = (): Promise<AiStudentView> => load(() => aiStudent)
+export const getAiStudent = (): Promise<AiStudentView> => load(() => ({ ...aiStudent, assistant: assistant.getAssistant() }))
+export const askAssistant = async (input: AiAskInput): Promise<AiAssistantView> => assistant.askAssistant(input)
 export const getAiCoach = (): Promise<AiCoachView> => load(() => aiCoach)
 export const getAiAdmin = (): Promise<AiAdminView> => load(() => aiAdmin)

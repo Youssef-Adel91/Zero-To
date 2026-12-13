@@ -645,6 +645,40 @@ export interface AiMessageView {
   id: string
   from: 'assistant' | 'me'
   text: string
+  /** The assistant had no data for the answer, said «مش متأكد» and passed the question to a person. */
+  handoff?: boolean
+}
+
+/** One step the assistant took while answering: a model call or a tool it used. */
+export interface AiTraceStep {
+  id: string
+  kind: 'model' | 'tool'
+  name: string
+  ms: number
+  costUsd: number
+}
+
+/** Full record of one conversation: every step, the time it took and what it cost against its cap. */
+export interface AiTrace {
+  conversationId: string
+  steps: AiTraceStep[]
+  totalMs: number
+  costUsd: number
+  capUsd: number
+}
+
+/** open: the assistant still answers. capped: the conversation hit its cost cap and stopped. */
+export type AiConversationState = 'open' | 'capped'
+
+export interface AiAskInput {
+  conversationId: string
+  text: string
+}
+
+export type AiAskErrorCode = 'empty' | 'capped' | 'ask_failed'
+
+export interface AiAskState {
+  error: AiAskErrorCode | null
 }
 
 export interface AiStudentView {
@@ -658,10 +692,15 @@ export interface AiStudentView {
     progressPct: number
     foot: string
   }
-  assistant: {
-    messages: AiMessageView[]
-    chips: string[]
-  }
+  assistant: AiAssistantView
+}
+
+export interface AiAssistantView {
+  conversationId: string
+  state: AiConversationState
+  messages: AiMessageView[]
+  chips: string[]
+  trace: AiTrace
 }
 
 export interface AiCoachView {
@@ -672,6 +711,7 @@ export interface AiCoachView {
   criteria: { id: string; text: string; state: 'clear' | 'missing'; note: string }[]
   draft: { score: string; text: string }
   note: AiMessageView
+  trace: AiTrace
 }
 
 export interface AiAdminView {
@@ -679,4 +719,5 @@ export interface AiAdminView {
   kpis: { id: 'onTime' | 'late' | 'atRisk'; value: string; unit: string; foot: string; trend: string | null }[]
   summary: { body: string; foot: string }
   actions: { id: string; initials: string; title: string; body: string }[]
+  trace: AiTrace
 }

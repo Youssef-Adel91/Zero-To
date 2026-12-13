@@ -7,6 +7,8 @@ import { http } from './client'
 import type {
   AdminCohortRow,
   AiAdminView,
+  AiAskInput,
+  AiAssistantView,
   AiCoachView,
   AiStudentView,
   AssessAnalysisView,
@@ -198,6 +200,12 @@ export async function bookAssessment(slotId: string): Promise<AssessBookingView>
 export async function getAiStudent(): Promise<AiStudentView> {
   if (useMock) return (await mock()).getAiStudent()
   return http.get<AiStudentView>('/me/assistant')
+}
+
+/** The student asks the task assistant; the answer comes back with the updated trace. */
+export async function askAssistant(input: AiAskInput): Promise<AiAssistantView> {
+  if (useMock) return (await mock()).askAssistant(input)
+  return http.post<AiAssistantView>('/me/assistant/messages', input)
 }
 
 export async function getAiCoach(): Promise<AiCoachView> {

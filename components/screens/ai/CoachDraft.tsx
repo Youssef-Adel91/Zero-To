@@ -1,4 +1,5 @@
 import Icon from '@/components/icons'
+import TraceLine from './TraceLine'
 import { ai } from '@/lib/i18n'
 import type { AiCoachView } from '@/lib/types'
 
@@ -72,6 +73,7 @@ export default function CoachDraft({ view }: { view: AiCoachView }) {
             <button className="btn btn-ghost h-[38px] text-[12.5px]" type="button">{ai.coach.edit}</button>
             <button className="btn h-[38px] text-[12.5px]" type="button">{ai.coach.send}</button>
             <div className="text-[10.5px] text-faint leading-[1.7] mt-1">{ai.coach.foot}</div>
+            <TraceLine trace={view.trace} />
           </div>
         </section>
       </div>

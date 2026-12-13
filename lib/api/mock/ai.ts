@@ -3,8 +3,20 @@
  * coach's draft feedback, and the admin weekly insights. The copy that talks
  * about a specific student or cohort lives here; labels live in i18n.
  */
-import type { AiAdminView, AiCoachView, AiStudentView } from '@/lib/types'
+import type { AiAdminView, AiCoachView, AiStudentView, AiTrace, AiTraceStep } from '@/lib/types'
 
+/** Builds a trace from its steps so the totals always match them. */
+export function trace(conversationId: string, steps: AiTraceStep[], capUsd: number): AiTrace {
+  return {
+    conversationId,
+    steps,
+    totalMs: steps.reduce((sum, step) => sum + step.ms, 0),
+    costUsd: Number(steps.reduce((sum, step) => sum + step.costUsd, 0).toFixed(4)),
+    capUsd,
+  }
+}
+
+/** The seed conversation; lib/api/mock/assistant.ts copies it per client. */
 export const aiStudent: AiStudentView = {
   task: {
     title: 'تحديد شريحة العميل',
@@ -41,6 +53,9 @@ export const aiStudent: AiStudentView = {
       },
     ],
     chips: ['اشرحلي الخطوة 3', 'مثال على شريحة', 'إيه الفرق عن persona؟'],
+    conversationId: 'conv_seed',
+    state: 'open',
+    trace: trace('conv_seed', [], 0.05),
   },
 }
 
@@ -66,6 +81,15 @@ export const aiCoach: AiCoachView = {
     from: 'assistant',
     text: 'ده اقتباس من كلامه دعم التقييم: «بيخسر 6 آلاف جنيه في الشهر». عايز أضيف سؤال متابعة عن القرار؟',
   },
+  trace: trace(
+    'conv_coach_sub_ahmed_w3',
+    [
+      { id: 't_1', kind: 'tool', name: 'read_submission', ms: 120, costUsd: 0 },
+      { id: 't_2', kind: 'tool', name: 'read_rubric', ms: 40, costUsd: 0 },
+      { id: 't_3', kind: 'model', name: 'draft_feedback', ms: 2300, costUsd: 0.011 },
+    ],
+    0.05,
+  ),
 }
 
 export const aiAdmin: AiAdminView = {
@@ -99,4 +123,13 @@ export const aiAdmin: AiAdminView = {
       body: 'غايب عن جلستين، والتسليم اللي سلّمه متأخر 3 أيام.',
     },
   ],
+  trace: trace(
+    'conv_admin_cohort_dec26_w3',
+    [
+      { id: 't_1', kind: 'tool', name: 'cohort_submissions', ms: 210, costUsd: 0 },
+      { id: 't_2', kind: 'tool', name: 'cohort_attendance', ms: 160, costUsd: 0 },
+      { id: 't_3', kind: 'model', name: 'weekly_summary', ms: 3100, costUsd: 0.018 },
+    ],
+    0.05,
+  ),
 }

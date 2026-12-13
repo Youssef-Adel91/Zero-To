@@ -1,4 +1,5 @@
 import Icon from '@/components/icons'
+import AssistantPanel from './AssistantPanel'
 import { ai } from '@/lib/i18n'
 import { num } from '@/lib/format'
 import type { AiStudentView } from '@/lib/types'
@@ -57,36 +58,7 @@ export default function StudentAssistant({ view }: { view: AiStudentView }) {
             </div>
           </div>
 
-          <div className="p-4 flex flex-col gap-[10px]">
-            {assistant.messages.map((message) => (
-              <div
-                key={message.id}
-                className={
-                  'rounded-[11px] px-[13px] py-[10px] text-[12px] leading-[1.9] ' +
-                  (message.from === 'me' ? 'bg-teal-wash text-ink border border-line ms-6' : 'bg-chip me-3')
-                }
-              >
-                <span className={'block text-[10px] font-bold mb-1 ' + (message.from === 'me' ? 'text-teal-deep' : 'text-faint')}>
-                  {message.from === 'me' ? ai.student.meWho : ai.student.assistantWho}
-                </span>
-                {message.text}
-              </div>
-            ))}
-          </div>
-
-          <div className="px-4 flex flex-wrap gap-[6px]">
-            {assistant.chips.map((chip) => (
-              <span key={chip} className="text-[10.5px] text-muted border border-line rounded-full px-[9px] py-[4px] bg-surface">{chip}</span>
-            ))}
-          </div>
-
-          <div className="p-4">
-            <div className="border border-line rounded-[10px] bg-surface flex items-center gap-2 px-3 py-[9px]">
-              <span className="text-[11.5px] text-faint">{ai.student.composer}</span>
-              <span className="ms-auto text-teal-deep"><Icon name="arrow" size={14} className="rotate-180" /></span>
-            </div>
-            <div className="text-[10.5px] text-faint mt-[10px] leading-[1.7]">{ai.student.foot}</div>
-          </div>
+          <AssistantPanel assistant={assistant} />
         </section>
       </div>
     </>

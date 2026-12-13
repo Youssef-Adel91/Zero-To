@@ -1,3 +1,4 @@
+import TraceLine from './TraceLine'
 import { ai } from '@/lib/i18n'
 import type { AiAdminView } from '@/lib/types'
 
@@ -59,6 +60,7 @@ export default function AdminInsights({ view }: { view: AiAdminView }) {
             ))}
           </div>
           <div className="text-[10.5px] text-faint leading-[1.7] mt-4 pt-3 border-t border-linesoft">{ai.admin.foot}</div>
+          <div className="mt-2"><TraceLine trace={view.trace} /></div>
         </section>
       </div>
     </>

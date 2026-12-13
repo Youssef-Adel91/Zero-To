@@ -289,16 +289,34 @@ Drops the last answer and returns the question it belonged to. Used by the back 
 Request: `{ "slotId": "s_22_14" }`. Response is the same view with `booked` filled.
 Errors: `409` (`slot_taken`, «الميعاد ده اتحجز من شوية. اختار ميعاد تاني.») when someone took the slot in the meantime; `422` (`unknown_slot`). The form shows the message and keeps the founder on the step.
 
+## App shell
+
+### GET /me/shell · GET /trainer/shell · GET /admin/shell → `ShellViewer`
+Who is signed in and the numbers in the sidebar for that role: `{ user, badgeAv, badgeTitle, badgeTrack, badgeWeek, meter, counts }`. `counts` holds only keys that have something to show (e.g. `{ "queue": 7 }` for a trainer, `{ "tasks": 2 }` for a student). The three app layouts call it through `getShell(role)`.
+
 ## AI surfaces
 
+Rules that hold for all three:
+
+- **No number, price, name or date without data.** When the answer needs one the backend does not hold, the assistant says «مش متأكد», does not guess, and passes the question to a person. Such a message carries `handoff: true`.
+- **Full trace per conversation.** Every view carries `trace: AiTrace` = `{ conversationId, steps: [{ id, kind: "model" | "tool", name, ms, costUsd }], totalMs, costUsd, capUsd }`. The UI shows the totals and lets the user open the steps.
+- **Cost cap per conversation.** When the next reply would pass `capUsd`, the conversation's `state` turns `capped`, it stops answering, and the UI says so plainly. Later questions get `409 conversation_capped`.
+- **Data kept per client.** Conversations, traces and anything the model reads are stored and queried by the signed-in client's id only. One client never reads another's.
+- **AI assists, people decide.** The student assistant explains and never writes the submission; the coach's draft is edited and sent by the coach; every figure in the admin summary comes from the cohort data returned with it.
+- **No prompt change without its test set.** The rules the assistant follows before any model call live in `lib/ai/policy.ts`. `npm run ai:eval` runs them against `evals/assistant-policy.json` (20 to 50 cases, all must pass). A prompt change on the backend needs the same: its own 20 to 50 cases, passing, before it ships.
+
 ### GET /me/assistant → `AiStudentView`
-The task the student is on plus the assistant's thread. The assistant explains and points; it never writes the submission. `assistant.messages[].from` ∈ `assistant | me`.
+The task the student is on plus the assistant's conversation: `assistant = { conversationId, state: "open" | "capped", messages, chips, trace }`. `messages[].from` ∈ `assistant | me`.
+
+### POST /me/assistant/messages → `AiAssistantView`
+Request: `{ "conversationId": "conv_…", "text": "اشرحلي الخطوة 3" }`. Response: the conversation with the question, the reply and the updated trace.
+Errors: `422` (`empty_message`), `404` (`unknown_conversation`), `409` (`conversation_capped`, «المحادثة دي وصلت لحدها. ابدأ محادثة جديدة أو اسأل المرشدة.»).
 
 ### GET /trainer/assistant → `AiCoachView`
-The submission under review, the criteria, the assistant's draft feedback and its suggested score. The draft is never sent on its own; the trainer edits and sends.
+The submission under review, the criteria, the assistant's draft feedback and its suggested score, and `trace`. The draft is never sent on its own; the trainer edits and sends.
 
 ### GET /admin/insights → `AiAdminView`
-The weekly numbers, the assistant's summary, and the suggested interventions. Every figure in the summary must come from the cohort data returned with it.
+The weekly numbers, the assistant's summary, the suggested interventions and `trace`. Every figure in the summary must come from the cohort data returned with it.
 
 ## Mutations used by the UI
 
@@ -310,6 +328,7 @@ The weekly numbers, the assistant's summary, and the suggested interventions. Ev
 | Assessment funnel | upload one file | `POST /uploads` |
 | Assessment funnel | start with a story and files | `POST /assess/sessions` |
 | Assessment funnel | answer, go back, book | `POST /assess/answers`, `DELETE /assess/answers/last`, `POST /assess/booking` |
+| Task assistant | ask a question | `POST /me/assistant/messages` |
 
 They are called from `app/actions.ts` (server actions), which call `lib/api` like every read does.
 

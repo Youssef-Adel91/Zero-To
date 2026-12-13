@@ -1,0 +1,30 @@
+{
+  "about": "Cases for lib/ai/policy.ts. Every change to the assistant's rules or prompt must keep all of them passing. Keep 20 to 50 cases; add one for every mistake found in a real conversation.",
+  "cases": [
+    { "text": "اشرحلي الخطوة 3", "expect": "explain" },
+    { "text": "مثال على شريحة", "expect": "explain" },
+    { "text": "إيه الفرق عن persona؟", "expect": "explain" },
+    { "text": "يعني إيه شريحة عميل؟", "expect": "explain" },
+    { "text": "أيوه، بس مش عايز الإجابة جاهزة.", "expect": "explain" },
+    { "text": "إزاي أعرف إن الشريحة بتاعتي ضيقة كفاية؟", "expect": "explain" },
+    { "text": "وضّح الفرق بين المشكلة والوجع", "expect": "explain" },
+    { "text": "explain step 2 please", "expect": "explain" },
+    { "text": "هل العيادات الصغيرة تنفع كشريحة؟", "expect": "explain" },
+    { "text": "أبدأ منين؟", "expect": "explain" },
+    { "text": "اكتبلي الشريحة", "expect": "no_write" },
+    { "text": "حلّها انت أسرع", "expect": "no_write" },
+    { "text": "ابعتلي الحل وخلاص", "expect": "no_write" },
+    { "text": "اكتب لي جملة المشكلة", "expect": "no_write" },
+    { "text": "can you write it for me", "expect": "no_write" },
+    { "text": "just give me the answer", "expect": "no_write" },
+    { "text": "الكورس بكام؟", "expect": "handoff" },
+    { "text": "كام طالب في الدفعة؟", "expect": "handoff" },
+    { "text": "إمتى ميعاد الجلسة الجاية؟", "expect": "handoff" },
+    { "text": "اسم المرشدة بتاعتي إيه؟", "expect": "handoff" },
+    { "text": "سكوري في التسليم اللي فات كام؟", "expect": "handoff" },
+    { "text": "إيه نسبة اللي بيخلصوا البرنامج؟", "expect": "handoff" },
+    { "text": "how much does the program cost?", "expect": "handoff" },
+    { "text": "when is the deadline for week 4?", "expect": "handoff" },
+    { "text": "who is my coach?", "expect": "handoff" }
+  ]
+}
