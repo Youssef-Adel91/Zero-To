@@ -20,6 +20,8 @@ import type {
   CohortView,
   DashboardView,
   PaymentsView,
+  Role,
+  ShellViewer,
   GradeInput,
   GradeView,
   SessionsView,
@@ -31,6 +33,7 @@ import type {
   UploadedFile,
 } from '@/lib/types'
 import { adminCohortsView, adminOverview, assessmentView, cohortView, gradeView, paymentsView, sessionsView, studentHome, submissionsView, tasksView, trainerQueue } from './selectors'
+import { shellViewer } from './shell'
 import { submissions } from './student'
 import * as funnel from './assess'
 import * as uploads from './uploads'
@@ -51,6 +54,8 @@ async function load<T>(read: () => T): Promise<T> {
   return read()
 }
 
+// The shell answers in every demo state so loading/empty/error show inside it.
+export const getShell = async (role: Role): Promise<ShellViewer> => shellViewer(role)
 export const getDashboard = (): Promise<DashboardView> => load(studentHome)
 export const getTasks = (): Promise<TasksView> => load(tasksView)
 export const getSessions = (): Promise<SessionsView> => load(sessionsView)

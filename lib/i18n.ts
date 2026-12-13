@@ -13,6 +13,7 @@ import arCommon from '@/i18n/ar/common'
 import arDashboard from '@/i18n/ar/dashboard'
 import arGrade from '@/i18n/ar/grade'
 import arLanding from '@/i18n/ar/landing'
+import arMeta from '@/i18n/ar/meta'
 import arPayments from '@/i18n/ar/payments'
 import arQueue from '@/i18n/ar/queue'
 import arResult from '@/i18n/ar/result'
@@ -31,6 +32,7 @@ import enCommon from '@/i18n/en/common'
 import enDashboard from '@/i18n/en/dashboard'
 import enGrade from '@/i18n/en/grade'
 import enLanding from '@/i18n/en/landing'
+import enMeta from '@/i18n/en/meta'
 import enPayments from '@/i18n/en/payments'
 import enQueue from '@/i18n/en/queue'
 import enResult from '@/i18n/en/result'
@@ -52,6 +54,7 @@ export const cohorts = locale === 'en' ? enCohorts : arCohorts
 export const common = locale === 'en' ? enCommon : arCommon
 export const dashboard = locale === 'en' ? enDashboard : arDashboard
 export const landing = locale === 'en' ? enLanding : arLanding
+export const meta = locale === 'en' ? enMeta : arMeta
 
 export const grade = locale === 'en' ? enGrade : arGrade
 export const payments = locale === 'en' ? enPayments : arPayments

@@ -1,19 +1,10 @@
 import { initials } from '@/lib/format'
-import type { Role } from '@/lib/nav'
-import { cohorts, student, tracks } from './student'
+import type { Role, ShellViewer } from '@/lib/types'
+import { cohorts, student, tasks, tracks } from './student'
 import { currentTrainer, queue, todayReviews } from './trainer'
 import { adminCohorts, currentAdmin, todayOps } from './admin'
 
 /** Identity and meter shown in the sidebar, per role. Labels live in i18n. */
-export interface ShellViewer {
-  badgeAv: string
-  badgeTitle: string
-  badgeTrack: string
-  badgeWeek: number
-  meter: { done: number; total: number; weeksLeft: number; endsOn: string; lateStudents: number; oldestWait: string }
-  user: { av: string; name: string }
-}
-
 export function shellViewer(role: Role): ShellViewer {
   if (role === 'trainer') {
     const cohort = cohorts[0]
@@ -31,6 +22,7 @@ export function shellViewer(role: Role): ShellViewer {
         oldestWait: queue[0]?.submittedAt ?? cohort.startsOn,
       },
       user: { av: initials(currentTrainer.name), name: currentTrainer.name },
+      counts: { queue: queue.length },
     }
   }
   if (role === 'admin') {
@@ -49,6 +41,7 @@ export function shellViewer(role: Role): ShellViewer {
         oldestWait: cohort.startsOn,
       },
       user: { av: initials(currentAdmin.name), name: currentAdmin.name },
+      counts: {},
     }
   }
   const cohort = cohorts[0]
@@ -66,5 +59,6 @@ export function shellViewer(role: Role): ShellViewer {
       oldestWait: cohort.startsOn,
     },
     user: { av: initials(student.name), name: student.name },
+    counts: { tasks: tasks.filter((task) => task.state === 'back').length },
   }
 }

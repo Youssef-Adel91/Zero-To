@@ -1,4 +1,4 @@
-import common from '@/i18n/ar/common'
+import { common } from '@/lib/i18n'
 import { locale } from './i18n'
 import { fill, num } from './format'
 

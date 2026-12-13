@@ -24,7 +24,9 @@ import type {
   GradeInput,
   GradeView,
   PaymentsView,
+  Role,
   SessionsView,
+  ShellViewer,
   SubmissionsView,
   Submission,
   SubmitVersionInput,
@@ -43,6 +45,15 @@ const useMock = mode === 'mock' || (mode !== 'live' && process.env.NODE_ENV !== 
 /** Loaded only in development; production builds drop this branch. */
 async function mock() {
   return import('./mock/adapter')
+}
+
+/** API scope per role: /me for the student, /trainer, /admin. */
+const SCOPE: Record<Role, string> = { student: '/me', trainer: '/trainer', admin: '/admin' }
+
+/** Sidebar identity, meter and nav counts for the signed-in role. */
+export async function getShell(role: Role): Promise<ShellViewer> {
+  if (useMock) return (await mock()).getShell(role)
+  return http.get<ShellViewer>(`${SCOPE[role]}/shell`)
 }
 
 export async function getDashboard(): Promise<DashboardView> {

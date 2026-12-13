@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import Icon, { Mark } from '@/components/icons'
 import { NAV, isGroup, type NavKey, type Role } from '@/lib/nav'
-import type { ShellViewer } from '@/lib/api/mock/shell'
+import type { ShellViewer } from '@/lib/types'
 import { fill, dayMonth, num } from '@/lib/format'
 import { shell } from '@/lib/i18n'
 
@@ -59,7 +59,7 @@ export default function Sidebar({ role, viewer, active }: { role: Role; viewer: 
                 (on ? 'bg-teal-wash text-teal-deep font-semibold' : 'text-muted font-medium')}>
               <Icon name={entry.icon} className={on ? 'opacity-100' : 'opacity-85'} />
               {shell.nav[entry.key]}
-              {entry.count ? <span className="ms-auto bg-ink text-paper text-[10.5px] font-semibold rounded-full px-[6px] py-[1px]">{num(entry.count)}</span> : null}
+              {viewer.counts[entry.key] ? <span className="ms-auto bg-ink text-paper text-[10.5px] font-semibold rounded-full px-[6px] py-[1px]">{num(viewer.counts[entry.key] ?? 0)}</span> : null}
             </Link>
           )
         })}
@@ -71,7 +71,7 @@ export default function Sidebar({ role, viewer, active }: { role: Role; viewer: 
           <b className="text-ink font-bold"><bdi>{meter.value}</bdi></b>
         </div>
         <div className="h-[6px] rounded-full bg-surface overflow-hidden">
-          <i className="block h-full bg-teal rounded-full" style={{ width: `${Math.round((viewer.meter.done / viewer.meter.total) * 100)}%` }} />
+          <i className="block h-full bg-teal rounded-full" style={{ width: `${viewer.meter.total ? Math.round((viewer.meter.done / viewer.meter.total) * 100) : 0}%` }} />
         </div>
         <div className="text-[10.5px] text-faint mt-[7px]">{meter.foot}</div>
       </div>

@@ -25,21 +25,21 @@ export default function CohortRows({ rows }: { rows: AdminCohortRow[] }) {
             <span className="block text-[11px] text-muted mt-[3px]">{meta(row)}</span>
           </div>
           <StatusChip kind={CHIP[row.status]} label={t.status[row.status]} />
-          <div className="w-[86px] flex-none text-left">
+          <div className="w-[86px] flex-none text-end">
             <b className="block text-[12px]"><bdi>{num(row.seats)} / {num(row.seatsTotal)}</bdi></b>
             <span className="block text-[10.5px] text-muted">{t.seats}</span>
           </div>
-          <div className="w-[96px] flex-none text-left">
+          <div className="w-[96px] flex-none text-end">
             <b className="block text-[12px]"><bdi>{num(row.collected)}</bdi></b>
             <span className="block text-[10.5px] text-muted">{t.collected}</span>
           </div>
-          <div className="w-[110px] flex-none text-left">
+          <div className="w-[110px] flex-none text-end">
             <b className="block text-[12px]"><bdi>{num(row.needsAttention || row.seatsTotal - row.seats)}</bdi></b>
             <span className="block text-[10.5px] text-muted">
               {row.needsAttention ? t.attention : fill(t.free, { n: num(row.seatsTotal - row.seats) })}
             </span>
           </div>
-          <span className="w-[52px] flex-none text-[11.5px] font-semibold text-teal-deep text-left">{t.open}</span>
+          <span className="w-[52px] flex-none text-[11.5px] font-semibold text-teal-deep text-end">{t.open}</span>
         </div>
       ))}
     </div>

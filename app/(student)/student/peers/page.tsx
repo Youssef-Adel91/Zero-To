@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
+import { meta } from '@/lib/i18n'
 import Placeholder from '@/components/Placeholder'
 
-export const metadata: Metadata = { title: 'زملاء الدفعة' }
+export const metadata: Metadata = { title: meta.titles.studentPeers }
 
 export default function Page() {
-  return <Placeholder title="زملاء الدفعة" />
+  return <Placeholder title={meta.titles.studentPeers} />
 }

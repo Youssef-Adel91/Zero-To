@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
+import { meta } from '@/lib/i18n'
 import AssessBooking from '@/components/screens/assess/Booking'
 import Empty from '@/components/states/Empty'
 import { getAssessmentBooking } from '@/lib/api'
 
-export const metadata: Metadata = { title: 'احجز مقابلة مجانية' }
+export const metadata: Metadata = { title: meta.titles.assessBook }
 
 export default async function AssessBookPage({ searchParams }: { searchParams: { day?: string } }) {
   const view = await getAssessmentBooking(searchParams.day)

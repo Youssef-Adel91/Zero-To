@@ -86,9 +86,9 @@ const en: AssessFlowDict = {
     reportCta: 'Download the report',
     nextLabel: 'What the call leads to',
     next: {
-      call: { title: '30 minutes with a coach', body: 'Goes through the report with you and names the first step.' },
-      plan: { title: 'A 12-week plan', body: 'If you join the cohort, it turns into a weekly plan.' },
-      free: { title: 'No commitment', body: 'The call is free and nothing is charged before you decide.' },
+      call: { mark: '1', title: '30 minutes with a coach', body: 'Goes through the report with you and names the first step.' },
+      plan: { mark: '2', title: 'A 12-week plan', body: 'If you join the cohort, it turns into a weekly plan.' },
+      free: { mark: '3', title: 'No commitment', body: 'The call is free and nothing is charged before you decide.' },
     },
     altLabel: 'What I would do instead',
     alt: {

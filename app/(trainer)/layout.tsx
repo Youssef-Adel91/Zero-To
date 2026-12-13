@@ -1,9 +1,10 @@
 import AppShell from '@/components/shell/AppShell'
-import { shellViewer } from '@/lib/api/mock/shell'
+import { getShell } from '@/lib/api'
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function TrainerLayout({ children }: { children: React.ReactNode }) {
+  const viewer = await getShell('trainer')
   return (
-    <AppShell role="trainer" viewer={shellViewer('trainer')}>
+    <AppShell role="trainer" viewer={viewer}>
       {children}
     </AppShell>
   )

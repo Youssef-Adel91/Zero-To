@@ -1,6 +1,6 @@
 import { dayMonth, fill, num, score } from '@/lib/format'
 import { initials } from '@/lib/format'
-import d from '@/i18n/ar/dashboard'
+import { dashboard as d } from '@/lib/i18n'
 import type { HomeView } from '@/lib/types'
 
 export default function ReviewCard({ review }: { review: NonNullable<HomeView['review']> }) {

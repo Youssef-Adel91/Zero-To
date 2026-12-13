@@ -1,5 +1,5 @@
 import { fill, num } from '@/lib/format'
-import d from '@/i18n/ar/dashboard'
+import { dashboard as d } from '@/lib/i18n'
 import type { HomeView } from '@/lib/types'
 
 export default function TimelineCard({ timeline }: { timeline: HomeView['timeline'] }) {

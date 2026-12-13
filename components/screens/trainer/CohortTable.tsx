@@ -25,11 +25,11 @@ export default function CohortTable({ students }: { students: CohortStudentRow[]
             <div className="bar"><i style={{ width: `${Math.round((student.doneTasks / student.totalTasks) * 100)}%` }} /></div>
             <span className="text-[11px] text-muted"><bdi>{num(student.doneTasks)} / {num(student.totalTasks)}</bdi></span>
           </div>
-          <span className="w-8 flex-none text-[12.5px] font-bold text-left"><bdi>{score(student.score)}</bdi></span>
+          <span className="w-8 flex-none text-[12.5px] font-bold text-end"><bdi>{score(student.score)}</bdi></span>
           {student.lateDays > 0
             ? <StatusChip kind="due" label={fill(t.late, { days: daysPhrase(student.lateDays) })} />
             : <StatusChip kind="open" label={t.active} />}
-          <span className="w-[52px] flex-none text-[11.5px] font-semibold text-teal-deep text-left">{t.open}</span>
+          <span className="w-[52px] flex-none text-[11.5px] font-semibold text-teal-deep text-end">{t.open}</span>
         </div>
       ))}
     </div>

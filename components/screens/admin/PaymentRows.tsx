@@ -22,11 +22,11 @@ export default function PaymentRows({ rows }: { rows: PaymentRow[] }) {
             <span className="block text-[11px] text-muted mt-[3px]">{fill(t.meta, { period: row.period, no: row.invoiceNo })}</span>
           </div>
           <StatusChip kind={CHIP[row.state]} label={stateLabel(row)} />
-          <span className="w-[130px] flex-none text-[11.5px] text-muted text-left">
+          <span className="w-[130px] flex-none text-[11.5px] text-muted text-end">
             <bdi>{fill(row.paidAt ? t.paidAt : t.dueAt, { date: dayMonth(row.paidAt ?? row.dueAt) })}</bdi>
           </span>
-          <span className="w-[86px] flex-none text-[12.5px] font-bold text-left"><bdi>{num(row.amount)}</bdi></span>
-          <span className="w-[52px] flex-none text-[11.5px] font-semibold text-teal-deep text-left">{t.open}</span>
+          <span className="w-[86px] flex-none text-[12.5px] font-bold text-end"><bdi>{num(row.amount)}</bdi></span>
+          <span className="w-[52px] flex-none text-[11.5px] font-semibold text-teal-deep text-end">{t.open}</span>
         </div>
       ))}
     </div>

@@ -36,9 +36,9 @@ export default function Icon({ name, size = 18, className = '' }: IconProps) {
 export function Mark({ size = 30 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden>
-      <circle cx="50" cy="52" r="32" stroke="#00A88F" strokeWidth="15" />
-      <path d="M28 76 L74 26" stroke="#D8F25A" strokeWidth="13" strokeLinecap="square" />
-      <circle cx="76" cy="24" r="9" fill="#D8F25A" />
+      <circle cx="50" cy="52" r="32" className="stroke-teal" strokeWidth="15" />
+      <path d="M28 76 L74 26" className="stroke-lime" strokeWidth="13" strokeLinecap="square" />
+      <circle cx="76" cy="24" r="9" className="fill-lime" />
     </svg>
   )
 }

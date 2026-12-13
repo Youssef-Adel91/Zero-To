@@ -1,24 +1,21 @@
-export type Role = 'student' | 'trainer' | 'admin'
+import type { NavKey, Role } from '@/lib/types'
+
+export type { NavKey, Role }
 export type NavGroup = 'groupProgram' | 'groupAccount' | 'groupSystem'
-export type NavKey =
-  | 'home' | 'tasks' | 'sessions' | 'submissions' | 'reports' | 'peers' | 'settings'
-  | 'queue' | 'cohort' | 'overview' | 'cohorts' | 'payments'
-  | 'assistant' | 'ai' | 'insights'
 
 export interface NavItem {
   key: NavKey
   href: string
   icon: string
-  count?: number
 }
 
 export type NavEntry = NavItem | { group: NavGroup }
 
-/** Sidebar per role. Each item points at a real route. */
+/** Sidebar per role. Each item points at a real route; counts come from the API (ShellViewer.counts). */
 export const NAV: Record<Role, NavEntry[]> = {
   student: [
     { key: 'home', href: '/student', icon: 'home' },
-    { key: 'tasks', href: '/student/tasks', icon: 'task', count: 2 },
+    { key: 'tasks', href: '/student/tasks', icon: 'task' },
     { key: 'sessions', href: '/student/sessions', icon: 'cal' },
     { key: 'submissions', href: '/student/submissions', icon: 'up' },
     { key: 'assistant', href: '/student/assistant', icon: 'spark' },
@@ -28,22 +25,15 @@ export const NAV: Record<Role, NavEntry[]> = {
     { key: 'settings', href: '/student/settings', icon: 'gear' },
   ],
   trainer: [
-    { key: 'queue', href: '/trainer', icon: 'home', count: 3 },
+    { key: 'queue', href: '/trainer', icon: 'home' },
     { key: 'ai', href: '/trainer/ai', icon: 'spark' },
     { key: 'cohort', href: '/trainer/cohort', icon: 'people' },
-    { key: 'sessions', href: '/trainer/sessions', icon: 'cal' },
-    { key: 'reports', href: '/trainer/reports', icon: 'chart' },
-    { group: 'groupAccount' },
-    { key: 'settings', href: '/trainer/settings', icon: 'gear' },
   ],
   admin: [
     { key: 'overview', href: '/admin', icon: 'home' },
     { key: 'cohorts', href: '/admin/cohorts', icon: 'people' },
     { key: 'insights', href: '/admin/insights', icon: 'spark' },
     { key: 'payments', href: '/admin/payments', icon: 'money' },
-    { key: 'reports', href: '/admin/reports', icon: 'chart' },
-    { group: 'groupSystem' },
-    { key: 'settings', href: '/admin/settings', icon: 'gear' },
   ],
 }
 

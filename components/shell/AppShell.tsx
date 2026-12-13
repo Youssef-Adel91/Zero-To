@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
 import { NAV, isItem, type NavKey, type Role } from '@/lib/nav'
-import type { ShellViewer } from '@/lib/api/mock/shell'
+import type { ShellViewer } from '@/lib/types'
 import { fill } from '@/lib/format'
 import { shell } from '@/lib/i18n'
 

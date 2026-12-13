@@ -1,7 +1,7 @@
 import Icon from '@/components/icons'
 import { fill, num, pct, dayMonth } from '@/lib/format'
 import { dueText } from '@/lib/due'
-import d from '@/i18n/ar/dashboard'
+import { dashboard as d } from '@/lib/i18n'
 import type { HomeView } from '@/lib/types'
 
 type Task = NonNullable<HomeView['currentTask']>

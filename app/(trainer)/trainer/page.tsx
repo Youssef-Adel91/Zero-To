@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
+import { meta } from '@/lib/i18n'
 import Queue from '@/components/screens/trainer/Queue'
 import Empty from '@/components/states/Empty'
 import { getQueue } from '@/lib/api'
 
-export const metadata: Metadata = { title: 'طابور المراجعة' }
+export const metadata: Metadata = { title: meta.titles.trainerQueue }
 
 export default async function TrainerQueuePage() {
   const view = await getQueue()

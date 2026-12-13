@@ -2,6 +2,26 @@
 
 export type Id = string
 
+export type Role = 'student' | 'trainer' | 'admin'
+
+/** Every sidebar destination. Labels live in i18n shell.nav. */
+export type NavKey =
+  | 'home' | 'tasks' | 'sessions' | 'submissions' | 'reports' | 'peers' | 'settings'
+  | 'queue' | 'cohort' | 'overview' | 'cohorts' | 'payments'
+  | 'assistant' | 'ai' | 'insights'
+
+/** Identity, meter and nav badges shown in the sidebar for one role. GET /{scope}/shell. */
+export interface ShellViewer {
+  badgeAv: string
+  badgeTitle: string
+  badgeTrack: string
+  badgeWeek: number
+  meter: { done: number; total: number; weeksLeft: number; endsOn: string; lateStudents: number; oldestWait: string }
+  user: { av: string; name: string }
+  /** Small count next to a nav item (open tasks, queue length). Missing key = no badge. */
+  counts: Partial<Record<NavKey, number>>
+}
+
 export type TaskState = 'open' | 'reviewing' | 'back' | 'graded'
 export type SubmissionState = 'draft' | 'reviewing' | 'returned' | 'graded'
 export type InvoiceState = 'paid' | 'due' | 'overdue'

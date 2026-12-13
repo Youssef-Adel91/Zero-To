@@ -28,7 +28,7 @@ export default function QueueList({ items }: { items: TrainerQueueView['items'] 
             </span>
           </div>
           <StatusChip kind="due" label={waiting(item)} />
-          <span className="w-[110px] flex-none text-[11.5px] text-muted text-left"><bdi>{dayMonthClock(item.submittedAt)}</bdi></span>
+          <span className="w-[110px] flex-none text-[11.5px] text-muted text-end"><bdi>{dayMonthClock(item.submittedAt)}</bdi></span>
           <button className={index === 0 ? 'btn h-[34px] px-4 text-[12.5px]' : 'btn btn-ghost h-[34px] px-4 text-[12.5px]'}>
             {t.grade}
           </button>

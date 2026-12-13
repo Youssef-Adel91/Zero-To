@@ -14,8 +14,8 @@ export default function Result({ view, firstDueAt, firstWeekTasks }: { view: Ass
         <div className="flex items-center gap-[26px]">
           <div className="w-[120px] h-[120px] flex-none relative flex items-center justify-center">
             <svg width="120" height="120" viewBox="0 0 120 120" fill="none" className="absolute inset-0 -rotate-90">
-              <circle cx="60" cy="60" r={RADIUS} stroke="#DFE6DF" strokeWidth="8" />
-              <circle cx="60" cy="60" r={RADIUS} stroke="#00A88F" strokeWidth="8" strokeLinecap="round"
+              <circle cx="60" cy="60" r={RADIUS} className="stroke-line" strokeWidth="8" />
+              <circle cx="60" cy="60" r={RADIUS} className="stroke-teal" strokeWidth="8" strokeLinecap="round"
                 strokeDasharray={`${CIRCUMFERENCE * ratio} ${CIRCUMFERENCE}`} />
             </svg>
             <div className="text-[32px] font-bold tracking-[-1.2px] leading-none">
@@ -38,7 +38,7 @@ export default function Result({ view, firstDueAt, firstWeekTasks }: { view: Ass
               <div className="flex-1 h-[5px] bg-line rounded-full overflow-hidden">
                 <i className={`block h-full rounded-full bg-teal ${axis.band === 'low' ? 'opacity-[.42]' : ''}`} style={{ width: `${axis.score}%` }} />
               </div>
-              <span className="w-7 text-left text-[12px] font-bold"><bdi>{num(axis.score)}</bdi></span>
+              <span className="w-7 text-end text-[12px] font-bold"><bdi>{num(axis.score)}</bdi></span>
               <span className="w-[150px] text-[11px] text-muted">{axis.note}</span>
             </div>
           ))}
@@ -47,7 +47,7 @@ export default function Result({ view, firstDueAt, firstWeekTasks }: { view: Ass
         <div className="mt-[30px] flex items-center gap-3">
           <button className="btn h-11 px-[22px] text-[13.5px]">{t.start}</button>
           <button className="btn btn-ghost h-11 px-4 text-[12.5px]">{t.review}</button>
-          <div className="ms-auto text-[12px] text-muted leading-[1.8] text-left">
+          <div className="ms-auto text-[12px] text-muted leading-[1.8] text-end">
             {fill(t.nextTitle, { n: num(firstWeekTasks) })}
             <br />
             {fill(t.nextDue, { date: weekdayDate(firstDueAt) })}

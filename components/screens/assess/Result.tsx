@@ -81,9 +81,9 @@ export default function AssessResult({ view }: { view: AssessResultView }) {
           <div className="mt-3 flex flex-col gap-3">
             {above ? (
               <>
-                <Row initial="١" title={t.result.next.call.title} body={t.result.next.call.body} />
-                <Row initial="٢" title={t.result.next.plan.title} body={t.result.next.plan.body} />
-                <Row initial="٣" title={t.result.next.free.title} body={t.result.next.free.body} />
+                <Row initial={t.result.next.call.mark} title={t.result.next.call.title} body={t.result.next.call.body} />
+                <Row initial={t.result.next.plan.mark} title={t.result.next.plan.title} body={t.result.next.plan.body} />
+                <Row initial={t.result.next.free.mark} title={t.result.next.free.title} body={t.result.next.free.body} />
               </>
             ) : (
               <>
