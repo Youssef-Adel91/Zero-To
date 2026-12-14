@@ -401,6 +401,8 @@ export interface SubmissionRowView {
   at: string | null
   score: number | null
   hasNotes: boolean
+  /** The coach's note on this version. */
+  note?: string | null
 }
 
 export interface SubmissionsView {

@@ -18,7 +18,8 @@ function versionMeta(version: TaskVersionView): string {
   if (version.state === 'draft') return fill(t.detail.meta.draft, { at: version.savedAt ? dayMonthClock(version.savedAt) : '', missing: version.missing ?? '' })
   if (version.state === 'reviewing') return fill(t.detail.meta.reviewing, { at: version.submittedAt ? dayMonth(version.submittedAt) : '' })
   if (version.state === 'returned') return fill(t.detail.meta.returned, { at: version.submittedAt ? dayMonth(version.submittedAt) : '', note: version.note ?? '' })
-  return fill(t.detail.meta.graded, { at: version.savedAt ? dayMonth(version.savedAt) : '' })
+  const at = fill(t.detail.meta.graded, { at: version.savedAt ? dayMonth(version.savedAt) : '' })
+  return version.note ? `${at} · «${version.note}»` : at
 }
 
 export default function TaskDetail({ detail }: { detail: Detail }) {

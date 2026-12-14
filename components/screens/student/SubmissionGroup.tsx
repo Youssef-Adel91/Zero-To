@@ -20,16 +20,19 @@ export default function SubmissionGroup({ group }: { group: SubmissionsView['gro
         </span>
       </div>
       {group.rows.map((row) => (
-        <div key={row.id} className="flex items-center gap-3.5 px-5 py-3.5 border-b border-linesoft last:border-b-0">
+        <details key={row.id} open className="border-b border-linesoft last:border-b-0">
+        <summary className={"flex items-center gap-3.5 px-5 py-3.5 list-none [&::-webkit-details-marker]:hidden" + (row.note ? " cursor-pointer" : "")}>
           <span className="w-23 shrink-0 text-12 text-muted">{fill(t.row, { n: num(row.version) })}</span>
           <span className="flex-1 text-12.5 text-ink">{row.summary}</span>
           <span className="w-23 shrink-0 text-11.5 text-muted text-start"><bdi>{row.at ? dayMonth(row.at) : ''}</bdi></span>
           <StatusChip kind={CHIP[row.state]} label={t.state[row.state]} />
           <span className="w-8 shrink-0 text-12.5 font-bold text-end"><bdi>{row.score === null ? '' : score(row.score)}</bdi></span>
-          <span className={`w-21.5 shrink-0 text-11.5 text-end ${row.hasNotes ? 'font-semibold text-teal-deep' : 'text-faint'}`}>
-            {row.hasNotes ? t.notes : '—'}
+          <span className={`w-21.5 shrink-0 text-11.5 text-end ${row.note ? 'font-semibold text-teal-deep' : 'text-faint'}`}>
+            {row.note ? t.notes : '—'}
           </span>
-        </div>
+        </summary>
+        {row.note ? <p className="px-5 pb-3.5 text-12.5 text-ink leading-1.95 whitespace-pre-line">{row.note}</p> : null}
+        </details>
       ))}
     </div>
   )
