@@ -94,6 +94,8 @@ export const getFeedbackContext = async (): Promise<CoachContext> => {
   const { submission, task, track, criteria } = grading.gradingContext(gradeView('demo'))
   return { submission, task, track, criteria }
 }
+/** Mock submissions carry no real file bytes. */
+export const getSubmissionFile = async (_submissionId: string) => null
 export const saveFeedbackRun = async (conversationId: string, run: FeedbackRun) => {
   grading.saveRun(run.submissionId, run, gradeView('demo'))
   return assistant.addFeedback(conversationId, run)

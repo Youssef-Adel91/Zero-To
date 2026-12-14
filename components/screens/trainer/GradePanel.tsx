@@ -7,18 +7,23 @@ import { fill, num } from '@/lib/format'
 import { grade as t } from '@/lib/i18n'
 import type { AiGradingDraftRow, GradeView } from '@/lib/types'
 
-type Cell = { value: string; fromDraft: boolean; needsYou: boolean }
+type Cell = { value: string; fromDraft: boolean; needsYou: boolean; unverified?: boolean }
 
 /**
  * The trainer's own scores. A row the trainer hasn't scored starts from the
- * AI draft when the draft found evidence, and stays empty when it didn't,
- * so the trainer decides it. Nothing is sent until the trainer approves.
+ * AI draft when the draft found evidence, and stays empty when it didn't
+ * or when its quote couldn't be found in the student's file, so the trainer
+ * decides it. Nothing is sent until the trainer approves.
  */
 function startingCells(view: GradeView): Cell[] {
   const draft = view.aiDraft?.status === 'ok' ? view.aiDraft : null
   return view.rubric.map((row) => {
     if (row.score !== null) return { value: String(row.score), fromDraft: false, needsYou: false }
     const suggestion: AiGradingDraftRow | undefined = draft?.criteria.find((item) => item.taskCriterionId === row.id)
+    // A score resting on a quote that wasn't found in the file is not prefilled.
+    if (suggestion?.status === 'scored' && suggestion.score !== null && suggestion.evidenceSource === 'file') {
+      return { value: '', fromDraft: false, needsYou: true, unverified: true }
+    }
     if (suggestion?.status === 'scored' && suggestion.score !== null) {
       return { value: String(suggestion.score), fromDraft: true, needsYou: false }
     }
@@ -51,7 +56,7 @@ export default function GradePanel({ view, error }: { view: GradeView; error?: s
                 <span className="block text-11 text-muted mt-0.75">{row.hint}</span>
                 {cell.fromDraft ? <span className="tag inline-block mt-1">{t.fromDraft}</span> : null}
                 {cell.needsYou ? (
-                  <span className="inline-block mt-1 text-11 font-semibold rounded-6 px-2 py-0.5 bg-amber-wash text-amber">{t.needsYou}</span>
+                  <span className="inline-block mt-1 text-11 font-semibold rounded-6 px-2 py-0.5 bg-amber-wash text-amber">{cell.unverified ? t.needsYouUnverified : t.needsYou}</span>
                 ) : null}
               </div>
               <input

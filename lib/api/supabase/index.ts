@@ -144,6 +144,8 @@ export const saveGradingRun = (submissionId: string, run: GradingRun) =>
 /** The student's own latest version, for feedback. No reference answer comes back. */
 export const getFeedbackContext = () => rpc<CoachContext>('me_feedback_context')
 
+export { getSubmissionFile } from './attachment'
+
 export const saveFeedbackRun = (conversationId: string, run: FeedbackRun) =>
   rpc<AiAssistantView>('me_save_feedback_run', { p_conversation: conversationId, p_run: run as unknown as Json })
 

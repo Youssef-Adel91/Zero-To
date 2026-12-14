@@ -8,3 +8,7 @@ build/
 next-env.d.ts
 *.tsbuildinfo
 evals/grading/reports/
+
+# The synthetic grading set's answer key stays out of git, so it can't leak if the repo goes public.
+# A copy lives in the project's files; put it back here to run the eval.
+evals/grading/synthetic/answer_key.DO_NOT_OPEN.json

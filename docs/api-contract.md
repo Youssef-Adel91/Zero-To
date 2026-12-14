@@ -128,7 +128,7 @@ Request: `{ "fullName": "يوسف عادل" }`. Errors: `422 invalid_name` outsi
 The signed-in student's latest version of their current task: `{ submission, task, track, criteria }` only. There is no `reference`, `material` or grade field, and the client refuses a response that has one. `404` `no_draft`, `429` `feedback_limit` (5 in 24 hours), `409` `no_track`.
 
 ### POST /me/assistant/feedback → `AiAssistantView`
-Body: `{ "conversationId": "...", "run": GradingRun & { "submissionId": "..." } }`. Stores the run with surface `student_feedback` and posts the feedback as an assistant message, with no grade. `409` `stale_draft` when the run read an older version; `422` `invalid_run` when it carries a reference answer or passages, or its `promptVersion` isn't `coach-v1`.
+Body: `{ "conversationId": "...", "run": GradingRun & { "submissionId": "..." } }`. Stores the run with surface `student_feedback` and posts the feedback as an assistant message, with no grade. `409` `stale_draft` when the run read an older version; `422` `invalid_run` when it carries a reference answer or passages, or its `promptVersion` isn't `coach-v1` or `coach-v2`.
 
 ### POST /me/assessment/answers → `AssessmentView`
 
@@ -174,9 +174,9 @@ On Supabase this is two calls: `trainer_save_rubric(p_id, p_scores)` then `train
 What one grading run reads: `submission`, `task`, `track`, active `criteria`, `material` and `reference`. Server use only. `409` `no_track` when the task's cohort has no track. On Supabase: `trainer_grading_context(p_id)`.
 
 ### POST /trainer/submissions/{submissionId}/grading-runs → `{ "runId": "..." }`
-Body: a `GradingRun` from `lib/grading/core.ts` (status, model, promptVersion, latencyMs, tokens, costUsd, request, rawResponse, weightedTotal, maxTotal, score10, coverage, criteria). `422` `invalid_run`. The latest run shows as `aiDraft` in the grade view.
+Body: a `GradingRun` from `lib/grading/core.ts` (status, model, promptVersion, attachment, latencyMs, tokens, costUsd, request, rawResponse, weightedTotal, maxTotal, score10, coverage, criteria). `422` `invalid_run`. The latest run shows as `aiDraft` in the grade view.
 
-`GradeView` also carries `rubric[].maxScore`, `rubric[].weight`, `rubric[].trackCriterionId` and `aiDraft` (`null` when there is none): `AiGradingDraft` in `lib/types.ts`, i.e. `{ runId, status, error, createdAt, model, promptVersion, score10, weightedTotal, maxTotal, coverage, criteria: [{ taskCriterionId, key, label, status: "scored" | "insufficient_evidence", score, maxScore, weight, passed, evidence, reason }] }`.
+`GradeView` also carries `rubric[].maxScore`, `rubric[].weight`, `rubric[].trackCriterionId` and `aiDraft` (`null` when there is none): `AiGradingDraft` in `lib/types.ts`, i.e. `{ runId, status, error, createdAt, model, promptVersion, score10, weightedTotal, maxTotal, coverage, criteria: [{ taskCriterionId, key, label, status: "scored" | "insufficient_evidence", score, maxScore, weight, passed, evidence, evidenceSource: "text" | "file_text" | "file" | null, reason }], attachment: { name, kind: "document" | "image" | "text" | "unreadable", pages, truncated, note } | null }`. `evidenceSource` `file` is a quote from a PDF or image that code couldn't check.
 
 ### GET /trainer/cohorts/{cohortId} → `CohortView`
 ```json

@@ -11,6 +11,7 @@ const en: GradeDict = {
   required: 'Enter a score for every criterion before approving.',
   fromDraft: 'from draft',
   needsYou: 'no evidence: your call',
+  needsYouUnverified: 'unverified quote: your call',
   draft: {
     title: 'AI draft',
     intro: 'A draft only: it reads the submission against the track rubric and suggests a score per criterion with a quote from the student. You edit and approve.',
@@ -23,6 +24,20 @@ const en: GradeDict = {
     criterionScore: '{score} / {max}',
     insufficient: 'Not enough evidence',
     evidence: 'From the student',
+    evidenceFileText: 'From the text of the attached file; found there',
+    unverified: 'Unverified quote',
+    unverifiedHint: 'The model says this is from the file, but it is not in the file\'s text (or the file is an image with no text). This score is left out of the draft; set it yourself.',
+    unverifiedShow: 'Show what the model quoted',
+    unverifiedScore: 'suggests {score} / {max}, unverified',
+    file: {
+      document: 'Read the attached file ({name})',
+      pages: '{n} pages',
+      image: 'Looked at the attached image ({name})',
+      text: 'Read the text of the attached file ({name})',
+      truncated: 'The file is long, so only its start was read.',
+      unreadable: 'The attached file ({name}) was not read: {note}. Any criterion that needs the file is marked as having no evidence, so open the file yourself.',
+      unknown: 'unknown reason',
+    },
     meta: '{model} · {version}',
     notes: {
       not_configured: 'Drafts are off because the model key is not set on the server.',

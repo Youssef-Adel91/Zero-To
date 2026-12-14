@@ -10,9 +10,10 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "ai:eval": "node scripts/ai-eval.mjs",
-    "test:grading": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/grading-core.test.mjs tests/coach-isolation.test.mjs",
+    "test:grading": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/grading-core.test.mjs tests/coach-isolation.test.mjs tests/attachments.test.mjs tests/pdf-text.test.mjs tests/eval-sheet.test.mjs",
     "eval:grading": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/grading-eval.mjs",
-    "check:server-only": "node scripts/check-server-only.mjs"
+    "check:server-only": "node scripts/check-server-only.mjs",
+    "eval:grading:sheet": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/grading-eval-sheet.mjs"
   },
   "keywords": [],
   "author": "",

@@ -1,7 +1,7 @@
 import { draftGradeAction } from '@/app/actions'
 import { fill, num } from '@/lib/format'
 import { grade } from '@/lib/i18n'
-import type { AiGradingDraft } from '@/lib/types'
+import type { AiDraftAttachment, AiGradingDraft, AiGradingDraftRow } from '@/lib/types'
 
 const t = grade.draft
 
@@ -41,20 +41,23 @@ export default function AiDraftCard({
           {ok.coverage !== null ? (
             <p className="text-11 text-muted mt-0.75">{fill(t.coverage, { pct: num(Math.round(ok.coverage * 100)) })}</p>
           ) : null}
+          {ok.attachment ? <FileLine file={ok.attachment} /> : null}
           <ul className="mt-2">
             {ok.criteria.map((row) => (
               <li key={row.key} className="py-2.5 border-b border-linesoft last:border-b-0">
                 <div className="flex items-center gap-2">
                   <b className="text-12.5 font-semibold">{row.label}</b>
-                  {row.status === 'scored' && row.score !== null ? (
+                  {row.status === 'scored' && row.score !== null && row.evidenceSource === 'file' ? (
+                    <span className="ms-auto text-11 font-semibold rounded-6 px-2 py-0.5 bg-amber-wash text-amber">
+                      <bdi>{fill(t.unverifiedScore, { score: num(row.score), max: num(row.maxScore) })}</bdi>
+                    </span>
+                  ) : row.status === 'scored' && row.score !== null ? (
                     <span className="ms-auto tag"><bdi>{fill(t.criterionScore, { score: num(row.score), max: num(row.maxScore) })}</bdi></span>
                   ) : (
                     <span className="ms-auto text-11 font-semibold rounded-6 px-2 py-0.5 bg-amber-wash text-amber">{t.insufficient}</span>
                   )}
                 </div>
-                {row.evidence ? (
-                  <blockquote className="quote mt-2 text-12" aria-label={t.evidence}>{row.evidence}</blockquote>
-                ) : null}
+                {row.evidence ? <Evidence row={row} /> : null}
                 {row.reason ? <p className="text-11.5 text-muted mt-1.5">{row.reason}</p> : null}
               </li>
             ))}
@@ -68,5 +71,48 @@ export default function AiDraftCard({
         </form>
       ) : null}
     </section>
+  )
+}
+
+/** How the run read the student's file, so the trainer knows what the draft saw. */
+function FileLine({ file }: { file: AiDraftAttachment }) {
+  const name = file.name || '—'
+  if (file.kind === 'unreadable') {
+    return <p role="note" className="text-11.5 text-amber mt-1.5">{fill(t.file.unreadable, { name, note: file.note || t.file.unknown })}</p>
+  }
+  const head = fill(t.file[file.kind], { name })
+  const pages = file.kind === 'document' && file.pages ? ` · ${fill(t.file.pages, { n: num(file.pages) })}` : ''
+  return (
+    <p className="text-11.5 text-muted mt-1.5">
+      <bdi>{head}{pages}</bdi>
+      {file.truncated ? <span className="text-amber"> {t.file.truncated}</span> : null}
+    </p>
+  )
+}
+
+/**
+ * The quote a score rests on, with where it came from. A quote from a PDF or
+ * an image that wasn't found in the file's text is not shown as evidence: it
+ * is marked unverified, folded away, and its score is left to the trainer.
+ */
+function Evidence({ row }: { row: AiGradingDraftRow }) {
+  if (row.evidenceSource === 'file') {
+    return (
+      <div className="mt-2 rounded-10 border border-amber bg-amber-wash px-3 py-2">
+        <p className="text-11.5 font-semibold text-amber">{t.unverified}</p>
+        <p className="text-11 text-muted mt-0.5">{t.unverifiedHint}</p>
+        <details className="mt-1 text-11 text-muted">
+          <summary className="cursor-pointer">{t.unverifiedShow}</summary>
+          <p className="mt-1 line-through decoration-amber/60"><bdi>{row.evidence}</bdi></p>
+        </details>
+      </div>
+    )
+  }
+  const label = row.evidenceSource === 'file_text' ? t.evidenceFileText : t.evidence
+  return (
+    <>
+      <blockquote className="quote mt-2 text-12" aria-label={label}>{row.evidence}</blockquote>
+      {row.evidenceSource === 'file_text' ? <p className="text-11 mt-1 text-muted">{label}</p> : null}
+    </>
   )
 }

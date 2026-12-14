@@ -31,6 +31,23 @@ function anthropic(): Anthropic {
   return client
 }
 
+/**
+ * The user turn: the student's PDF or image first, then the prompt text.
+ * Only the server builds this; the bytes come from the private bucket.
+ */
+export function userContent(request: ModelRequest): string | Anthropic.Beta.BetaContentBlockParam[] {
+  const files = request.attachments ?? []
+  if (files.length === 0) return request.user
+  return [
+    ...files.map((file): Anthropic.Beta.BetaContentBlockParam =>
+      file.type === 'document'
+        ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: file.data }, title: 'student attachment' }
+        : { type: 'image', source: { type: 'base64', media_type: file.mediaType as 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif', data: file.data } },
+    ),
+    { type: 'text', text: request.user },
+  ]
+}
+
 /** One grading call: structured JSON out, no streaming, nothing else. */
 export const callClaude: ModelCall = async (request: ModelRequest): Promise<ModelReply> => {
   const model = graderModel()
@@ -43,7 +60,7 @@ export const callClaude: ModelCall = async (request: ModelRequest): Promise<Mode
       format: { type: 'json_schema', schema: request.schema },
     },
     system: request.system,
-    messages: [{ role: 'user', content: request.user }],
+    messages: [{ role: 'user', content: userContent(request) }],
   })
 
   const text = response.content

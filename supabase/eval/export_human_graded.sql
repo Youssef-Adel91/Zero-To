@@ -6,7 +6,8 @@
 -- Left out on purpose:
 --   * the demo cohort and any cohort whose name has "تجريبي": its grades were written
 --     by supabase/demo/demo_accounts.sql, not by a person;
---   * submissions with no body text (the model does not read attached files);
+--   * submissions with no body text: this export carries only the text, not attached files,
+--     so the eval would grade them without what the student sent;
 --   * task criteria not linked to a track criterion (the harness compares by criterion key).
 -- The export holds student work. Keep the JSON file out of git unless every student agreed.
 with graded as (

@@ -460,7 +460,27 @@ export interface AiGradingDraftRow {
   passed: boolean | null
   /** Copied word for word from the submission. */
   evidence: string | null
+  /**
+   * Where the quote is from: 'text' the typed submission, 'file_text' the text
+   * of an attached Office or text file (both checked word for word), 'file' a
+   * PDF or image the model read (not checkable in code: the trainer checks it).
+   * Missing on runs made before files were read.
+   */
+  evidenceSource?: 'text' | 'file_text' | 'file' | null
   reason: string
+}
+
+/** How the run read the student's attached file. No file bytes or text. */
+export interface AiDraftAttachment {
+  name: string
+  mimeType?: string
+  sizeBytes?: number
+  kind: 'document' | 'image' | 'text' | 'unreadable'
+  pages?: number | null
+  textChars?: number | null
+  truncated?: boolean
+  /** Why it was not read. */
+  note?: string | null
 }
 
 /** The latest AI draft for a submission. A draft never grades anything by itself. */
@@ -477,6 +497,8 @@ export interface AiGradingDraft {
   maxTotal: number | null
   /** Share of the rubric's weight that had evidence, 0 to 1. */
   coverage: number | null
+  /** The attached file as the run read it; null when nothing was attached. */
+  attachment?: AiDraftAttachment | null
   criteria: AiGradingDraftRow[]
 }
 

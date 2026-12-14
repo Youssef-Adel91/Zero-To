@@ -80,6 +80,7 @@ export function saveRun(submissionId: string, run: GradingRun, grade: GradeView)
     weightedTotal: run.weightedTotal,
     maxTotal: run.maxTotal,
     coverage: run.coverage,
+    attachment: run.attachment,
     criteria: run.criteria.map((c) => ({
       ...c,
       taskCriterionId: view.rubric.find((row) => row.trackCriterionId === c.trackCriterionId)?.id ?? null,

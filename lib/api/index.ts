@@ -9,6 +9,7 @@
 import { authEnabled, useMock } from '@/lib/supabase/env'
 import { http } from './client'
 import type { UploadScope } from './supabase/uploads'
+import type { SubmissionFile } from './supabase/attachment'
 import type { CoachContext, FeedbackRun, GradingContext, GradingRun } from '@/lib/grading/core'
 import type {
   AccountView,
@@ -185,6 +186,17 @@ export async function saveGradingRun(submissionId: string, run: GradingRun): Pro
   if (useMock) return (await mock()).saveGradingRun(submissionId, run)
   if (useSupabase) return (await supabase()).saveGradingRun(submissionId, run)
   return http.post<{ runId: string }>(`/trainer/submissions/${submissionId}/grading-runs`, run)
+}
+
+/**
+ * The file attached to a submission, as bytes, for the grader (server only).
+ * The caller's own access decides: the student, their trainer, or an admin.
+ * Null when nothing is attached; bytes null when it couldn't be fetched.
+ */
+export async function getSubmissionFile(submissionId: string): Promise<SubmissionFile | null> {
+  if (useMock) return (await mock()).getSubmissionFile(submissionId)
+  if (useSupabase) return (await supabase()).getSubmissionFile(submissionId)
+  return null
 }
 
 /** What a feedback run reads for the signed-in student's latest version of their current task. */

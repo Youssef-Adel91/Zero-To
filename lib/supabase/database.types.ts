@@ -44,6 +44,20 @@ export type Database = {
         }
         Relationships: []
       }
+      // Read-only here: the grader fetches a submission's attached file
+      // through these, under the caller's own row-level security.
+      submissions: {
+        Row: { id: string; file_id: string | null }
+        Insert: { [_ in never]: never }
+        Update: { [_ in never]: never }
+        Relationships: []
+      }
+      uploads: {
+        Row: { id: string; name: string; mime_type: string; object_path: string; size_kb: number; status: string }
+        Insert: { [_ in never]: never }
+        Update: { [_ in never]: never }
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: {

@@ -69,7 +69,7 @@ test('the coach prompt holds the rubric and the draft, and no reference or mater
   assert.match(seen[0].user, /<rubric>/);
   assert.match(seen[0].user, /12 ميعاد/);
   assert.equal(run.status, 'ok');
-  assert.equal(run.promptVersion, 'coach-v1');
+  assert.equal(run.promptVersion, 'coach-v2');
   assert.equal(run.referenceId, null);
   assert.deepEqual(run.passageIds, []);
   const { user } = buildCoachPrompt(toCoachContext(coachCtx));
@@ -79,7 +79,8 @@ test('the coach prompt holds the rubric and the draft, and no reference or mater
 // ---------------------------------------------------------- source guards
 
 function sqlFunction(sql, name) {
-  const start = sql.indexOf(`create function ${name}(`);
+  let start = sql.indexOf(`create function ${name}(`);
+  if (start < 0) start = sql.indexOf(`create or replace function ${name}(`);
   assert.ok(start >= 0, `${name} not found`);
   const end = sql.indexOf('\n$$;', start);
   return sql.slice(start, end);
@@ -94,7 +95,12 @@ test('the database feeds the coach from its own function, which reads no referen
     }
   }
   assert.match(sqlFunction(sql, 'public.me_feedback_context'), /private\.coach_context\(/);
-  assert.match(sqlFunction(sql, 'public.me_save_feedback_run'), /'coach-v1'/);
+  // The latest definition of the save function takes the coach versions only.
+  const latest = readFileSync(new URL('../supabase/migrations/20261214150600_attachment_evidence.sql', import.meta.url), 'utf8');
+  const save = sqlFunction(latest, 'public.me_save_feedback_run');
+  assert.match(save, /not in \('coach-v1', 'coach-v2'\)/);
+  assert.match(save, /referenceId' is not null/);
+  for (const banned of ['track_reference_answers', 'track_material', 'grading_context']) assert.ok(!save.includes(banned));
 });
 
 test('the student feedback action runs the coach, not the grader', () => {
@@ -102,4 +108,31 @@ test('the student feedback action runs the coach, not the grader', () => {
   const fn = src.slice(src.indexOf('export async function makeStudentFeedback'));
   assert.match(fn, /runCoachFeedback\(/);
   assert.ok(!/runGrading\(|getGradingContext\(|buildPrompt\(/.test(fn));
+});
+
+// ------------------------------------------------------ with an attachment
+
+test('the coach reads the student\'s own file, and still nothing else', async () => {
+  const file = { name: 'draft.docx', mimeType: 'x', sizeBytes: 10, kind: 'text', block: null,
+    text: 'جدول المواعيد الملغية من ملف الطالب', pages: null, truncated: false, note: null };
+  const seen = [];
+  const run = await runCoachFeedback(coachCtx, fakeModel(seen), Date.now, file);
+  const sent = JSON.stringify(seen[0]);
+  assert.ok(sent.includes('جدول المواعيد الملغية من ملف الطالب'));
+  assert.ok(!sent.includes(REFERENCE) && !sent.includes(MATERIAL));
+  assert.equal(run.referenceId, null);
+  assert.deepEqual(run.passageIds, []);
+  assert.equal(run.attachment.kind, 'text');
+  assert.ok(!('text' in run.attachment));
+  // A file never opens the way for a trainer context.
+  await assert.rejects(runCoachFeedback(trainerCtx, fakeModel([]), Date.now, file), CoachContextError);
+});
+
+test('the coach sends a PDF as a block, and the log keeps no file bytes', async () => {
+  const file = { name: 'draft.pdf', mimeType: 'application/pdf', sizeBytes: 9, kind: 'document',
+    block: { type: 'document', mediaType: 'application/pdf', data: 'QUJDREVGR0g=' }, text: null, pages: 1, truncated: false, note: null };
+  const seen = [];
+  const run = await runCoachFeedback(coachCtx, fakeModel(seen), Date.now, file);
+  assert.equal(seen[0].attachments.length, 1);
+  assert.ok(!JSON.stringify(run).includes('QUJDREVGR0g='));
 });
