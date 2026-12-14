@@ -127,6 +127,7 @@ export async function submitVersion(taskId: string, body: SubmitVersionInput): P
 
 export async function gradeSubmission(submissionId: string, body: GradeInput): Promise<Submission> {
   const found = await getSubmission(submissionId)
+  grading.markSent(submissionId, { score: body.score, rubric: body.rubric })
   return { ...found, state: body.returnToStudent ? 'returned' : 'graded', score: body.score, note: body.note }
 }
 

@@ -17,7 +17,7 @@ const TRACK = { id: 'track-demo', name: 'مسار المنتج (تجريبي)' }
 const rubrics: AdminRubricsView = { tracks: [{ id: TRACK.id, name: TRACK.name, weightTotal: 0, criteria: [] }] }
 const material: AdminMaterialView = { material: [], references: [] }
 const drafts = new Map<string, AiGradingDraft>()
-const runs: GradingRunsView = { runs: [], totals: { runs: 0, costUsd: 0, failed: 0 } }
+const runs: GradingRunsView = { runs: [], totals: { runs: 0, costUsd: 0, failed: 0, draftsSent: 0, sentUnchanged: 0 } }
 
 function ensureRubric(grade: GradeView) {
   const track = rubrics.tracks[0]
@@ -95,6 +95,8 @@ export function saveRun(submissionId: string, run: GradingRun, grade: GradeView)
     runs: runs.runs.length,
     costUsd: runs.runs.reduce((sum, r) => sum + (r.costUsd ?? 0), 0),
     failed: runs.runs.filter((r) => r.status !== 'ok').length,
+    draftsSent: runs.runs.filter((r) => r.sentAt).length,
+    sentUnchanged: runs.runs.filter((r) => r.sentUnchanged).length,
   }
   return { runId: id }
 }
@@ -139,3 +141,22 @@ export function saveMaterial(input: MaterialInput) {
 }
 
 export const getRuns = (): GradingRunsView => runs
+
+/** Same rule as private.mark_draft_sent: unchanged when every criterion and the final score match the draft. */
+export function markSent(submissionId: string, sent: { score: number; rubric?: { criterionId: string; score: number }[] }) {
+  const draft = drafts.get(submissionId)
+  const row = runs.runs.find((r) => r.id === draft?.runId)
+  if (!draft || !row || draft.status !== 'ok' || row.sentAt) return
+  const rubric = sent.rubric ?? []
+  const edited =
+    draft.criteria.filter((c) => {
+      const s = rubric.find((item) => item.criterionId === c.taskCriterionId)
+      return c.status !== 'scored' || c.score === null || !s || Math.round(s.score * 10) !== Math.round(c.score * 10)
+    }).length + rubric.filter((s) => !draft.criteria.some((c) => c.taskCriterionId === s.criterionId)).length
+  row.sentAt = new Date().toISOString()
+  row.sentScore = sent.score
+  row.editedCriteria = edited
+  row.sentUnchanged = edited === 0 && draft.score10 !== null && Math.round(sent.score * 10) === Math.round(draft.score10 * 10)
+  runs.totals.draftsSent = runs.runs.filter((r) => r.sentAt).length
+  runs.totals.sentUnchanged = runs.runs.filter((r) => r.sentUnchanged).length
+}

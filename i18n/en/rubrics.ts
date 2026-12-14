@@ -31,6 +31,7 @@ const en: RubricsDict = {
   log: 'Grading log',
   logHint: 'The last 50 runs: model, prompt version, time, tokens and cost. The raw response is kept in the database.',
   logTotals: 'Last 30 days: {runs} runs · {failed} failed · ${cost}',
+  logSent: 'Drafts the trainer sent: {sent}, {unchanged} of them with no edits ({rate}).',
   logEmpty: 'No runs yet.',
   cols: { when: 'When', task: 'Task', status: 'Status', model: 'Model', latency: 'Time', tokens: 'Tokens', cost: 'Cost', score: 'Score' },
   statuses: { ok: 'OK', invalid_output: 'Bad output', refused: 'Refused', error: 'Failed' },

@@ -65,6 +65,15 @@ export default function Rubrics({ view, trackId, material, runs }: Props) {
         <p className="text-12 mt-2">
           {fill(r.logTotals, { runs: runs.totals.runs, failed: runs.totals.failed, cost: num(runs.totals.costUsd, 2) })}
         </p>
+        {runs.totals.draftsSent ? (
+          <p className="text-12 mt-1">
+            {fill(r.logSent, {
+              sent: runs.totals.draftsSent,
+              unchanged: runs.totals.sentUnchanged,
+              rate: `${num((runs.totals.sentUnchanged / runs.totals.draftsSent) * 100, 0)}%`,
+            })}
+          </p>
+        ) : null}
         {runs.runs.length ? (
           <div className="overflow-x-auto mt-3">
             <table className="w-full text-12">

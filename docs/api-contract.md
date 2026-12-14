@@ -219,7 +219,7 @@ Body: `RubricCriterionInput`. Errors `422` `invalid_key`, `invalid_label`, `inva
 Empty `body` removes the reference answer. Errors `422` `invalid_title`, `invalid_body`, `invalid_week`; `404` `material_not_found`, `task_not_found`.
 
 ### GET /admin/grading-runs → `GradingRunsView`
-The last 50 runs and 30-day totals.
+The last 50 runs and 30-day totals. `totals.draftsSent` counts trainer drafts whose submission was sent (graded or returned) and `totals.sentUnchanged` those sent with no edit to any criterion score or the final score; each run row carries `sentAt`, `sentScore`, `editedCriteria` and `sentUnchanged`.
 
 ### GET /admin/payments → `PaymentsView`
 ```json

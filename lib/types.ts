@@ -560,11 +560,17 @@ export interface GradingRunRow {
   coverage: number | null
   taskTitle: string
   studentName: string
+  /** Set when the trainer sent this draft's submission (graded or returned). */
+  sentAt?: string | null
+  sentScore?: number | null
+  editedCriteria?: number | null
+  /** True when every criterion score and the final score were sent as the draft had them. */
+  sentUnchanged?: boolean | null
 }
 
 export interface GradingRunsView {
   runs: GradingRunRow[]
-  totals: { runs: number; costUsd: number; failed: number }
+  totals: { runs: number; costUsd: number; failed: number; draftsSent: number; sentUnchanged: number }
 }
 
 export interface CohortStudentRow {
