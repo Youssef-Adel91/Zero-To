@@ -2,7 +2,7 @@
  * Development mock behind the same interface as the live API.
  * Only reached when NEXT_PUBLIC_API_MODE is not 'live' and NODE_ENV is not production.
  */
-import type { AccountView, CreateCohortInput, PeersView } from '@/lib/types'
+import type { AccountView, AdminSessionRow, CreateCohortInput, PeersView } from '@/lib/types'
 import type {
   AdminOverviewView,
   AiAdminView,
@@ -76,6 +76,9 @@ export const getAccount = (): Promise<AccountView> => load(() => extras.account)
 export const updateName = async (name: string) => ({ fullName: name })
 export const createCohort = async (input: CreateCohortInput) => extras.createCohort(input)
 export const assignTrainer = async (_cohortId: string, _email: string) => extras.assignTrainer()
+export const getAdminSessions = (): Promise<AdminSessionRow[]> => load(() => extras.adminSessions)
+export const setSessionLink = async (sessionId: string, url: string) => extras.setSessionLink(sessionId, url)
+export const stepProgress = async (stepId: string, delta: 1 | -1) => extras.stepProgress(stepId, delta)
 
 export const getGrade = (submissionId: string): Promise<GradeView> => load(() => gradeView(submissionId))
 

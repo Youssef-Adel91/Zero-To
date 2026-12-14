@@ -17,7 +17,7 @@ function Send() {
   )
 }
 
-/** The student's new version: a short summary and an optional file, sent for review in one step. */
+/** The student's new version: a short summary, optional details and an optional file, sent for review in one step. */
 export default function TaskSubmit({ taskId }: { taskId: string }) {
   const [state, action] = useFormState(submitVersionAction.bind(null, taskId), START)
 
@@ -30,6 +30,8 @@ export default function TaskSubmit({ taskId }: { taskId: string }) {
         <textarea name="summary" rows={3} placeholder={t.submit.summary} required
           className="block w-full mt-1.5 border border-line rounded-10 p-3 text-12.5 font-normal bg-surface text-ink resize-none" />
       </label>
+      <textarea name="body" rows={6} maxLength={8000} placeholder={t.submit.body} aria-label={t.submit.body}
+        className="block w-full border border-line rounded-10 p-3 text-12.5 bg-surface text-ink resize-y" />
       <label className="text-12 font-semibold">
         {t.submit.file}
         <input type="file" name="file" accept={UPLOAD_ACCEPT}

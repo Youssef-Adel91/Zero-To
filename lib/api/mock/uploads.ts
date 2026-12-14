@@ -19,7 +19,7 @@ let counter = 0
 
 export function uploadFile(file: File): UploadedFile {
   const code = checkUpload(file)
-  if (code && code !== 'upload_failed') throw new ApiError(UPLOAD_ERROR_STATUS[code], MESSAGES[code], code)
+  if (code) throw new ApiError(UPLOAD_ERROR_STATUS[code], MESSAGES[code], code)
   counter += 1
   const saved: UploadedFile = { id: `upl_mock_${counter}`, name: file.name, sizeKb: sizeKb(file.size), mimeType: mimeOf(file) }
   stored.set(saved.id, saved)

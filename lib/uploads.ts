@@ -30,7 +30,7 @@ export const UPLOAD_ACCEPT = Object.values(UPLOAD_TYPES).join(',')
 
 
 /** HTTP status for each rejection, as the contract defines it. */
-export const UPLOAD_ERROR_STATUS: Record<Exclude<UploadErrorCode, 'upload_failed'>, number> = {
+export const UPLOAD_ERROR_STATUS: Record<Exclude<UploadErrorCode, 'upload_failed' | 'too_many_uploads'>, number> = {
   file_too_large: 413,
   unsupported_type: 415,
   file_missing: 422,
@@ -49,7 +49,7 @@ export function mimeOf(file: { name: string; type: string }): string {
 }
 
 /** Returns the rejection code, or null when the file is within the rules. */
-export function checkUpload(file: { name: string; type: string; size: number }): UploadErrorCode | null {
+export function checkUpload(file: { name: string; type: string; size: number }): Exclude<UploadErrorCode, 'upload_failed' | 'too_many_uploads'> | null {
   if (!file.name || file.size <= 0) return 'file_missing'
   if (sizeKb(file.size) > UPLOAD_MAX_KB) return 'file_too_large'
   if (!UPLOAD_TYPES[mimeOf(file)]) return 'unsupported_type'

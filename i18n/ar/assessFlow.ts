@@ -24,6 +24,7 @@ const ar = {
       file_too_large: 'الملف أكبر من ١٠ ميجا.',
       unsupported_type: 'النوع ده مش مدعوم.',
       file_missing: 'الملف فاضي.',
+      too_many_uploads: 'رفعت ١٢ ملف النهارده، وده الحد. كمّل بالملفات اللي اترفعت.',
       upload_failed: 'الرفع فشل، شيله وجرّب تاني.',
     },
     waitUploads: 'استنى الملفات تخلص رفع…',

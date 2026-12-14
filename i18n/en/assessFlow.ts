@@ -26,6 +26,7 @@ const en: AssessFlowDict = {
       file_too_large: 'The file is larger than 10 MB.',
       unsupported_type: 'This file type is not supported.',
       file_missing: 'The file is empty.',
+      too_many_uploads: 'You uploaded 12 files today, which is the limit. Go on with the ones already uploaded.',
       upload_failed: 'The upload failed. Remove it and try again.',
     },
     waitUploads: 'Waiting for the files to finish uploading…',

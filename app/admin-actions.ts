@@ -1,13 +1,14 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { ApiError, assignTrainer, createCohort, updateName } from '@/lib/api'
+import { ApiError, assignTrainer, createCohort, setSessionLink, updateName } from '@/lib/api'
 import type { FormErrorCode, FormState } from '@/lib/types'
 
 /** Account and admin forms. Each answers with a code the form turns into a sentence. */
 
 const CODES: FormErrorCode[] = [
   'invalid_name', 'invalid_start', 'name_taken', 'cohort_not_found', 'user_not_found', 'is_admin', 'has_submissions',
+  'invalid_url', 'session_not_found',
 ]
 
 function codeOf(error: unknown): FormErrorCode {
@@ -53,5 +54,20 @@ export async function assignTrainerAction(_previous: FormState, formData: FormDa
   }
   revalidatePath('/admin/cohorts')
   revalidatePath('/admin')
+  return { error: null, done: true }
+}
+
+/** The join link students open from their session card. Empty clears it. */
+export async function setSessionLinkAction(sessionId: string, _previous: FormState, formData: FormData): Promise<FormState> {
+  const url = String(formData.get('url') ?? '').trim()
+  if (url && !/^https:\/\/\S+$/.test(url)) return { error: 'invalid_url' }
+  try {
+    await setSessionLink(sessionId, url)
+  } catch (error) {
+    return { error: codeOf(error) }
+  }
+  revalidatePath('/admin/cohorts')
+  revalidatePath('/student/sessions')
+  revalidatePath('/student')
   return { error: null, done: true }
 }

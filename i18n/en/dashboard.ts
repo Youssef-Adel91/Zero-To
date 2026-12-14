@@ -12,7 +12,7 @@ const en: DashboardDict = {
     title: 'Current task', more: 'All tasks',
     weekTag: 'Week {week}', gradedTag: 'Coach graded',
     subs: { one: 'one submission', two: 'two submissions', many: '{n} submissions' },
-    steps: { done: 'done · {date}', progress: '{done} of {total}', required: 'required' },
+    steps: { done: 'done · {date}', progress: '{done} of {total}', required: 'required', mark: 'Mark the step done', unmark: 'Reopen the step', add: 'Add one', remove: 'Remove one' },
     pctLabel: 'done', upload: 'Upload', none: 'No open task right now',
   },
   timeline: { title: 'Timeline · {weeks} weeks', more: 'Details', head: '{count} axes × two weeks' },

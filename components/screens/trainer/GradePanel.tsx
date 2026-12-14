@@ -8,7 +8,7 @@ import type { GradeView } from '@/lib/types'
 
 const MAX_SCORE = 10
 
-export default function GradePanel({ view }: { view: GradeView }) {
+export default function GradePanel({ view, error }: { view: GradeView; error?: string }) {
   const [scores, setScores] = useState<number[]>(view.rubric.map((row) => row.score ?? 0))
   const total = scores.reduce((sum, value) => sum + value, 0)
 
@@ -26,7 +26,7 @@ export default function GradePanel({ view }: { view: GradeView }) {
               <span className="block text-11 text-muted mt-0.75">{row.hint}</span>
             </div>
             <input
-              name="score"
+              name={`rubric:${row.id}`}
               type="number"
               min={0}
               max={MAX_SCORE}
@@ -46,6 +46,7 @@ export default function GradePanel({ view }: { view: GradeView }) {
         <b><bdi>{num(total)} / {num(view.maxTotal)}</bdi></b>
       </div>
       <div className="px-5 pb-4">
+        {error ? <p role="alert" className="text-12 text-amber mb-2">{t.errors[error as keyof typeof t.errors] ?? t.errors.failed}</p> : null}
         <textarea name="note" placeholder={t.notePlaceholder} rows={3}
           className="w-full border border-line rounded-10 p-3 text-12.5 bg-surface text-ink resize-none" />
         <div className="flex gap-2 mt-3">

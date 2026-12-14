@@ -6,8 +6,8 @@ import { getGrade } from '@/lib/api'
 
 export const metadata: Metadata = { title: meta.titles.trainerGrade }
 
-export default async function GradePage({ params }: { params: { submissionId: string } }) {
+export default async function GradePage({ params, searchParams }: { params: { submissionId: string }; searchParams: { error?: string } }) {
   const view = await getGrade(params.submissionId)
   if (!view) return <Empty />
-  return <Grade view={view} />
+  return <Grade view={view} error={searchParams.error} />
 }

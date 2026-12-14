@@ -40,6 +40,15 @@ const en: PortalDict = {
     submit: 'Create cohort',
     done: 'Cohort created.',
   },
+  sessionLinks: {
+    title: 'Session links',
+    lead: 'Add the meeting link for each session (Zoom or Meet). Once it is set, the student sees a Join button. Leave it empty to remove it.',
+    urlLabel: 'Session link',
+    save: 'Save',
+    saved: 'Saved.',
+    noTrainer: 'No coach yet',
+    none: 'No upcoming sessions.',
+  },
   trainerForm: {
     title: 'Assign a coach',
     lead: 'The coach needs an account first. It becomes a coach account and takes the cohort’s sessions that have no coach.',
@@ -56,6 +65,8 @@ const en: PortalDict = {
     user_not_found: 'No account has this email. Ask the coach to sign up first.',
     is_admin: 'This is an admin account and can’t become a coach here.',
     has_submissions: 'This student account has submissions and can’t become a coach.',
+    invalid_url: 'The link must start with https://',
+    session_not_found: 'That session does not exist.',
     failed: 'Something went wrong. Try again.',
   },
 }

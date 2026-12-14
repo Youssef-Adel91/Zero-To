@@ -123,6 +123,8 @@ export interface Submission {
 /** Body of POST /me/tasks/{taskId}/submissions. fileId is optional and comes from POST /uploads. */
 export interface SubmitVersionInput {
   summary: string
+  /** Optional details the trainer reads on the grading sheet. */
+  body?: string
   fileId?: Id
 }
 
@@ -132,6 +134,15 @@ export interface GradeInput {
   note: string
   /** Send it back for another version instead of grading it. */
   returnToStudent?: boolean
+  /** One score per rubric criterion, kept with the version. */
+  rubric?: { criterionId: Id; score: number }[]
+}
+
+/** Result of POST /me/steps/{id}: delta 1 ticks a step (or adds one to a counted step), -1 undoes. */
+export interface StepProgressResult {
+  stepId: Id
+  done: boolean
+  count: number
 }
 
 /** Body of POST /me/assessment/answers. */
@@ -510,7 +521,7 @@ export interface UploadedFile {
 }
 
 /** Machine codes for a rejected upload: 413, 415, 422, or a failed request. */
-export type UploadErrorCode = 'file_too_large' | 'unsupported_type' | 'file_missing' | 'upload_failed'
+export type UploadErrorCode = 'file_too_large' | 'unsupported_type' | 'file_missing' | 'too_many_uploads' | 'upload_failed'
 
 /** What the upload server action hands back to the screen. */
 export type UploadResult = { ok: true; file: UploadedFile } | { ok: false; code: UploadErrorCode }
@@ -752,16 +763,26 @@ export interface CreateCohortInput {
 
 export type FormErrorCode =
   | 'invalid_name' | 'invalid_start' | 'name_taken' | 'cohort_not_found'
-  | 'user_not_found' | 'is_admin' | 'has_submissions' | 'failed'
+  | 'user_not_found' | 'is_admin' | 'has_submissions' | 'invalid_url' | 'session_not_found' | 'failed'
 
 export interface FormState {
   error: FormErrorCode | null
   done?: boolean
 }
 
+/** A session from today on, as the admin sets its join link. */
+export interface AdminSessionRow {
+  id: Id
+  title: string
+  startsAt: string
+  cohortName: string
+  trainerName: string | null
+  joinUrl: string | null
+}
+
 // ---- Task submission form ----
 
-export type SubmitTaskErrorCode = 'summary_missing' | 'version_in_review' | 'file_too_large' | 'unsupported_type' | 'failed'
+export type SubmitTaskErrorCode = 'summary_missing' | 'body_too_long' | 'version_in_review' | 'file_too_large' | 'unsupported_type' | 'too_many_uploads' | 'failed'
 
 export interface SubmitTaskState {
   error: SubmitTaskErrorCode | null

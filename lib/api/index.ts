@@ -6,12 +6,13 @@
  *   - client.ts: a plain HTTP API at NEXT_PUBLIC_API_URL, as docs/api-contract.md describes.
  * NEXT_PUBLIC_API_MODE=live forces a live backend even in development.
  */
-import { authEnabled } from '@/lib/supabase/env'
+import { authEnabled, useMock } from '@/lib/supabase/env'
 import { http } from './client'
 import type { UploadScope } from './supabase/uploads'
 import type {
   AccountView,
   AdminCohortRow,
+  AdminSessionRow,
   AiAdminView,
   AiAskInput,
   AiAssistantView,
@@ -39,6 +40,7 @@ import type {
   ShellViewer,
   SubmissionsView,
   Submission,
+  StepProgressResult,
   SubmitVersionInput,
   TasksView,
   TrainerQueueView,
@@ -47,10 +49,7 @@ import type {
 
 export { ApiError } from './client'
 
-// Live by default in production. NEXT_PUBLIC_API_MODE=mock keeps the mock for
-// design review builds; NEXT_PUBLIC_API_MODE=live forces the real API in dev.
-const mode = process.env.NEXT_PUBLIC_API_MODE
-const useMock = mode === 'mock' || (mode !== 'live' && process.env.NODE_ENV !== 'production')
+// The rule for mock or live lives in lib/supabase/env.ts.
 
 const useSupabase = authEnabled
 
@@ -90,6 +89,13 @@ export async function submitVersion(taskId: string, body: SubmitVersionInput): P
   if (useMock) return (await mock()).submitVersion(taskId, body)
   if (useSupabase) return (await supabase()).submitVersion(taskId, body)
   return http.post<Submission>(`/me/tasks/${taskId}/submissions`, body)
+}
+
+/** Ticks a task step (delta 1) or undoes it (-1); a counted step moves by one. */
+export async function stepProgress(stepId: string, delta: 1 | -1): Promise<StepProgressResult> {
+  if (useMock) return (await mock()).stepProgress(stepId, delta)
+  if (useSupabase) return (await supabase()).stepProgress(stepId, delta)
+  return http.post<StepProgressResult>(`/me/steps/${stepId}`, { delta })
 }
 
 export async function getSessions(): Promise<SessionsView> {
@@ -194,6 +200,20 @@ export async function assignTrainer(cohortId: string, email: string): Promise<{ 
   if (useMock) return (await mock()).assignTrainer(cohortId, email)
   if (useSupabase) return (await supabase()).assignTrainer(cohortId, email)
   return http.post<{ trainerId: string; sessionsAssigned: number }>(`/admin/cohorts/${cohortId}/trainers`, { email })
+}
+
+/** Sessions from today on, with their join links. */
+export async function getAdminSessions(): Promise<AdminSessionRow[]> {
+  if (useMock) return (await mock()).getAdminSessions()
+  if (useSupabase) return (await supabase()).getAdminSessions()
+  return http.get<AdminSessionRow[]>('/admin/sessions')
+}
+
+/** Sets a session's join link (https only); an empty url clears it. */
+export async function setSessionLink(sessionId: string, url: string): Promise<{ id: string; joinUrl: string | null }> {
+  if (useMock) return (await mock()).setSessionLink(sessionId, url)
+  if (useSupabase) return (await supabase()).setSessionLink(sessionId, url)
+  return http.patch<{ id: string; joinUrl: string | null }>(`/sessions/${sessionId}/link`, { url })
 }
 
 // ---- Uploads ----

@@ -9,6 +9,7 @@ import {
   backAssessment,
   bookAssessment,
   gradeSubmission,
+  stepProgress,
   startAssessment,
   submitAssessment,
   submitVersion,
@@ -29,23 +30,62 @@ import { checkUpload } from '@/lib/uploads'
 
 /** Mutations live here and call the same typed layer the screens read from. */
 
+const GRADE_CODES = ['invalid_score', 'invalid_criterion', 'submission_not_found'] as const
+export type GradeErrorCode = (typeof GRADE_CODES)[number] | 'failed'
+
+/**
+ * Grades a version or sends it back. The grading sheet sends one `rubric:<criterionId>`
+ * field per criterion (stored with the version) and the coach draft sends a single
+ * `score`. A version someone already graded lands on the queue with a notice;
+ * any other refusal goes back to the sheet with its code.
+ */
 export async function gradeSubmissionAction(submissionId: string, formData: FormData) {
   const note = String(formData.get('note') ?? '')
-  const scores = formData.getAll('score').map((value) => Number(value)).filter((value) => Number.isFinite(value))
-  const score = scores.length ? scores.reduce((sum, value) => sum + value, 0) / scores.length : 0
+  const rubric: { criterionId: string; score: number }[] = []
+  formData.forEach((value, key) => {
+    if (!key.startsWith('rubric:')) return
+    const score = Number(value)
+    if (Number.isFinite(score)) rubric.push({ criterionId: key.slice('rubric:'.length), score })
+  })
+  const scores = rubric.length ? rubric.map((row) => row.score) : formData.getAll('score').map(Number).filter(Number.isFinite)
+  const score = scores.length ? Math.round((scores.reduce((sum, value) => sum + value, 0) / scores.length) * 10) / 10 : 0
   const returnToStudent = formData.get('intent') === 'return'
-  await gradeSubmission(submissionId, { score, note, returnToStudent })
+
+  let failure: string | null = null
+  try {
+    await gradeSubmission(submissionId, { score, note, returnToStudent, rubric })
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error
+    failure = error.code === 'already_graded' ? 'already_graded' : GRADE_CODES.find((code) => code === error.code) ?? 'failed'
+  }
   revalidatePath('/trainer')
+  revalidatePath('/trainer/ai')
   revalidatePath(`/trainer/grade/${submissionId}`)
+  if (failure === 'already_graded') redirect('/trainer?notice=already_graded')
+  if (failure) redirect(`/trainer/grade/${submissionId}?error=${failure}`)
   redirect('/trainer')
 }
 
-const SUBMIT_CODES: SubmitTaskErrorCode[] = ['summary_missing', 'version_in_review', 'file_too_large', 'unsupported_type']
+/** A tick on a task step from the dashboard: delta 1 marks it (or adds one), -1 undoes. */
+export async function stepProgressAction(stepId: string, delta: 1 | -1) {
+  try {
+    await stepProgress(stepId, delta)
+  } catch (error) {
+    // A step that is no longer open (a new week, a moved task) just stays as it was.
+    if (!(error instanceof ApiError)) throw error
+  }
+  revalidatePath('/student')
+  revalidatePath('/student/tasks')
+}
+
+const SUBMIT_CODES: SubmitTaskErrorCode[] = ['summary_missing', 'body_too_long', 'version_in_review', 'file_too_large', 'unsupported_type', 'too_many_uploads']
 
 /** A new version of a task: a summary and, optionally, one file uploaded on the way. */
 export async function submitVersionAction(taskId: string, _previous: SubmitTaskState, formData: FormData): Promise<SubmitTaskState> {
   const summary = String(formData.get('summary') ?? '').trim()
+  const body = String(formData.get('body') ?? '').trim()
   if (!summary) return { error: 'summary_missing' }
+  if (body.length > 8000) return { error: 'body_too_long' }
   const file = formData.get('file')
   try {
     let fileId: string | undefined
@@ -54,7 +94,7 @@ export async function submitVersionAction(taskId: string, _previous: SubmitTaskS
       if (rejected === 'file_too_large' || rejected === 'unsupported_type') return { error: rejected }
       fileId = (await uploadFile(file, 'task')).id
     }
-    await submitVersion(taskId, { summary, fileId })
+    await submitVersion(taskId, { summary, body: body || undefined, fileId })
   } catch (error) {
     const code = error instanceof ApiError ? SUBMIT_CODES.find((item) => item === error.code) : undefined
     return { error: code ?? 'failed' }
@@ -85,7 +125,7 @@ export async function submitAssessmentAction(questionId: string, formData: FormD
 
 // ---- Uploads ----
 
-const UPLOAD_CODES: UploadErrorCode[] = ['file_too_large', 'unsupported_type', 'file_missing']
+const UPLOAD_CODES: UploadErrorCode[] = ['file_too_large', 'unsupported_type', 'file_missing', 'too_many_uploads']
 
 /**
  * Receives one file as FormData (field `file`) and sends the bytes to

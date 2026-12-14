@@ -6,8 +6,8 @@ import { getQueue } from '@/lib/api'
 
 export const metadata: Metadata = { title: meta.titles.trainerQueue }
 
-export default async function TrainerQueuePage() {
+export default async function TrainerQueuePage({ searchParams }: { searchParams: { notice?: string } }) {
   const view = await getQueue()
   if (!view) return <Empty />
-  return <Queue view={view} />
+  return <Queue view={view} notice={searchParams.notice} />
 }

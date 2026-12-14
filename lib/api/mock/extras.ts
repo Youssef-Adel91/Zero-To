@@ -2,7 +2,7 @@
  * Demo data for the cohort-mates page, the account screen and the admin
  * cohort tools. Writes answer as the live backend would and change nothing.
  */
-import type { AccountView, CreateCohortInput, PeersView } from '@/lib/types'
+import type { AccountView, AdminSessionRow, CreateCohortInput, PeersView, StepProgressResult } from '@/lib/types'
 
 export const peers: PeersView = {
   cohortName: 'دفعة ديسمبر 2026',
@@ -26,4 +26,17 @@ export function createCohort(input: CreateCohortInput) {
 
 export function assignTrainer() {
   return { trainerId: 'trn_mock', sessionsAssigned: 0 }
+}
+
+export const adminSessions: AdminSessionRow[] = [
+  { id: 'ses_mock_14', title: 'جلسة 1:1 · مراجعة الشريحة', startsAt: '2026-12-16T15:00:00Z', cohortName: 'دفعة ديسمبر 2026', trainerName: 'م. سلمى عبد الرحمن', joinUrl: null },
+  { id: 'ses_mock_16', title: 'ورشة التسعير', startsAt: '2026-12-18T16:00:00Z', cohortName: 'دفعة ديسمبر 2026', trainerName: null, joinUrl: null },
+]
+
+export function setSessionLink(sessionId: string, url: string) {
+  return { id: sessionId, joinUrl: url.trim() || null }
+}
+
+export function stepProgress(stepId: string, delta: 1 | -1): StepProgressResult {
+  return { stepId, done: delta === 1, count: 0 }
 }

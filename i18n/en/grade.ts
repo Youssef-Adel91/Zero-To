@@ -12,5 +12,11 @@ const en: GradeDict = {
   sendBack: 'Send back with notes',
   file: '{name} · {size} KB',
   emptyScore: '—',
+  errors: {
+    invalid_score: 'Each score must be 0 to 10.',
+    invalid_criterion: 'The rubric changed. Reload the page and grade again.',
+    submission_not_found: 'This submission is not in your cohorts.',
+    failed: 'The grade was not saved. Try again.',
+  },
 }
 export default en

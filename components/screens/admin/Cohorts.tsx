@@ -1,12 +1,13 @@
 import CohortRows from './CohortRows'
 import CohortTools from './CohortTools'
+import SessionLinks from './SessionLinks'
 import { countPhrase, fill, num, plural } from '@/lib/format'
 import { cohorts as t, common } from '@/lib/i18n'
-import type { AdminCohortRow } from '@/lib/types'
+import type { AdminCohortRow, AdminSessionRow } from '@/lib/types'
 
 const TRACK_COUNT = 3
 
-export default function Cohorts({ rows }: { rows: AdminCohortRow[] }) {
+export default function Cohorts({ rows, sessions }: { rows: AdminCohortRow[]; sessions: AdminSessionRow[] }) {
   const students = rows.reduce((sum, row) => sum + row.seats, 0)
   return (
     <>
@@ -20,6 +21,7 @@ export default function Cohorts({ rows }: { rows: AdminCohortRow[] }) {
       <div className="max-w-1040">
         <CohortRows rows={rows} />
         <CohortTools rows={rows} />
+        <SessionLinks rows={sessions} />
       </div>
     </>
   )

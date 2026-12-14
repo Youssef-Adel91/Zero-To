@@ -10,7 +10,7 @@ const ar = {
     title: 'المهمة الحالية', more: 'كل المهام',
     weekTag: 'الأسبوع {week}', gradedTag: 'تقييم من المدرب',
     subs: { one: 'تسليم واحد', two: 'تسليمين', many: '{n} تسليمات' },
-    steps: { done: 'تم · {date}', progress: '{done} من {total}', required: 'مطلوب' },
+    steps: { done: 'تم · {date}', progress: '{done} من {total}', required: 'مطلوب', mark: 'علّم الخطوة إنها خلصت', unmark: 'رجّع الخطوة مفتوحة', add: 'زوّد واحد', remove: 'شيل واحد' },
     pctLabel: 'خلصت', upload: 'ارفع التسليم', none: 'مفيش مهمة مفتوحة دلوقتي',
   },
   timeline: { title: 'خط الزمن · {weeks} أسبوع', more: 'التفاصيل', head: '{count} محاور × أسبوعين' },

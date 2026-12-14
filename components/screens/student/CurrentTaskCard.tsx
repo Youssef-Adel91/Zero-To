@@ -1,4 +1,4 @@
-import Icon from '@/components/icons'
+import StepRow from './StepRow'
 import Link from 'next/link'
 import { fill, num, pct, dayMonth } from '@/lib/format'
 import { dueText } from '@/lib/due'
@@ -37,13 +37,7 @@ export default function CurrentTaskCard({ task }: { task: Task | null }) {
           <p className="text-13 text-muted mt-1.5 leading-1.7 max-w-560">{task.brief}</p>
 
           <div className="mt-3.5">
-            {task.steps.map((step) => (
-              <div key={step.id} className={`step${step.done ? ' step-done' : ''}`}>
-                <span className={`ck${step.done ? ' ck-done' : ''}`}>{step.done ? <Icon name="check" size={11} /> : null}</span>
-                <span>{step.text}</span>
-                <span className="n"><bdi>{stepNote(step)}</bdi></span>
-              </div>
-            ))}
+            {task.steps.map((step) => <StepRow key={step.id} step={step} note={stepNote(step)} />)}
           </div>
 
           <div className="flex items-center gap-3 mt-4">

@@ -7,6 +7,7 @@ import { decideAsk } from '@/lib/ai/policy'
 import type {
   AccountView,
   AdminCohortRow,
+  AdminSessionRow,
   AdminOverviewView,
   AiAdminView,
   AiAskInput,
@@ -34,6 +35,7 @@ import type {
   ShellViewer,
   Submission,
   SubmissionsView,
+  StepProgressResult,
   SubmitVersionInput,
   TasksView,
   TrainerQueueView,
@@ -69,7 +71,16 @@ export function updateName(name: string) {
 }
 
 export function submitVersion(taskId: string, body: SubmitVersionInput) {
-  return rpc<Submission>('me_submit_version', { p_task_id: taskId, p_summary: body.summary, p_file_id: body.fileId })
+  return rpc<Submission>('me_submit_task', {
+    p_task_id: taskId,
+    p_summary: body.summary,
+    p_body: body.body,
+    p_file_id: body.fileId,
+  })
+}
+
+export function stepProgress(stepId: string, delta: 1 | -1) {
+  return rpc<StepProgressResult>('me_step_progress', { p_step: stepId, p_delta: delta })
 }
 
 export function submitAssessment(body: AssessmentAnswersInput) {
@@ -82,7 +93,9 @@ export const getQueue = () => rpc<TrainerQueueView>('trainer_queue')
 export const getGrade = (submissionId: string) => rpc<GradeView>('trainer_grade_view', { p_id: submissionId })
 export const getSubmission = (submissionId: string) => rpc<Submission>('trainer_submission', { p_id: submissionId })
 
-export function gradeSubmission(submissionId: string, body: GradeInput) {
+/** The rubric scores go first, so a failed grade still keeps what the trainer typed. */
+export async function gradeSubmission(submissionId: string, body: GradeInput) {
+  if (body.rubric?.length) await rpc('trainer_save_rubric', { p_id: submissionId, p_scores: body.rubric })
   return rpc<Submission>('trainer_grade', {
     p_id: submissionId,
     p_score: body.score,
@@ -108,6 +121,12 @@ export function createCohort(input: CreateCohortInput) {
     p_name: input.name,
     p_starts_on: input.startsOn,
   })
+}
+
+export const getAdminSessions = () => rpc<AdminSessionRow[]>('admin_sessions')
+
+export function setSessionLink(sessionId: string, url: string) {
+  return rpc<{ id: string; joinUrl: string | null }>('staff_set_session_link', { p_session: sessionId, p_url: url })
 }
 
 export function assignTrainer(cohortId: string, email: string) {
