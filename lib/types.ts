@@ -289,6 +289,8 @@ export interface HomeView {
     score: number
     quote: { before: string; mark: string; after: string }
     points: number
+    /** What the coach wrote; null when nothing. */
+    note?: string | null
     coachName: string
     coachRole: string
   } | null

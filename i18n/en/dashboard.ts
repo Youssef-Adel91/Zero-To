@@ -16,7 +16,7 @@ const en: DashboardDict = {
     pctLabel: 'done', upload: 'Upload', none: 'No open task right now',
   },
   timeline: { title: 'Timeline · {weeks} weeks', more: 'Details', head: '{count} axes × two weeks' },
-  review: { title: 'Last review', scoreOf: 'of 10', points: '{n} points to fix', link: 'Read the full review' },
+  review: { title: 'Last review', scoreOf: 'of 10', link: 'Read the full review' },
   axes: { title: 'Your axes' },
 }
 export default en

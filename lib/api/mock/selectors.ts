@@ -91,6 +91,7 @@ export function studentHome(now: Date = new Date()): HomeView {
           score: latestReview.score,
           quote: latestReview.quote,
           points: latestReview.points.length,
+          note: `${latestReview.quote.before} ${latestReview.quote.mark}${latestReview.quote.after}`.trim() || null,
           coachName: findById(trainers, latestReview.trainerId)?.name ?? '',
           coachRole: findById(trainers, latestReview.trainerId)?.title ?? '',
         }

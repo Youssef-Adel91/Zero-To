@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { dayMonth, fill, num, score } from '@/lib/format'
+import { dayMonth, score } from '@/lib/format'
 import { initials } from '@/lib/format'
 import { dashboard as d } from '@/lib/i18n'
 import type { HomeView } from '@/lib/types'
@@ -20,9 +20,8 @@ export default function ReviewCard({ review }: { review: NonNullable<HomeView['r
             <span className="text-9.5 text-muted">{d.review.scoreOf}</span>
           </div>
         </div>
-        <div className="quote">{review.quote.before} <em>{review.quote.mark}</em>{review.quote.after}</div>
+        {review.note ? <div className="quote whitespace-pre-line">{review.note}</div> : null}
         <div className="flex items-center gap-2 mt-3 text-11.5 text-muted">
-          {fill(d.review.points, { n: num(review.points) })}
           <Link href="/student/submissions" className="text-teal-deep font-semibold ms-auto">{d.review.link}</Link>
         </div>
       </div>

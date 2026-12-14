@@ -14,7 +14,7 @@ const ar = {
     pctLabel: 'خلصت', upload: 'ارفع التسليم', none: 'مفيش مهمة مفتوحة دلوقتي',
   },
   timeline: { title: 'خط الزمن · {weeks} أسبوع', more: 'التفاصيل', head: '{count} محاور × أسبوعين' },
-  review: { title: 'آخر مراجعة', scoreOf: 'من 10', points: '{n} نقاط تحتاج تعديل', link: 'اقرأ المراجعة كاملة' },
+  review: { title: 'آخر مراجعة', scoreOf: 'من 10', link: 'اقرأ المراجعة كاملة' },
   axes: { title: 'محاور تقييمك' },
 }
 export default ar
