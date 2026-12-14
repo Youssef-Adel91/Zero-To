@@ -23,7 +23,7 @@ const REPLIES: Record<AskDecision, string> = {
   no_write:
     'مش هكتبها مكانك، لأن التسليم بيتقيّم على تفكيرك إنت. بس أقدر أوصّلك: ابدأ بنوع العميل، وبعدين حجمه، وبعدين مين اللي بياخد القرار. اكتب أول جزء وأنا أراجعه معاك.',
   handoff:
-    'مش متأكد. معنديش بيانات أقدر أجاوب منها على ده، ومش هخمّن رقم أو اسم أو ميعاد. بعت سؤالك للمرشدة وهترد عليك هنا.',
+    'مش متأكد. معنديش بيانات أقدر أجاوب منها على ده، ومش هخمّن رقم أو اسم أو ميعاد. بعت سؤالك للمرشد وهيرد عليك هنا.',
 }
 
 interface Conversation {
@@ -73,7 +73,7 @@ export function askAssistant(input: AiAskInput, clientId = MOCK_CLIENT): AiAssis
   const conversation = clientStore(clientId).get(input.conversationId)
   if (!conversation) throw new ApiError(404, 'المحادثة دي مش موجودة.', 'unknown_conversation')
   if (conversation.view.state === 'capped') {
-    throw new ApiError(409, 'المحادثة دي وصلت لحدها. ابدأ محادثة جديدة أو اسأل المرشدة.', 'conversation_capped')
+    throw new ApiError(409, 'المحادثة دي وصلت لحدها. ابدأ محادثة جديدة أو اسأل المرشد.', 'conversation_capped')
   }
 
   const decision = decideAsk(text)

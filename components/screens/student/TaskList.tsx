@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { dayMonth, fill, num, score } from '@/lib/format'
 import { dueText } from '@/lib/due'
 import { tasks as t } from '@/lib/i18n'
@@ -14,7 +15,7 @@ function meta(item: TaskListItemView): string {
   return due
 }
 
-export default function TaskList({ groups, counts }: Pick<TasksView, 'groups' | 'counts'>) {
+export default function TaskList({ groups, counts, selectedId }: Pick<TasksView, 'groups' | 'counts'> & { selectedId?: string }) {
   const total = counts.open + counts.back + counts.reviewing
   return (
     <div className="card">
@@ -23,7 +24,7 @@ export default function TaskList({ groups, counts }: Pick<TasksView, 'groups' | 
         <div key={group.key} className="grp">
           <div className={`gh${group.key === 'open' && counts.late > 0 ? ' gh-warn' : ''}`}>{t.groups[group.key]}</div>
           {group.items.map((item) => (
-            <div key={item.id} className={`li${item.isActive ? ' li-on' : ''}`}>
+            <Link key={item.id} href={`/student/tasks?task=${item.id}`} scroll={false} className={`li${item.id === selectedId ? ' li-on' : ''}`}>
               <span className={`dot ${DOT[item.state]}`} />
               <div className="flex-1">
                 <div className="t1">
@@ -32,7 +33,7 @@ export default function TaskList({ groups, counts }: Pick<TasksView, 'groups' | 
                 </div>
                 <div className="t2">{meta(item)}</div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       ))}

@@ -87,9 +87,9 @@ export async function getDashboard(): Promise<DashboardView> {
   return http.get<DashboardView>('/me/dashboard')
 }
 
-export async function getTasks(): Promise<TasksView> {
+export async function getTasks(taskId?: string): Promise<TasksView> {
   if (useMock) return (await mock()).getTasks()
-  if (useSupabase) return (await supabase()).getTasks()
+  if (useSupabase) return (await supabase()).getTasks(taskId)
   return http.get<TasksView>('/me/tasks')
 }
 

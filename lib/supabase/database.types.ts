@@ -114,7 +114,7 @@ export type Database = {
         Returns: Json
       }
       me_submit_version: { Args: { p_file_id?: string; p_summary: string; p_task_id: string }; Returns: Json }
-      me_tasks: { Args: NoArgs; Returns: Json }
+      me_tasks: { Args: { p_task?: string }; Returns: Json }
       me_update_name: { Args: { p_full_name: string }; Returns: Json }
       staff_set_session_link: { Args: { p_session: string; p_url: string }; Returns: Json }
       trainer_assistant: { Args: NoArgs; Returns: Json }

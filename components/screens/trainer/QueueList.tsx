@@ -5,11 +5,10 @@ import { daysPhrase, hoursPhrase } from '@/lib/due'
 import { queue as t } from '@/lib/i18n'
 import type { TrainerQueueView } from '@/lib/types'
 
-type Item = TrainerQueueView['items'][number]
-
-function waiting(item: Item): string {
-  if (item.lateDays > 0) return fill(t.waiting.days, { days: daysPhrase(item.lateDays) })
-  if (item.waitingHours >= 1) return fill(t.waiting.hours, { hours: hoursPhrase(item.waitingHours) })
+/** How long a submission has waited for review, not how late the student was. */
+export function waiting(hours: number): string {
+  if (hours >= 48) return fill(t.waiting.days, { days: daysPhrase(Math.floor(hours / 24)) })
+  if (hours >= 1) return fill(t.waiting.hours, { hours: hoursPhrase(hours) })
   return t.waiting.today
 }
 
@@ -28,7 +27,7 @@ export default function QueueList({ items }: { items: TrainerQueueView['items'] 
               {fill(t.item, { task: item.taskTitle, version: num(item.version), summary: item.summary })}
             </span>
           </div>
-          <StatusChip kind="due" label={waiting(item)} />
+          <StatusChip kind="due" label={waiting(item.waitingHours)} />
           <span className="w-27.5 flex-none text-11.5 text-muted text-end"><bdi>{dayMonthClock(item.submittedAt)}</bdi></span>
           <Link href={`/trainer/grade/${item.submissionId}`} className={index === 0 ? 'btn h-8.5 px-4 text-12.5' : 'btn btn-ghost h-8.5 px-4 text-12.5'}>
             {t.grade}

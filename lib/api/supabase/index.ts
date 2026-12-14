@@ -59,7 +59,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export const getShell = (role: Role) => rpc<ShellViewer>(SHELL[role])
 export const getDashboard = () => rpc<DashboardView>('me_dashboard')
-export const getTasks = () => rpc<TasksView>('me_tasks')
+export const getTasks = (taskId?: string) => rpc<TasksView>('me_tasks', { p_task: taskId && UUID.test(taskId) ? taskId : undefined })
 export const getSessions = () => rpc<SessionsView>('me_sessions')
 export const getSubmissions = () => rpc<SubmissionsView>('me_submissions')
 export const getAssessment = () => rpc<AssessmentView>('me_assessment')

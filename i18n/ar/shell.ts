@@ -16,7 +16,7 @@ const ar = {
   meter: { label: 'تقدّمك في الدفعة', value: '{done} / {total}', foot: 'باقي {weeks} أسابيع · تخرج {date}' },
   trainerMeter: { label: 'مراجعات النهاردة', value: '{done} / {total}', foot: 'أقدم تسليم مستني من {days}' },
   adminMeter: { label: '{cohort}', value: '{done} / {total}', foot: 'الأسبوع {week} من {weeks} · {late} طلاب متأخرين' },
-  role: { student: 'طالب', trainer: 'مرشدة', admin: 'عمليات' },
+  role: { student: 'طالب', trainer: 'مرشد', admin: 'عمليات' },
 }
 export default ar
 export type ShellDict = typeof ar

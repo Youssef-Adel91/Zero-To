@@ -7,8 +7,8 @@ import { optional } from '@/lib/api/optional'
 
 export const metadata: Metadata = { title: meta.titles.studentTasks }
 
-export default async function StudentTasksPage() {
-  const { view, reason } = await optional(getTasks(), { not_enrolled: 'not_enrolled' })
+export default async function StudentTasksPage({ searchParams }: { searchParams: { task?: string } }) {
+  const { view, reason } = await optional(getTasks(searchParams.task), { not_enrolled: 'not_enrolled' })
   if (reason) return <Empty title={common.notEnrolledTitle} body={common.notEnrolledBody} />
   if (!view) return <Empty />
   return <Tasks view={view} />
