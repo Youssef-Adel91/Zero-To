@@ -1,0 +1,488 @@
+/* Zero To landing page, ported from the owner's reference build (zero-to-landing.html).
+   The reference stylesheet is kept as written, with every selector scoped under
+   .zero-to-landing so it reaches nothing outside this page. Change it only to match
+   a new reference, not to restyle the page.
+
+   Imported by app/page.tsx only. Fonts: the reference loads Noto Kufi Arabic and
+   Noto Sans Arabic from Google Fonts; app/page.tsx adds the same <link> tags. */
+
+/* ============================================================
+   1. TOKENS
+   ============================================================ */
+.zero-to-landing{
+  /* colour */
+  --paper:#F2F2EC;
+  --paper-raised:#FBFBF7;
+  --ink:#0A2624;
+  --teal-deep:#00796A;
+  --teal:#00A88F;
+  --lime:#D8F25A;
+  --lime-hover:#CBE84B;
+  --lime-active:#BCDA39;
+
+  --line:rgba(10,38,36,.16);
+  --line-strong:rgba(10,38,36,.34);
+  --muted:rgba(10,38,36,.68);
+  --line-ink:rgba(242,242,236,.18);
+  --muted-ink:rgba(242,242,236,.68);
+  --faint-ink:rgba(242,242,236,.45);
+
+  /* type */
+  --font-display:"Noto Kufi Arabic", system-ui, "Segoe UI", sans-serif;
+  --font-body:"Noto Sans Arabic", system-ui, "Segoe UI", sans-serif;
+
+  --fs-display:clamp(2.2rem, 3.6vw, 3.35rem);  /* h1 only */
+  --fs-h2:clamp(1.8rem, 3.2vw, 2.7rem);
+  --fs-h3:clamp(1.15rem, 1.4vw, 1.375rem);
+  --fs-lead:clamp(1.0625rem, 1.25vw, 1.1875rem);
+  --fs-body:1.0625rem;                          /* the only body size */
+  --fs-sm:.9375rem;
+  --fs-xs:.8125rem;
+
+  /* space */
+  --s-1:.25rem; --s-2:.5rem; --s-3:.75rem; --s-4:1rem; --s-5:1.5rem;
+  --s-6:2rem;  --s-7:3rem;  --s-8:4rem;  --s-9:6rem;
+
+  /* layout */
+  --container:1200px;
+  --gutter:clamp(1.25rem, 5vw, 4rem);
+  --container-offset:max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
+  --section-y:clamp(3.5rem, 5.5vw, 6rem);
+  --header-h:4.5rem;
+  --radius:2px;
+
+  /* motion */
+  --dur:180ms;
+  --ease:cubic-bezier(.2,.7,.3,1);
+}
+
+/* ============================================================
+   2. BASE
+   ============================================================ */
+.zero-to-landing *,.zero-to-landing *::before,.zero-to-landing *::after{box-sizing:border-box}
+.zero-to-landing{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:var(--fs-body);
+  line-height:1.8;
+  font-weight:400;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.zero-to-landing h1,.zero-to-landing h2,.zero-to-landing h3,.zero-to-landing h4,.zero-to-landing p,.zero-to-landing ul,.zero-to-landing ol,.zero-to-landing figure{margin:0}
+.zero-to-landing ul,.zero-to-landing ol{padding:0; list-style:none}
+.zero-to-landing img{display:block; max-width:100%}
+.zero-to-landing a{color:inherit}
+.zero-to-landing ::selection{background:var(--lime); color:var(--ink)}
+
+.zero-to-landing h1,.zero-to-landing h2,.zero-to-landing h3{font-family:var(--font-display); font-weight:800; line-height:1.25; letter-spacing:-.01em; text-wrap:balance}
+.zero-to-landing h1{font-size:var(--fs-display); line-height:1.12}
+.zero-to-landing h2{font-size:var(--fs-h2)}
+.zero-to-landing h3{font-size:var(--fs-h3); font-weight:700; line-height:1.4}
+
+.zero-to-landing .lead{font-size:var(--fs-lead); line-height:1.75; color:var(--muted)}
+
+/* keyboard focus, everywhere, one shape */
+.zero-to-landing :where(a,button,summary,[tabindex]):focus-visible{
+  outline:2px solid var(--ink);
+  outline-offset:3px;
+  border-radius:1px;
+}
+.zero-to-landing .section--ink :where(a,button,summary):focus-visible,.zero-to-landing .hero :where(a,button):focus-visible,.zero-to-landing .site-footer :where(a,button):focus-visible{outline-color:var(--lime)}
+
+.zero-to-landing .skip-link{
+  position:absolute; inset-inline-start:var(--gutter); top:.5rem; z-index:60;
+  background:var(--ink); color:var(--paper); padding:.75rem 1.25rem;
+  font-size:var(--fs-sm); text-decoration:none; border-radius:var(--radius);
+  transform:translateY(-200%); transition:transform 150ms var(--ease);
+}
+.zero-to-landing .skip-link:focus{transform:none}
+
+/* ============================================================
+   3. LAYOUT
+   ============================================================ */
+.zero-to-landing .container{
+  width:100%; max-width:var(--container);
+  margin-inline:auto;
+  padding-inline:var(--gutter);
+}
+.zero-to-landing .section{padding-block:var(--section-y)}
+.zero-to-landing .section--ink{background:var(--ink); color:var(--paper)}
+.zero-to-landing .section--ink .lead{color:var(--muted-ink)}
+.zero-to-landing .section__head{max-width:56ch}
+.zero-to-landing .section__head .lead{margin-top:var(--s-4)}
+.zero-to-landing .section__head h2 + .lead{margin-top:var(--s-3)}
+
+/* eyebrow: small label with a lime tick, used to open every section */
+.zero-to-landing .eyebrow{
+  display:inline-flex; align-items:center; gap:.625rem;
+  font-size:var(--fs-xs); font-weight:600; letter-spacing:.06em;
+  color:var(--teal-deep);
+}
+.zero-to-landing .eyebrow::before{
+  content:""; width:1.75rem; height:1px; background:currentColor; opacity:.55;
+}
+.zero-to-landing .section--ink .eyebrow{color:var(--lime)}
+
+/* ============================================================
+   4. BUTTONS  —  one component, three variants, real states
+   ============================================================ */
+.zero-to-landing .btn{
+  --btn-h:3.25rem;
+  display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+  min-height:var(--btn-h); padding-inline:1.75rem;
+  font-family:var(--font-body); font-size:var(--fs-sm); font-weight:600;
+  line-height:1; text-decoration:none; white-space:nowrap;
+  border:1px solid transparent; border-radius:var(--radius);
+  background:none; color:inherit; cursor:pointer;
+  transition:background-color var(--dur) var(--ease),
+             color var(--dur) var(--ease),
+             border-color var(--dur) var(--ease),
+             transform var(--dur) var(--ease);
+}
+.zero-to-landing .btn:active{transform:translateY(1px)}
+
+/* primary — lime, ink text. The only lime-filled element on any screen. */
+.zero-to-landing .btn--primary{background:var(--lime); color:var(--ink); border-color:var(--lime)}
+.zero-to-landing .btn--primary:hover{background:var(--lime-hover); border-color:var(--lime-hover)}
+.zero-to-landing .btn--primary:active{background:var(--lime-active); border-color:var(--lime-active)}
+
+/* solid — deep teal fill, for account actions that must not compete with lime */
+.zero-to-landing .btn--solid{background:var(--teal-deep); color:var(--paper); border-color:var(--teal-deep)}
+.zero-to-landing .btn--solid:hover{background:#006A5C; border-color:#006A5C}
+.zero-to-landing .btn--solid:active{background:#005A4E; border-color:#005A4E}
+
+/* size modifier */
+.zero-to-landing .btn--lg{--btn-h:3.75rem; padding-inline:2.25rem; font-size:1rem}
+
+/* secondary — hairline outline, inverts on hover */
+.zero-to-landing .btn--secondary{background:transparent; color:var(--ink); border-color:var(--line-strong)}
+.zero-to-landing .btn--secondary:hover{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.zero-to-landing .section--ink .btn--secondary,
+.zero-to-landing .hero .btn--secondary,
+.zero-to-landing .site-footer .btn--secondary{color:var(--paper); border-color:var(--line-ink)}
+.zero-to-landing .section--ink .btn--secondary:hover,
+.zero-to-landing .hero .btn--secondary:hover,
+.zero-to-landing .site-footer .btn--secondary:hover{background:var(--paper); color:var(--ink); border-color:var(--paper)}
+
+/* ghost — text only, for the second action in a pair */
+.zero-to-landing .btn--ghost{min-height:auto; padding:0; color:var(--teal-deep); gap:.4rem}
+.zero-to-landing .btn--ghost:hover{color:var(--ink); text-decoration:underline; text-underline-offset:5px}
+.zero-to-landing .section--ink .btn--ghost,.zero-to-landing .hero .btn--ghost{color:var(--lime)}
+.zero-to-landing .section--ink .btn--ghost:hover,.zero-to-landing .hero .btn--ghost:hover{color:var(--paper)}
+
+/* disabled / loading — same geometry, no lift, no colour change on hover */
+.zero-to-landing .btn[disabled],.zero-to-landing .btn[aria-disabled="true"]{
+  opacity:.38; cursor:not-allowed; transform:none; pointer-events:none;
+}
+.zero-to-landing .btn.is-loading{pointer-events:none; color:transparent; position:relative}
+.zero-to-landing .btn.is-loading::after{
+  content:""; position:absolute; inset-inline-start:50%; top:50%;
+  width:1rem; height:1rem; margin:-.5rem 0 0 -.5rem; border-radius:50%;
+  border:2px solid currentColor; border-top-color:transparent;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.zero-to-landing .btn-row{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s-5) var(--s-5); margin-top:var(--s-6)}
+
+/* ============================================================
+   5. CARD  —  one component, reused by the role cards
+   ============================================================ */
+.zero-to-landing .card{
+  position:relative; display:flex; flex-direction:column;
+  background:var(--paper-raised); border:1px solid var(--line);
+  border-radius:var(--radius); padding:var(--s-6);
+  transition:border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.zero-to-landing .card::before{
+  content:""; position:absolute; inset-inline:0; top:-1px; height:2px;
+  background:var(--lime); transform:scaleX(0); transform-origin:right center;
+  transition:transform 260ms var(--ease);
+}
+.zero-to-landing .card:hover{border-color:var(--line-strong); transform:translateY(-3px)}
+.zero-to-landing .card:hover::before{transform:scaleX(1)}
+.zero-to-landing .card:focus-within{border-color:var(--teal-deep)}
+.zero-to-landing .card__title{margin-bottom:var(--s-3)}
+.zero-to-landing .card__text{color:var(--muted); font-size:var(--fs-body)}
+
+/* ============================================================
+   6. HEADER
+   ============================================================ */
+.zero-to-landing .site-header{
+  position:sticky; top:0; z-index:30;
+  background:var(--paper); border-top:3px solid var(--lime); border-bottom:1px solid var(--line);
+}
+.zero-to-landing .site-header__inner{
+  display:flex; align-items:center; justify-content:space-between; gap:var(--s-5);
+  min-height:var(--header-h);
+}
+.zero-to-landing .brand{
+  display:inline-flex; align-items:center; gap:.5rem;
+  font-family:var(--font-display); font-weight:800; font-size:1.0625rem;
+  color:var(--ink); text-decoration:none; letter-spacing:.01em;
+}
+.zero-to-landing .brand__mark{width:.5rem; height:.5rem; background:var(--lime); flex:0 0 auto}
+.zero-to-landing .nav{display:flex; align-items:center; gap:var(--s-5)}
+.zero-to-landing .nav a{
+  font-size:var(--fs-xs); color:var(--muted); text-decoration:none;
+  padding-block:.25rem; border-bottom:1px solid transparent;
+  transition:color var(--dur), border-color var(--dur);
+}
+.zero-to-landing .nav a:hover{color:var(--ink); border-bottom-color:var(--lime)}
+.zero-to-landing .header__actions{display:flex; align-items:center; gap:var(--s-5)}
+.zero-to-landing .link-quiet{
+  font-size:var(--fs-xs); color:var(--muted); text-decoration:none;
+  transition:color var(--dur);
+}
+.zero-to-landing .link-quiet:hover{color:var(--ink); text-decoration:underline; text-underline-offset:4px}
+.zero-to-landing .header__actions .btn{--btn-h:2.75rem; padding-inline:1.25rem}
+
+/* ============================================================
+   7. HERO  —  dark block, photograph dissolving into it
+   ============================================================ */
+.zero-to-landing .hero{
+  background:var(--ink); color:var(--paper);
+}
+.zero-to-landing .hero .eyebrow{color:var(--lime)}
+.zero-to-landing .hero__grid{
+  display:grid; grid-template-columns:1fr 1fr; align-items:stretch;
+  min-height:clamp(24rem, 42vw, 36rem);
+}
+.zero-to-landing .hero__copy{
+  display:flex; flex-direction:column; justify-content:center;
+  padding-block:clamp(2.5rem, 4.5vw, 4rem);
+  padding-inline-start:var(--container-offset);
+  padding-inline-end:clamp(1.5rem, 3vw, 3.5rem);
+}
+.zero-to-landing .hero__title{margin-top:var(--s-5)}
+.zero-to-landing .hero__title span{display:block; color:var(--teal)}
+.zero-to-landing .hero__lead{
+  margin-top:var(--s-5); max-width:42ch;
+  color:var(--muted-ink); font-size:var(--fs-lead); line-height:1.8;
+}
+.zero-to-landing .hero__actions{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s-4); margin-top:var(--s-6)}
+
+/* photograph: fills the left half of the block, flush on three edges,
+   faded only on the edge that meets the headline */
+.zero-to-landing .hero__figure{position:relative; margin:0; overflow:hidden}
+.zero-to-landing .hero__photo{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:62% 42%;
+  -webkit-mask-image:linear-gradient(to left, transparent 0%, #000 34%);
+  mask-image:linear-gradient(to left, transparent 0%, #000 34%);
+}
+
+/* ============================================================
+   8. STATS  —  the scale moment, sitting inside the dark block
+   ============================================================ */
+.zero-to-landing .stats{border-top:1px solid var(--line-ink); padding-block:clamp(1.5rem, 2.6vw, 2.25rem)}
+.zero-to-landing .stats__grid{display:grid; grid-template-columns:repeat(4, 1fr)}
+.zero-to-landing .stat{padding-inline:var(--s-5)}
+.zero-to-landing .stat:first-child{padding-inline-start:0}
+.zero-to-landing .stat + .stat{border-inline-start:1px solid var(--line-ink)}
+.zero-to-landing .stat__num{
+  font-family:var(--font-display); font-weight:800;
+  font-size:clamp(1.9rem, 3.2vw, 2.9rem); line-height:1;
+  display:block; font-variant-numeric:tabular-nums;
+}
+.zero-to-landing .stat__label{display:block; margin-top:.5rem; font-size:var(--fs-xs); color:var(--muted-ink)}
+
+/* ============================================================
+   9. ASSESSMENT  —  copy + steps on one side, report preview on the other
+   ============================================================ */
+.zero-to-landing .assess__grid{
+  display:grid; grid-template-columns:1.02fr .98fr;
+  gap:clamp(2rem, 5vw, 4.5rem); align-items:stretch;
+}
+.zero-to-landing .assess__copy h2{margin-top:var(--s-4)}
+.zero-to-landing .assess__copy .lead{margin-top:var(--s-4); max-width:48ch}
+
+.zero-to-landing .steps{margin-top:var(--s-6); border-top:1px solid var(--line)}
+.zero-to-landing .step{
+  display:grid; grid-template-columns:2rem 1fr; gap:var(--s-4);
+  padding-block:var(--s-4); border-bottom:1px solid var(--line);
+}
+.zero-to-landing .step__num{
+  font-family:var(--font-display); font-weight:700; font-size:.9375rem;
+  color:var(--teal-deep); line-height:1.6;
+}
+.zero-to-landing .step__text{font-size:var(--fs-body)}
+
+/* report preview — the one dark card on a light page */
+.zero-to-landing .preview{
+  display:flex; flex-direction:column; align-self:center;
+  background:var(--ink); color:var(--paper);
+  border-radius:var(--radius); padding:clamp(1.5rem, 2.6vw, 2.25rem);
+  position:relative;
+}
+.zero-to-landing .preview__top{display:flex; align-items:baseline; justify-content:space-between; gap:var(--s-4)}
+.zero-to-landing .preview__label{font-size:var(--fs-xs); color:var(--lime); font-weight:600}
+.zero-to-landing .preview__subject{font-size:var(--fs-xs); color:var(--faint-ink)}
+.zero-to-landing .preview__score{
+  display:flex; align-items:baseline; gap:.75rem; margin-top:var(--s-5);
+}
+.zero-to-landing .preview__score b{
+  font-family:var(--font-display); font-weight:800;
+  font-size:clamp(3rem, 5vw, 4.25rem); line-height:.9;
+  font-variant-numeric:tabular-nums;
+}
+.zero-to-landing .preview__score span{font-size:var(--fs-xs); color:var(--muted-ink); line-height:1.5}
+.zero-to-landing .preview__bar{margin-top:var(--s-4); height:4px; background:rgba(242,242,236,.16); position:relative}
+.zero-to-landing .preview__bar i{position:absolute; inset-block:0; inset-inline-start:0; width:78%; background:var(--lime)}
+.zero-to-landing .preview__gaps{margin-top:var(--s-5); border-top:1px solid var(--line-ink)}
+.zero-to-landing .preview__gap{
+  display:grid; grid-template-columns:1.25rem 1fr; gap:.75rem;
+  padding-block:.75rem; border-bottom:1px solid var(--line-ink);
+  font-size:var(--fs-sm); color:var(--paper);
+}
+.zero-to-landing .preview__gap b{font-family:var(--font-display); font-weight:700; color:var(--teal); font-size:var(--fs-xs); line-height:1.9}
+.zero-to-landing .preview__foot{margin-top:auto; padding-top:var(--s-4); font-size:var(--fs-xs); color:var(--faint-ink)}
+
+/* ============================================================
+   10. HOW IT WORKS  —  three steps, hairline columns
+   ============================================================ */
+.zero-to-landing .how__grid{
+  display:grid; grid-template-columns:repeat(3, 1fr);
+  margin-top:var(--s-7); border-top:1px solid var(--line);
+}
+.zero-to-landing .how__item{padding-block:var(--s-6) var(--s-4); padding-inline-end:var(--s-5)}
+.zero-to-landing .how__item + .how__item{border-inline-start:1px solid var(--line); padding-inline-start:var(--s-5)}
+.zero-to-landing .how__num{
+  display:block; font-family:var(--font-display); font-weight:800;
+  font-size:clamp(1.75rem, 2.6vw, 2.5rem); line-height:1; color:var(--teal-deep);
+  font-variant-numeric:tabular-nums;
+}
+.zero-to-landing .how__title{margin-top:var(--s-4)}
+.zero-to-landing .how__text{margin-top:var(--s-3); color:var(--muted); font-size:var(--fs-body)}
+
+/* ============================================================
+   11. MENTOR BAND  —  the dark block between two cream ones;
+   photograph fills the left half, flushed to three page edges,
+   faded only where it meets the type
+   ============================================================ */
+.zero-to-landing .band__grid{
+  display:grid; grid-template-columns:1fr 1fr; align-items:stretch;
+  min-height:clamp(19rem, 33vw, 28rem);
+}
+.zero-to-landing .band__copy{
+  display:flex; flex-direction:column; justify-content:center;
+  padding-block:clamp(2.5rem, 4vw, 3.5rem);
+  padding-inline-start:var(--container-offset);
+  padding-inline-end:clamp(1.5rem, 3vw, 3.5rem);
+}
+.zero-to-landing .band__copy h2{margin-top:var(--s-4)}
+.zero-to-landing .band__copy .lead{margin-top:var(--s-4); max-width:44ch}
+.zero-to-landing .band__figure{position:relative; margin:0; overflow:hidden}
+.zero-to-landing .band__photo{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:58% 50%;
+  -webkit-mask-image:linear-gradient(to left, transparent 0%, #000 15%);
+  mask-image:linear-gradient(to left, transparent 0%, #000 15%);
+}
+
+/* ============================================================
+   12. WHO  —  three audience rows
+   ============================================================ */
+.zero-to-landing .who__grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:var(--s-5); margin-top:var(--s-7)}
+.zero-to-landing .card__icon{
+  display:block; align-self:flex-start; margin-inline-end:auto;
+  color:var(--teal-deep); margin-bottom:var(--s-5);
+  transition:color var(--dur) var(--ease);
+}
+.zero-to-landing .card__icon svg{width:1.75rem; height:1.75rem; display:block}
+.zero-to-landing .card:hover .card__icon,
+.zero-to-landing .card:focus-within .card__icon{color:var(--ink)}
+
+/* ============================================================
+   14. FAQ  —  native details, no JS
+   ============================================================ */
+.zero-to-landing .faq-layout{
+  display:grid; grid-template-columns:.8fr 1.2fr;
+  gap:clamp(2rem, 4vw, 4rem); align-items:start;
+}
+.zero-to-landing .faq{margin-top:0; border-top:1px solid var(--line)}
+.zero-to-landing .faq__item{border-bottom:1px solid var(--line)}
+.zero-to-landing .faq__item summary{
+  display:flex; align-items:center; justify-content:space-between; gap:var(--s-5);
+  padding-block:var(--s-5); cursor:pointer; list-style:none;
+  font-family:var(--font-display); font-weight:700; font-size:var(--fs-h3);
+  line-height:1.5;
+}
+.zero-to-landing .faq__item summary::-webkit-details-marker{display:none}
+.zero-to-landing .faq__item summary:hover{color:var(--teal-deep)}
+.zero-to-landing .faq__mark{position:relative; flex:0 0 auto; width:.875rem; height:.875rem}
+.zero-to-landing .faq__mark::before,.zero-to-landing .faq__mark::after{
+  content:""; position:absolute; inset-block:50%; inset-inline:0; height:1.5px;
+  background:var(--ink); transform:translateY(-50%);
+  transition:transform 220ms var(--ease), opacity 220ms var(--ease);
+}
+.zero-to-landing .faq__mark::after{transform:translateY(-50%) rotate(90deg)}
+.zero-to-landing .faq__item[open] .faq__mark::after{transform:translateY(-50%) rotate(0)}
+.zero-to-landing .faq__answer{padding-bottom:var(--s-5); max-width:64ch; color:var(--muted)}
+
+/* ============================================================
+   15. FOOTER
+   ============================================================ */
+.zero-to-landing .site-footer{background:var(--ink); color:var(--paper); padding-block:var(--s-8) var(--s-6)}
+.zero-to-landing .footer__grid{
+  display:flex; flex-wrap:wrap; justify-content:space-between;
+  gap:var(--s-6); align-items:flex-start;
+}
+.zero-to-landing .footer__brand .brand{color:var(--paper)}
+.zero-to-landing .site-footer .link-quiet{color:var(--muted-ink)}
+.zero-to-landing .site-footer .link-quiet:hover{color:var(--paper)}
+.zero-to-landing .footer__meta{margin-top:var(--s-3); font-size:var(--fs-sm); color:var(--muted-ink)}
+.zero-to-landing .footer__meta span{display:block}
+.zero-to-landing .footer__actions{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s-4) var(--s-5)}
+
+/* ============================================================
+   16. RESPONSIVE
+   ============================================================ */
+@media (max-width:1024px){
+  .zero-to-landing .nav{display:none}
+  .zero-to-landing .hero__grid{grid-template-columns:1fr; min-height:0}
+  .zero-to-landing .hero__copy{padding-inline:var(--gutter); padding-block:clamp(2.5rem, 7vw, 3.5rem)}
+  .zero-to-landing .hero__figure{min-height:clamp(15rem, 48vw, 22rem)}
+  .zero-to-landing .hero__photo{-webkit-mask-image:none; mask-image:none}
+  .zero-to-landing .band__grid{grid-template-columns:1fr; min-height:0}
+  .zero-to-landing .band__copy{padding-inline:var(--gutter); padding-block:clamp(2.5rem, 7vw, 3.5rem)}
+  .zero-to-landing .band__figure{min-height:clamp(15rem, 48vw, 22rem)}
+  .zero-to-landing .band__photo{-webkit-mask-image:none; mask-image:none}
+  .zero-to-landing .assess__grid{grid-template-columns:1fr; gap:var(--s-7)}
+  .zero-to-landing .who__grid{grid-template-columns:1fr}
+  .zero-to-landing .faq-layout{grid-template-columns:1fr; gap:var(--s-5)}
+  .zero-to-landing .how__grid{grid-template-columns:1fr}
+  .zero-to-landing .how__item{padding-inline:0}
+  .zero-to-landing .how__item + .how__item{border-inline-start:0; border-top:1px solid var(--line); padding-inline:0}
+}
+@media (max-width:720px){
+  .zero-to-landing{--header-h:4rem}
+  .zero-to-landing .header__actions{gap:var(--s-4)}
+  .zero-to-landing .header__actions .btn{--btn-h:2.5rem; padding-inline:1rem}
+  .zero-to-landing .stats__grid{grid-template-columns:repeat(2, 1fr); row-gap:var(--s-5)}
+  .zero-to-landing .stat{padding-inline:0}
+  .zero-to-landing .stat + .stat{border-inline-start:0}
+  .zero-to-landing .stat:nth-child(even){border-inline-start:1px solid var(--line-ink); padding-inline-start:var(--s-5)}
+  .zero-to-landing .hero__title{font-size:clamp(2.1rem, 9vw, 2.9rem)}
+  .zero-to-landing .btn-row{gap:var(--s-4)}
+  .zero-to-landing .btn{--btn-h:3rem; padding-inline:1.5rem}
+  .zero-to-landing .preview__score b{font-size:2.75rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .zero-to-landing *,.zero-to-landing *::before,.zero-to-landing *::after{transition-duration:0ms !important; animation-duration:0ms !important}
+  .zero-to-landing .card:hover{transform:none}
+}
+
+/* ============================================================
+   17. PORT NOTES  —  not in the reference
+   globals.css defines .btn, .card and .step for the screens behind sign-in.
+   Those rules still match the same class names here, so the properties the
+   reference does not set itself are put back to what the reference renders.
+   ============================================================ */
+.zero-to-landing .btn{height:auto}
+.zero-to-landing .card{box-shadow:none}
+.zero-to-landing .step{align-items:normal; font-size:inherit}
+.zero-to-landing .step:last-child{border-bottom-width:1px}

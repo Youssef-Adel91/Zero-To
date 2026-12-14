@@ -2,7 +2,7 @@ import type { AssessFlowDict } from '@/i18n/ar/assessFlow'
 
 const en: AssessFlowDict = {
   brandTag: 'Free business assessment',
-  free: 'Free · no sign-up',
+  free: 'Free',
   minutes: 'Takes 4 minutes',
   stepLabel: 'Step {n} of {total} · {name}',
   step: { intro: 'Tell me about the business', analysis: 'Reading what you sent', questions: 'Questions built for you', result: 'The result', book: 'Book a call' },
@@ -38,7 +38,7 @@ const en: AssessFlowDict = {
     fileCount: '{n} files',
     remove: 'Remove',
     noFiles: 'No files? That is fine, keep going in words and I will ask more.',
-    meta: 'No email, no payment up front · we do not share your words with anyone',
+    meta: 'We do not share your words with anyone',
     cta: 'Start',
     short: 'Write at least three lines so I have something to build on.',
   },

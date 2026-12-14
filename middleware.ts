@@ -7,6 +7,8 @@ const AREAS = [
   { prefix: '/student', role: 'student' },
   { prefix: '/trainer', role: 'trainer' },
   { prefix: '/admin', role: 'admin' },
+  // The free assessment needs a student account (owner's call, Dec 14).
+  { prefix: '/assess', role: 'student' },
 ] as const
 const HOME = { student: '/student', trainer: '/trainer', admin: '/admin' } as const
 
@@ -39,6 +41,8 @@ export async function middleware(request: NextRequest) {
   if (!data.user) {
     const url = new URL('/login', request.url)
     url.searchParams.set('next', path)
+    // A visitor heading for the assessment has no account yet: open sign-up, not sign-in.
+    if (area.prefix === '/assess') url.searchParams.set('mode', 'signup')
     return NextResponse.redirect(url)
   }
 

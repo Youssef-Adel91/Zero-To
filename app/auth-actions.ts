@@ -54,7 +54,7 @@ export async function signUpAction(_previous: AuthState, formData: FormData): Pr
   if (error) return { error: codeFor(error.message) }
   // With email confirmation on (the Supabase default) there is no session yet.
   if (!data.session) return { error: null, notice: 'check_email' }
-  redirect('/student')
+  redirect(safeNext(formData.get('next')) ?? '/student')
 }
 
 export async function signOutAction() {
