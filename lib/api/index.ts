@@ -9,7 +9,7 @@
 import { authEnabled, useMock } from '@/lib/supabase/env'
 import { http } from './client'
 import type { UploadScope } from './supabase/uploads'
-import type { FeedbackRun, GradingContext, GradingRun } from '@/lib/grading/core'
+import type { CoachContext, FeedbackRun, GradingContext, GradingRun } from '@/lib/grading/core'
 import type {
   AccountView,
   AdminMaterialView,
@@ -188,10 +188,10 @@ export async function saveGradingRun(submissionId: string, run: GradingRun): Pro
 }
 
 /** What a feedback run reads for the signed-in student's latest version of their current task. */
-export async function getFeedbackContext(): Promise<GradingContext> {
+export async function getFeedbackContext(): Promise<CoachContext> {
   if (useMock) return (await mock()).getFeedbackContext()
   if (useSupabase) return (await supabase()).getFeedbackContext()
-  return http.get<GradingContext>('/me/assistant/feedback-context')
+  return http.get<CoachContext>('/me/assistant/feedback-context')
 }
 
 /** Logs a feedback run and posts its feedback into the student's conversation. */

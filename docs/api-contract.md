@@ -124,11 +124,11 @@ Request: `{ "fullName": "يوسف عادل" }`. Errors: `422 invalid_name` outsi
 ```
 `band` ∈ `low | mid | high`. Before the assessment is finished, return the current question and `score: 0`; after, return the last question with `secondsLeft: 0`.
 
-### GET /me/assistant/feedback-context → `GradingContext`
-The signed-in student's latest version of their current task, with `reference: null`. `404` `no_draft`, `429` `feedback_limit` (5 in 24 hours), `409` `no_track`.
+### GET /me/assistant/feedback-context → `CoachContext`
+The signed-in student's latest version of their current task: `{ submission, task, track, criteria }` only. There is no `reference`, `material` or grade field, and the client refuses a response that has one. `404` `no_draft`, `429` `feedback_limit` (5 in 24 hours), `409` `no_track`.
 
 ### POST /me/assistant/feedback → `AiAssistantView`
-Body: `{ "conversationId": "...", "run": GradingRun & { "submissionId": "..." } }`. Stores the run with surface `student_feedback` and posts the feedback as an assistant message, with no grade. `409` `stale_draft` when the run read an older version; `422` `invalid_run` when it carries a reference answer.
+Body: `{ "conversationId": "...", "run": GradingRun & { "submissionId": "..." } }`. Stores the run with surface `student_feedback` and posts the feedback as an assistant message, with no grade. `409` `stale_draft` when the run read an older version; `422` `invalid_run` when it carries a reference answer or passages, or its `promptVersion` isn't `coach-v1`.
 
 ### POST /me/assessment/answers → `AssessmentView`
 

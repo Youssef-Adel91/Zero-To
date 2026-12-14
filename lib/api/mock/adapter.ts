@@ -4,7 +4,7 @@
  */
 import type { AccountView, AdminSessionRow, CreateCohortInput, PeersView } from '@/lib/types'
 import type { AdminMaterialView, AdminRubricsView, GradingRunsView, MaterialInput, RubricCriterionInput } from '@/lib/types'
-import type { FeedbackRun, GradingContext, GradingRun } from '@/lib/grading/core'
+import type { CoachContext, FeedbackRun, GradingContext, GradingRun } from '@/lib/grading/core'
 import type {
   AdminOverviewView,
   AiAdminView,
@@ -90,8 +90,10 @@ export const getGradingContext = async (submissionId: string): Promise<GradingCo
   grading.gradingContext(gradeView(submissionId))
 export const saveGradingRun = async (submissionId: string, run: GradingRun) =>
   grading.saveRun(submissionId, run, gradeView(submissionId))
-export const getFeedbackContext = async (): Promise<GradingContext> =>
-  ({ ...grading.gradingContext(gradeView('demo')), reference: null })
+export const getFeedbackContext = async (): Promise<CoachContext> => {
+  const { submission, task, track, criteria } = grading.gradingContext(gradeView('demo'))
+  return { submission, task, track, criteria }
+}
 export const saveFeedbackRun = async (conversationId: string, run: FeedbackRun) => {
   grading.saveRun(run.submissionId, run, gradeView('demo'))
   return assistant.addFeedback(conversationId, run)

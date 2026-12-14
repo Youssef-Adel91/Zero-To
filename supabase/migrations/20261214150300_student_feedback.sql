@@ -6,8 +6,11 @@
 -- evidence and what is missing, never a number. Every run is logged in
 -- grading_runs with surface 'student_feedback'.
 --
--- The reference answer is left out of the student's context on purpose, so the
--- feedback cannot hand them the model answer. The material and the rubric stay in.
+-- The student's context is built by its own function, private.coach_context(),
+-- which reads the rubric and the student's own submission and nothing else. It
+-- never touches track_reference_answers, track_material or anyone's grades, so
+-- the coach cannot hand the student the model answer. The run is also refused
+-- unless it says it used the coach prompt and carries no reference or passages.
 
 -- How many feedback runs a student may start in 24 hours.
 create function private.feedback_daily_limit()
@@ -41,7 +44,35 @@ as $$
     and g.created_at > now() - interval '24 hours'
 $$;
 
--- GET /me/assistant/feedback-context: what the grader reads for my latest version.
+-- What the student coach may read for one submission: the task, the track's
+-- active rubric and the submission itself. Deliberately not grading_context():
+-- no reference answer, no material, no scores, no other student's work.
+create function private.coach_context(p_sub uuid)
+returns jsonb
+language sql stable security definer
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'submission', jsonb_build_object(
+      'id', s.id, 'version', s.version,
+      'summary', s.summary, 'body', coalesce(s.body, ''),
+      'fileName', (select u.name from public.uploads u where u.id = s.file_id)
+    ),
+    'task', jsonb_build_object('id', t.id, 'title', t.title, 'brief', t.brief, 'week', t.week, 'position', t.position),
+    'track', jsonb_build_object('id', tr.id, 'name', tr.name),
+    'criteria', coalesce((
+      select jsonb_agg(private.rubric_criterion_json(trc) order by trc.position, trc.label)
+      from public.track_rubric_criteria trc where trc.track_id = tr.id and trc.active
+    ), '[]'::jsonb)
+  )
+  from public.submissions s
+  join public.tasks t on t.id = s.task_id
+  join public.cohorts c on c.id = t.cohort_id
+  join public.tracks tr on tr.id = c.track_id
+  where s.id = p_sub
+$$;
+
+-- GET /me/assistant/feedback-context: what the coach reads for my latest version.
 create function public.me_feedback_context()
 returns jsonb
 language plpgsql stable security definer
@@ -58,12 +89,11 @@ begin
   if private.feedback_runs_today(v_me) >= private.feedback_daily_limit() then
     perform private.fail(429, 'feedback_limit', 'وصلت لحد المراجعات النهارده. جرّب بكرة أو اسأل المرشد.');
   end if;
-  v_ctx := private.grading_context(v_sub);
-  if v_ctx is null or v_ctx -> 'track' -> 'id' is null or v_ctx -> 'track' ->> 'id' is null then
+  v_ctx := private.coach_context(v_sub);
+  if v_ctx is null then
     perform private.fail(409, 'no_track', 'المهمة دي مش مربوطة بمسار.');
   end if;
-  -- No reference answer and no internal ids the student has no use for.
-  return (v_ctx - 'reference') || jsonb_build_object('reference', null);
+  return v_ctx;
 end;
 $$;
 
@@ -97,8 +127,11 @@ begin
   if (p_run ->> 'submissionId') is distinct from v_sub::text then
     perform private.fail(409, 'stale_draft', 'المسودة اتغيرت. اطلب المراجعة تاني.');
   end if;
-  -- A student run never carries a reference answer.
-  if p_run ->> 'referenceId' is not null then
+  -- A student run comes from the coach prompt and never carries a reference
+  -- answer or material.
+  if p_run ->> 'referenceId' is not null
+     or (p_run ->> 'promptVersion') is distinct from 'coach-v1'
+     or jsonb_array_length(coalesce(p_run -> 'passageIds', '[]'::jsonb)) > 0 then
     perform private.fail(422, 'invalid_run', 'بيانات التشغيل مش مظبوطة.');
   end if;
 
@@ -190,7 +223,8 @@ $$;
 revoke execute on all functions in schema private from public, anon;
 grant execute on function private.fail(int, text, text), private.visitor_hash(text), private.upload_slot_open(text) to anon;
 grant execute on all functions in schema private to authenticated;
-revoke execute on function private.grading_context(uuid), private.insert_grading_run(uuid, text, jsonb) from authenticated;
+revoke execute on function private.grading_context(uuid), private.coach_context(uuid),
+  private.insert_grading_run(uuid, text, jsonb) from authenticated;
 
 revoke execute on function public.me_feedback_context(), public.me_save_feedback_run(uuid, jsonb) from public, anon;
 grant execute on function public.me_feedback_context(), public.me_save_feedback_run(uuid, jsonb) to authenticated;

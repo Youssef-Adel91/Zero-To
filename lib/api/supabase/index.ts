@@ -48,7 +48,7 @@ import type {
 } from '@/lib/types'
 import { supabaseServer } from '@/lib/supabase/server'
 import type { Json } from '@/lib/supabase/database.types'
-import type { FeedbackRun, GradingContext, GradingRun } from '@/lib/grading/core'
+import type { CoachContext, FeedbackRun, GradingContext, GradingRun } from '@/lib/grading/core'
 import { rpc, toApiError } from './rpc'
 import { ensureVisitor, readVisitor } from './visitor'
 
@@ -142,7 +142,7 @@ export const saveGradingRun = (submissionId: string, run: GradingRun) =>
   rpc<{ runId: string }>('trainer_save_grading_run', { p_id: submissionId, p_run: run as unknown as Json })
 
 /** The student's own latest version, for feedback. No reference answer comes back. */
-export const getFeedbackContext = () => rpc<GradingContext>('me_feedback_context')
+export const getFeedbackContext = () => rpc<CoachContext>('me_feedback_context')
 
 export const saveFeedbackRun = (conversationId: string, run: FeedbackRun) =>
   rpc<AiAssistantView>('me_save_feedback_run', { p_conversation: conversationId, p_run: run as unknown as Json })

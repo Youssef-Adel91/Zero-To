@@ -1,7 +1,7 @@
 // Server-side entry points of the grading pipeline, for server actions.
 // The model call, the key and the raw output never leave the server.
 import { getFeedbackContext, getGradingContext, saveFeedbackRun, saveGradingRun } from '@/lib/api'
-import { runGrading, type RunStatus } from './core'
+import { runCoachFeedback, runGrading, type RunStatus } from './core'
 import { callClaude, graderConfigured } from './model'
 
 export type DraftOutcome = RunStatus | 'not_configured'
@@ -22,15 +22,17 @@ export async function makeTrainerDraft(submissionId: string): Promise<DraftOutco
 }
 
 /**
- * Feedback for the signed-in student on their own latest version, from the
- * same pipeline and prompt as the trainer's draft. The context comes without
- * the reference answer, and the database turns the run into a message with
- * no grade in it. Daily limit and missing-draft errors come back as ApiError.
+ * Feedback for the signed-in student on their own latest version. Same
+ * checking and scoring as the trainer's draft, but its own prompt, built from
+ * the rubric and the student's draft only: the database sends no reference
+ * answer, material or other grades, and runCoachFeedback refuses a context
+ * that carries any. The database turns the run into a message with no grade.
+ * Daily limit and missing-draft errors come back as ApiError.
  */
 export async function makeStudentFeedback(conversationId: string): Promise<DraftOutcome> {
   if (!graderConfigured()) return 'not_configured'
   const context = await getFeedbackContext()
-  const run = await runGrading(context, callClaude)
+  const run = await runCoachFeedback(context, callClaude)
   await saveFeedbackRun(conversationId, { ...run, submissionId: context.submission.id })
   return run.status
 }
