@@ -15,6 +15,11 @@ const PATHS: Record<string, JSX.Element> = {
   money: <><rect x="3" y="6" width="18" height="12" rx="3" /><path d="M3 10h18M7 14h4" /></>,
   spark: <><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21" /><circle cx="12" cy="12" r="3.4" /></>,
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />,
+  book: <><path d="M3.5 6.5c3-1.2 5.7-1 8.5.8 2.8-1.8 5.5-2 8.5-.8V19c-3-1.2-5.7-1-8.5.8-2.8-1.8-5.5-2-8.5-.8z" /><path d="M12 7.3v12.5" /></>,
+  review: <><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-7.5L7 20v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z" /><path d="m8.5 10.5 2.3 2.3 4.7-4.6" /></>,
+  ops: <><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" /><path d="M17 14v6M14 17h6" /></>,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19" /></>,
 }
 

@@ -13,7 +13,7 @@ const START: AuthState = { error: null }
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus()
   return (
-    <button type="submit" disabled={pending} className={'btn w-full h-10.5' + (pending ? ' opacity-45' : '')}>
+    <button type="submit" disabled={pending} aria-busy={pending} className="ui-btn ui-btn-primary ui-btn-md w-full">
       {label}
     </button>
   )

@@ -1,15 +1,16 @@
 import Link from 'next/link'
 import { Mark } from '@/components/icons'
 import { landing as t } from '@/lib/i18n'
+import RoleCard from './RoleCard'
 import RolePicker from './RolePicker'
-import WeekMap from './WeekMap'
-import Image from 'next/image'
+import { ROLE_KEYS } from './roles'
 
+/** Every section opens the same way: an h2 on the scale and one lead line under it. */
 function Head({ title, lead, tone = 'dark' }: { title: string; lead: string; tone?: 'dark' | 'light' }) {
   return (
     <div className="max-w-60ch">
-      <h2 className="font-display font-bold tracking-neg-0.8 text-30 leading-1.2 lg:text-44">{title}</h2>
-      <p className={`text-13 leading-1.9 mt-3 lg:text-14.5 ${tone === 'dark' ? 'text-muted' : 'text-paper/70'}`}>{lead}</p>
+      <h2 className="font-display text-h2 font-bold lg:text-h2-lg">{title}</h2>
+      <p className={`mt-3 text-lead ${tone === 'dark' ? 'text-muted' : 'text-paper/75'}`}>{lead}</p>
     </div>
   )
 }
@@ -17,100 +18,83 @@ function Head({ title, lead, tone = 'dark' }: { title: string; lead: string; ton
 export function Stats() {
   return (
     <section className="bg-ink text-paper">
-      <div className="mx-auto max-w-1180 px-5 py-12 lg:py-16 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+      <dl className="mx-auto grid max-w-1180 grid-cols-2 gap-x-6 gap-y-block-sm px-5 py-block lg:grid-cols-4 lg:py-section-sm">
         {t.stats.map((stat) => (
-          <div key={stat.label}>
-            <div className="font-display font-bold text-46 leading-none text-lime lg:text-64">{stat.value}</div>
-            <div className="text-12 text-paper/70 mt-3">{stat.label}</div>
+          <div key={stat.label} className="flex flex-col-reverse">
+            <dt className="mt-2 text-cap text-paper/75">{stat.label}</dt>
+            <dd className="font-display text-h1 font-bold leading-none text-lime lg:text-h1-lg lg:leading-none">{stat.value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
     </section>
   )
 }
 
 export function How() {
   return (
-    <section id="how" className="mx-auto max-w-1180 px-5 py-16 lg:py-24">
+    <section id="how" className="mx-auto max-w-1180 scroll-mt-20 px-5 py-section-sm lg:py-section">
       <Head title={t.how.title} lead={t.how.lead} />
-      <div className="grid gap-4 mt-10 md:grid-cols-3">
+      <ol className="mt-block grid gap-block-sm md:grid-cols-3 md:gap-6">
         {t.how.steps.map((step) => (
-          <div key={step.n} className="border-t-2 border-ink pt-5">
-            <span className="inline-block bg-lime text-lime-ink font-display font-bold text-15 rounded-8 px-2.5 py-0.75">{step.n}</span>
-            <h3 className="text-17 font-bold mt-4">{step.title}</h3>
-            <p className="text-12.5 text-muted leading-1.9 mt-2">{step.body}</p>
-          </div>
+          <li key={step.n} className="border-t-2 border-ink pt-6">
+            <span className="inline-block rounded-8 bg-lime px-2.5 py-0.5 font-display text-cap font-bold text-lime-ink">{step.n}</span>
+            <h3 className="mt-4 font-display text-h3 font-bold">{step.title}</h3>
+            <p className="mt-2 text-body text-muted">{step.body}</p>
+          </li>
         ))}
-      </div>
-    </section>
-  )
-}
-
-export function MapSection() {
-  return (
-    <section id="path" className="bg-ink text-paper">
-      <div className="mx-auto max-w-1180 px-5 py-16 lg:py-24">
-        <Head title={t.map.title} lead={t.map.lead} tone="light" />
-        <WeekMap />
-      </div>
+      </ol>
     </section>
   )
 }
 
 export function Who() {
   return (
-    <section className="mx-auto max-w-1180 px-5 py-16 lg:py-24">
-      <Head title={t.who.title} lead={t.who.lead} />
-      <ul className="grid gap-6 mt-10 md:grid-cols-3">
-        {t.who.points.map((point, index) => (
-          <li key={point} className="flex gap-3">
-            <span className="font-display font-bold text-15 text-teal-deep pt-0.5">{String(index + 1).padStart(2, '0')}</span>
-            <span className="text-13 leading-1.9 text-ink/85">{point}</span>
-          </li>
-        ))}
-      </ul>
+    <section id="who" className="scroll-mt-20 border-y border-line bg-surface">
+      <div className="mx-auto max-w-1180 px-5 py-section-sm lg:py-section">
+        <Head title={t.who.title} lead={t.who.lead} />
+        <ul className="mt-block grid gap-block-sm md:grid-cols-3 md:gap-6">
+          {t.who.points.map((point, index) => (
+            <li key={point} className="flex gap-3">
+              <span className="pt-0.5 font-display text-body font-bold text-teal-deep">{String(index + 1).padStart(2, '0')}</span>
+              <span className="text-body">{point}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   )
 }
 
 export function RolesSection() {
   return (
-    <section className="bg-surface border-y border-line">
-      <div className="mx-auto max-w-1180 px-5 py-16 lg:py-24">
-        <Head title={t.rolesSection.title} lead={t.rolesSection.lead} />
-        <div className="grid gap-4 mt-10 md:grid-cols-3">
-          {(['student', 'trainer', 'admin'] as const).map((role) => (
-            <Link key={role} href={`/${role}`} className="group border border-line rounded-card bg-paper p-5 hover:border-teal">
-              <span className="inline-block w-6.5 h-0.75 bg-lime rounded-full" />
-              <h3 className="text-15 font-bold mt-4">{t.roles[role].title}</h3>
-              <p className="text-12.5 text-muted leading-1.9 mt-2">{t.roles[role].body}</p>
-              <span className="inline-block text-11.5 font-semibold text-teal-deep mt-4">{t.rolesSection.see} ←</span>
-            </Link>
-          ))}
-        </div>
-        <figure className="mt-10 rounded-16 border-7 border-ink overflow-hidden shadow-card">
-          <Image src="/landing/admin.jpg" alt="" width={1240} height={775} className="block w-full" sizes="(min-width: 1024px) 50vw, 100vw" />
-        </figure>
-      </div>
+    <section id="roles" className="mx-auto max-w-1180 scroll-mt-20 px-5 py-section-sm lg:py-section">
+      <Head title={t.rolesSection.title} lead={t.rolesSection.lead} />
+      <ul className="mt-block grid gap-4 md:grid-cols-3 md:gap-6">
+        {ROLE_KEYS.map((role) => (
+          <li key={role}><RoleCard role={role} /></li>
+        ))}
+      </ul>
     </section>
   )
 }
 
 export function Faq() {
   return (
-    <section className="mx-auto max-w-1180 px-5 py-16 lg:py-24 grid gap-10 lg:grid-cols-80-120">
-      <Head title={t.faq.title} lead={t.faq.lead} />
-      <div className="flex flex-col gap-2">
-        {t.faq.items.map((item) => (
-          <details key={item.q} className="group border-b border-line pb-3">
-            <summary className="cursor-pointer list-none flex items-center gap-3 text-13.5 font-semibold py-2">
-              {item.q}
-              <span className="ms-auto text-teal-deep text-17 leading-none group-open:hidden">+</span>
-              <span className="ms-auto text-teal-deep text-17 leading-none hidden group-open:inline">−</span>
-            </summary>
-            <p className="text-12.5 text-muted leading-1.9">{item.a}</p>
-          </details>
-        ))}
+    <section id="faq" className="scroll-mt-20 border-t border-line bg-surface">
+      <div className="mx-auto grid max-w-1180 gap-block-sm px-5 py-section-sm lg:grid-cols-80-120 lg:gap-section lg:py-section">
+        <Head title={t.faq.title} lead={t.faq.lead} />
+        <div className="flex flex-col">
+          {t.faq.items.map((item) => (
+            <details key={item.q} className="group border-b border-line">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-6 py-3 text-body font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                {item.q}
+                <span aria-hidden className="ms-auto text-h3 leading-none text-teal-deep group-open:hidden">+</span>
+                <span aria-hidden className="ms-auto hidden text-h3 leading-none text-teal-deep group-open:inline">−</span>
+              </summary>
+              <p className="pb-4 text-body text-muted">{item.a}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   )
@@ -119,20 +103,30 @@ export function Faq() {
 export function Footer() {
   return (
     <footer className="bg-ink text-paper">
-      <div className="mx-auto max-w-1180 px-5 py-14 lg:py-20">
-        <div className="flex flex-wrap items-end gap-6">
+      <div className="mx-auto max-w-1180 px-5 py-section-sm lg:py-block">
+        <div className="grid gap-block-sm lg:grid-cols-2 lg:items-end">
           <div>
-            <div className="flex items-center gap-3">
+            <Link href="/" aria-label={t.nav.home} className="ui-link gap-3 text-paper hover:text-paper">
               <Mark size={34} />
-              <span className="font-display font-bold text-34 leading-none [direction:ltr] lg:text-44">Zero To</span>
-            </div>
-            <p className="text-12 text-paper/70 mt-4">{t.footer.line}</p>
-            <p className="text-11.5 text-paper/50 mt-1">{t.footer.note}</p>
+              <bdi dir="ltr" className="font-display text-h2 font-bold">Zero To</bdi>
+            </Link>
+            <p className="mt-3 max-w-42ch text-body text-paper/75">{t.footer.line}</p>
           </div>
-          <div className="ms-auto"><RolePicker variant="footer" /></div>
+          <div className="flex flex-col gap-6 lg:items-end">
+            <nav aria-label={t.nav.menu} className="flex flex-wrap gap-x-6 gap-y-3">
+              {t.nav.links.map((link) => (
+                <a key={link.href} href={link.href} className="ui-link text-cap text-paper/75 hover:text-paper">{link.label}</a>
+              ))}
+            </nav>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link href="/assess" className="ui-btn ui-btn-primary ui-btn-md">{t.nav.cta}</Link>
+              <RolePicker label={t.nav.signUp} className="ui-btn ui-btn-secondary ui-btn-md" />
+              <Link href="/login" className="ui-link px-1 text-cap text-paper/75 hover:text-paper">{t.nav.signIn}</Link>
+            </div>
+          </div>
         </div>
-        <div className="border-t border-paper/15 mt-10 pt-6 flex flex-wrap gap-3 text-11 text-paper/50">
-          <span>{t.footer.line}</span>
+        <div className="mt-block-sm flex flex-wrap gap-3 border-t border-paper/15 pt-6 text-cap text-paper/60">
+          <span><bdi dir="ltr">Zero To</bdi> · {t.footer.city}</span>
           <span className="ms-auto">{t.footer.note}</span>
         </div>
       </div>

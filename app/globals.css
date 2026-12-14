@@ -56,6 +56,9 @@
   --c-lime-ink: 31 42 11;
   --c-amber: 180 98 26;
   --c-amber-wash: 251 240 226;
+  --c-accent: 0 121 106;
+  --c-accent-hover: 0 95 83;
+  --c-on-accent: 255 255 255;
   --shadow-card: 0 1px 2px rgba(10, 38, 36, 0.05), 0 8px 24px -18px rgba(10, 38, 36, 0.35);
 }
 
@@ -75,6 +78,9 @@
   --c-lime-ink: 31 42 11;
   --c-amber: 232 160 92;
   --c-amber-wash: 58 42 24;
+  --c-accent: 33 199 172;
+  --c-accent-hover: 90 215 193;
+  --c-on-accent: 8 33 31;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -18px rgba(0, 0, 0, 0.8);
 }
 
@@ -186,4 +192,31 @@
   .st2-back { @apply bg-amber-wash text-amber; }
   .dact { @apply flex items-center gap-2 px-5.5 pt-1.5 pb-5; }
   .dact .hint { @apply text-11 text-faint ms-auto; }
+}
+
+/* The public pages' button system (landing, header, footer, role screen, sign-in).
+   One radius, three variants, three sizes, real states. The older .btn above stays
+   for the screens behind sign-in until they move over. */
+@layer components {
+  .ui-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-10 border font-semibold whitespace-nowrap select-none
+      transition-colors duration-150
+      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
+      active:translate-y-px
+      disabled:opacity-45 disabled:cursor-not-allowed disabled:active:translate-y-0
+      aria-disabled:opacity-45 aria-disabled:pointer-events-none;
+  }
+  .ui-btn-primary { @apply bg-accent border-accent text-accent-on hover:bg-accent-hover hover:border-accent-hover; }
+  .ui-btn-secondary { @apply bg-surface border-line text-ink hover:border-ink/40 hover:bg-chip; }
+  .ui-btn-ghost { @apply bg-transparent border-transparent text-ink hover:bg-chip; }
+  .ui-btn-sm { @apply h-9 px-3.5 text-cap; }
+  .ui-btn-md { @apply h-11 px-5 text-body; }
+  .ui-btn-lg { @apply h-13 px-6.5 text-body; }
+  .ui-btn-primary:disabled, .ui-btn-primary[aria-disabled='true'] { @apply hover:bg-accent hover:border-accent; }
+
+  /* A quiet text action, such as sign-in in the header. */
+  .ui-link {
+    @apply inline-flex items-center gap-1.5 rounded-6 font-semibold text-muted hover:text-ink transition-colors
+      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  }
 }

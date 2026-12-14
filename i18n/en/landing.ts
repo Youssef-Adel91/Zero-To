@@ -1,20 +1,63 @@
 import type { LandingDict } from '@/i18n/ar/landing'
 
 const en: LandingDict = {
-  nav: { login: 'Open the platform', pickTitle: 'Who are you?', pickNote: 'Demo mode: pick a role and see its screens. No sign-up or real account.', close: 'Close' },
+  nav: {
+    links: [
+      { href: '#how', label: 'How it works' },
+      { href: '#assess', label: 'Free assessment' },
+      { href: '#roles', label: 'Roles' },
+      { href: '#faq', label: 'Questions' },
+    ],
+    signIn: 'Sign in',
+    cta: 'Start the assessment',
+    signUp: 'Create an account',
+    menu: 'Open the menu',
+    closeMenu: 'Close the menu',
+    home: 'Zero To, home',
+    pickTitle: 'Who are you?',
+    pickNote: 'Pick your role. Each choice says what happens before you press it.',
+    pickDemo: 'This build is a demo: a choice opens that role\'s screens on sample data, with no account.',
+    close: 'Close',
+  },
   roles: {
-    student: { title: 'Student', body: 'The current task, its due date, and submissions that came back with notes.' },
-    trainer: { title: 'Coach', body: 'A queue of submissions waiting, grading with scores and notes, and the cohort to follow.' },
-    admin: { title: 'Operations', body: 'Cohorts, seats and collection, and what needs action today.' },
+    student: {
+      title: 'Student',
+      fit: 'If you are a founder in the cohort',
+      body: 'See the week\'s task, hand it in, and get a written review back.',
+      action: 'Create a student account',
+      result: 'You create a new account, and it joins the open cohort straight away.',
+    },
+    trainer: {
+      title: 'Coach',
+      fit: 'If you review students\' work',
+      body: 'Grade submissions with a score and notes, and follow your cohort.',
+      action: 'Sign in as a coach',
+      result: 'You sign in with the account the admin activated. This role has no sign-up.',
+    },
+    admin: {
+      title: 'Operations',
+      fit: 'If you run the programme',
+      body: 'Run cohorts, seats and payments from one place.',
+      action: 'Sign in to operations',
+      result: 'You sign in with the account the admin activated. This role has no sign-up.',
+    },
   },
   hero: {
     kicker: 'Founder programme',
     title1: 'From an idea on paper',
     title2: 'to a company that earns',
     lead: 'One task a week, a submission, and written feedback from a coach. You know where you are, what is missing, and what came back.',
-    cta: 'Open the platform',
-    note: 'Demo mode · pick a role and see the screens',
-    art: 'Student screen · sample data',
+    cta: 'Start the free assessment',
+    secondary: 'Create an account',
+    note: 'The assessment needs no sign-up and no payment.',
+    path: {
+      label: 'From an idea on paper to a company that earns, in 12 weeks',
+      start: 'An idea on paper',
+      startNote: 'Week one: the starting assessment',
+      mid: 'A task every week · a submission · a written review',
+      end: 'A company that earns',
+      endNote: 'After 12 weeks',
+    },
   },
   stats: [
     { value: '12', label: 'weeks per cohort' },
@@ -31,14 +74,6 @@ const en: LandingDict = {
       { n: '03', title: 'Written review', body: 'Every submission comes back with a score and notes, plus a weekly session on where you stopped.' },
     ],
   },
-  map: {
-    title: 'Your path across 12 weeks',
-    lead: 'From assessment to graduation, every week has a written output.',
-    task: 'task',
-    submit: 'submission',
-    review: 'review',
-    foot: '6 axes · review on every submission · a session every week',
-  },
   who: {
     title: 'Who it is for',
     lead: 'For people building something others use, who need to know where the money comes from.',
@@ -48,7 +83,7 @@ const en: LandingDict = {
       'A small team: two or three sharing the work and needing order and review.',
     ],
   },
-  rolesSection: { title: 'The three roles', lead: 'Each role sees only its own work, with no links between them.', see: 'See the screen' },
+  rolesSection: { title: 'The three roles', lead: 'Each role sees only its own work. Pick the one that fits you.' },
   faq: {
     title: 'Questions',
     lead: 'Questions that come up before signing up.',
@@ -80,6 +115,6 @@ const en: LandingDict = {
       foot: 'Every gap is tied to evidence in your files',
     },
   },
-  footer: { line: 'Zero To · Cairo', note: 'First interface build · sample data', enter: 'Open the platform' },
+  footer: { line: 'A task every week and a written review, from an idea on paper to a company that earns.', city: 'Cairo', note: 'First interface build · sample data' },
 }
 export default en

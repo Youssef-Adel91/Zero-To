@@ -1,28 +1,27 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { landing as t } from '@/lib/i18n'
+import RoleCard from './RoleCard'
+import { ROLE_KEYS, isDemo } from './roles'
 
-const TARGETS = [
-  { key: 'student', href: '/student' },
-  { key: 'trainer', href: '/trainer' },
-  { key: 'admin', href: '/admin' },
-] as const
-
-const BUTTON: Record<string, string> = {
-  hero: 'btn h-12 w-full px-7 text-14 sm:w-auto',
-  header: 'btn btn-sm',
-  footer: 'btn btn-ghost h-11 px-6',
-}
-
-export default function RolePicker({ variant = 'hero' }: { variant?: 'hero' | 'header' | 'footer' }) {
+/**
+ * The role screen («انت مين؟»): a button that opens a dialog with the three roles.
+ * Each choice says what it does before it is pressed. #enter in the URL opens the
+ * instance marked openOnHash, so a link can land on it.
+ */
+export default function RolePicker({ label, className, openOnHash = false, onOpen }: {
+  label: string
+  className: string
+  openOnHash?: boolean
+  onOpen?: () => void
+}) {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    if (variant === 'header' && window.location.hash === '#enter') setOpen(true)
-  }, [variant])
+    if (openOnHash && window.location.hash === '#enter') setOpen(true)
+  }, [openOnHash])
 
   useEffect(() => {
     if (!open) return
@@ -39,34 +38,26 @@ export default function RolePicker({ variant = 'hero' }: { variant?: 'hero' | 'h
 
   return (
     <>
-      <button type="button" className={BUTTON[variant]} onClick={() => setOpen(true)}>{t.nav.login}</button>
+      <button type="button" className={className} aria-haspopup="dialog" onClick={() => { onOpen?.(); setOpen(true) }}>{label}</button>
       {open ? createPortal(
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/55 backdrop-blur-sm p-3 sm:p-6" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/55 p-3 sm:items-center sm:p-6" onClick={() => setOpen(false)}>
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="role-picker-title"
-            className="w-full max-w-540 bg-surface text-ink border border-line rounded-18 shadow-card p-5 sm:p-6"
+            aria-describedby="role-picker-note"
+            className="max-h-full w-full max-w-560 overflow-y-auto rounded-18 border border-line bg-surface p-5 text-ink shadow-card sm:p-7"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start gap-3">
-              <h2 id="role-picker-title" className="font-display text-22 font-bold tracking-neg-0.4">{t.nav.pickTitle}</h2>
-              <button type="button" autoFocus onClick={() => setOpen(false)} className="ms-auto text-12 font-semibold text-muted border border-line rounded-8 px-3 py-1.25">
+              <h2 id="role-picker-title" className="font-display text-h3 font-bold">{t.nav.pickTitle}</h2>
+              <button type="button" autoFocus onClick={() => setOpen(false)} className="ui-btn ui-btn-secondary ui-btn-sm ms-auto">
                 {t.nav.close}
               </button>
             </div>
-            <p className="text-11.5 text-muted leading-1.8 mt-2">{t.nav.pickNote}</p>
-            <div className="flex flex-col gap-2 mt-4">
-              {TARGETS.map((target) => (
-                <Link key={target.key} href={target.href} className="group flex items-center gap-3 bg-paper border border-line rounded-12 px-4 py-3 hover:border-teal hover:bg-teal-wash">
-                  <span className="w-2 h-2 rounded-full bg-lime shrink-0" />
-                  <span className="flex-1">
-                    <b className="block text-13 font-bold">{t.roles[target.key].title}</b>
-                    <span className="block text-11.5 text-muted leading-1.7 mt-0.5">{t.roles[target.key].body}</span>
-                  </span>
-                  <span className="text-15 text-teal-deep leading-none">←</span>
-                </Link>
-              ))}
+            <p id="role-picker-note" className="mt-2 text-cap text-muted">{isDemo ? t.nav.pickDemo : t.nav.pickNote}</p>
+            <div className="mt-5 flex flex-col gap-3">
+              {ROLE_KEYS.map((role) => <RoleCard key={role} role={role} layout="row" onPick={() => setOpen(false)} />)}
             </div>
           </div>
         </div>,

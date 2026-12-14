@@ -17,6 +17,24 @@ const scale = {
   rotate: { '1.2': '1.2deg', '2.5': '2.5deg' },
 }
 
+/** The public pages' type scale. Six named steps, each far enough from the next to read
+ *  as a different level, with the line height Arabic needs. Mobile uses the base step,
+ *  desktop the -lg step for the two headline levels. */
+const typeScale: Record<string, [string, { lineHeight: string; letterSpacing?: string }]> = {
+  cap: ['13px', { lineHeight: '1.6' }],
+  body: ['16px', { lineHeight: '1.85' }],
+  lead: ['18px', { lineHeight: '1.85' }],
+  h3: ['20px', { lineHeight: '1.45' }],
+  h2: ['30px', { lineHeight: '1.3', letterSpacing: '-0.4px' }],
+  'h2-lg': ['44px', { lineHeight: '1.2', letterSpacing: '-0.8px' }],
+  h1: ['40px', { lineHeight: '1.15', letterSpacing: '-0.8px' }],
+  'h1-lg': ['64px', { lineHeight: '1.08', letterSpacing: '-1.6px' }],
+}
+
+/** Vertical rhythm of the public pages: one gap between sections, one inside a section
+ *  (heading to content), one between blocks. */
+const rhythm = { section: '6rem', 'section-sm': '4rem', block: '3rem', 'block-sm': '2rem' }
+
 const config: Config = {
   darkMode: 'class',
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
@@ -44,6 +62,13 @@ const config: Config = {
           DEFAULT: 'rgb(var(--c-amber) / <alpha-value>)',
           wash: 'rgb(var(--c-amber-wash) / <alpha-value>)',
         },
+        // The one action colour of the public pages: solid buttons and focus rings.
+        // Darker than teal in light mode and lighter in dark, so the label always reads.
+        accent: {
+          DEFAULT: 'rgb(var(--c-accent) / <alpha-value>)',
+          hover: 'rgb(var(--c-accent-hover) / <alpha-value>)',
+          on: 'rgb(var(--c-on-accent) / <alpha-value>)',
+        },
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'sans-serif'],
@@ -51,10 +76,11 @@ const config: Config = {
       },
       borderRadius: { card: '14px', '3': '3px', '5': '5px', '6': '6px', '7': '7px', '8': '8px', '9': '9px', '10': '10px', '11': '11px', '12': '12px', '16': '16px', '18': '18px', '26': '26px' },
       boxShadow: { card: 'var(--shadow-card)', focus: '0 0 0 3px rgb(var(--c-teal) / .09)', float: '0 36px 70px -34px rgba(10,38,36,.6)' },
-      spacing: { shell: '252px', topbar: '64px', content: '32px', ...scaleSpacing },
+      spacing: { shell: '252px', topbar: '64px', content: '32px', ...scaleSpacing, ...rhythm },
       // Scale steps the screens use beyond Tailwind's defaults. Spacing keys follow
       // Tailwind's own rule (key × 4 = px); type, radius and widths are keyed by px.
       ...scale,
+      fontSize: { ...scale.fontSize, ...typeScale },
     },
   },
   plugins: [
