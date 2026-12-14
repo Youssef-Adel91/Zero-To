@@ -3,7 +3,7 @@
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, cpSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -139,7 +139,7 @@ test('without the answer key the script says where to put it', () => {
   const cols = rows[0].map((h, i) => [h, i]).filter(([h]) => /^(clarity|numbers|specificity|next_step)\b/.test(h)).map(([, i]) => i)
   for (const r of rows.slice(1)) if (/^S\d+$/.test(r[0])) for (const i of cols) r[i] = '-'
   writeFileSync(join(dir, 'grading_sheet.csv'), toCsv(rows))
-  spawnSync('rm', [join(dir, 'answer_key.DO_NOT_OPEN.json')])
+  rmSync(join(dir, 'answer_key.DO_NOT_OPEN.json'))
   const res = runScript(dir, ['--key-only'])
   assert.equal(res.status, 2)
   assert.match(res.stdout, /kept out of git/)
