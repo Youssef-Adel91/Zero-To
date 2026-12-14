@@ -112,9 +112,9 @@ const en: AssessFlowDict = {
     rows: { day: 'Day', time: 'Time', place: 'Where', price: 'Cost' },
     confirm: 'Confirm the booking',
     confirming: 'Confirming…',
-    note: 'You can reschedule or cancel up to 24 hours before.',
+    note: 'To change the time, contact the Zero To team.',
     bookedTitle: 'Booked',
-    bookedBody: 'The confirmation and the call link are on their way by email. To move it, reply to that email.',
+    bookedBody: 'Your time is saved. We do not send a confirmation email yet, so take a screenshot and send it to the Zero To team to get the call link.',
     bookedBack: 'Back to the report',
     bookError: {
       no_slot: 'Pick a time first.',

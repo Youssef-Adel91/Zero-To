@@ -171,7 +171,7 @@ const TAKEN: Record<string, string[]> = {
 }
 
 const DEFAULT_DAY = 'd_22'
-const PLACE = 'أونلاين · رابط في الميل'
+const PLACE = 'أونلاين'
 
 const slotId = (dayId: string, key: string) => `s_${dayId.slice(2)}_${key}`
 
@@ -313,7 +313,7 @@ export function getBooking(dayId?: string): AssessBookingView {
       time: '30 دقيقة',
       place: PLACE,
       price: 'مجانية',
-      note: 'بتقدر تأجّل أو تلغي قبلها بـ ٢٤ ساعة.',
+      note: 'لو محتاج تغيّر الميعاد، كلّم فريق Zero To.',
     },
     booked: booked ? { day: booked.day.date, time: booked.time, place: PLACE } : null,
   }
