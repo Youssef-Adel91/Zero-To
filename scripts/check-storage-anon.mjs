@@ -4,7 +4,8 @@
 // visitor, then tries each as anon. Storage answers a blocked delete with
 // success and removes nothing, so the delete is judged by whether the file
 // can still be confirmed afterwards.
-// Run: npm run check:storage-anon   (SUPABASE_SERVICE_ROLE_KEY, if set, cleans up)
+// Run: npm run check:storage-anon   (SUPABASE_SERVICE_ROLE_KEY, if set, removes the file;
+// the row in public.uploads stays, as no API role may delete it)
 import { randomBytes } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 
@@ -44,11 +45,10 @@ const allowed = {
 for (const [what, yes] of Object.entries(allowed)) console.log(`${yes ? 'FAIL  anon CAN  ' : 'PASS  refused   '}${what}`)
 
 if (serviceKey) {
-  const admin = createClient(url, serviceKey, options)
-  await admin.storage.from('uploads').remove([slot.path])
-  await admin.from('uploads').delete().eq('id', slot.id)
+  must(await createClient(url, serviceKey, options).storage.from('uploads').remove([slot.path]), 'clean up')
 } else {
-  console.log(`Left behind (no service key to clean up): upload ${slot.id}`)
+  console.log('No service key: the test file stays in the bucket.')
 }
+console.log(`Test row left in public.uploads: ${slot.id}`)
 
 process.exitCode = Object.values(allowed).some(Boolean) ? 1 : 0
