@@ -3,7 +3,11 @@
 --
 -- 1. Sign up three accounts on the site (any emails you own).
 -- 2. Put their emails in the three lines below.
--- 3. Run the whole file. Running it again is safe: it only fills what is missing.
+-- 3. Run the whole file. It saves the data (there is no rollback). Running it
+--    again is safe: it only fills what is missing. To try it first without
+--    saving anything, set v_keep to false: it fills everything, then undoes it.
+-- 4. The query at the end lists the three accounts with their roles and what
+--    each one will see, so you can check nothing is empty.
 --
 -- It makes the first account an admin and the second a coach on the demo cohort,
 -- enrolls the third as a student, and gives the student fake work to look at:
@@ -16,6 +20,7 @@ declare
   v_admin_email   text := 'admin@example.com';    -- ← change
   v_trainer_email text := 'coach@example.com';    -- ← change
   v_student_email text := 'student@example.com';  -- ← change
+  v_keep          boolean := true;                -- false: try it, then undo everything
 
   v_admin uuid; v_trainer uuid; v_student uuid;
   v_cohort public.cohorts%rowtype;
@@ -105,5 +110,25 @@ begin
     ('DEMO-0002', v_student, v_cohort.id, 'الشهر التاني', 1500, v_cohort.currency,
      now() - interval '10 days', now() - interval '3 days', null)
   on conflict (invoice_no) do nothing;
+
+  if not v_keep then
+    raise exception 'Trial run finished and undone (v_keep is false). Set v_keep to true to save the demo data.';
+  end if;
 end;
 $$;
+
+-- What each demo account will see. Every count should be above zero.
+select u.email, p.role,
+  case p.role
+    when 'student' then (select count(*) from public.submissions s where s.student_id = p.id)
+    when 'trainer' then (select count(*) from public.cohort_trainers ct where ct.trainer_id = p.id)
+    when 'admin'   then (select count(*) from public.invoices)
+  end as items,
+  case p.role
+    when 'student' then 'submissions'
+    when 'trainer' then 'cohorts coached'
+    when 'admin'   then 'invoices'
+  end as counted
+from auth.users u join public.profiles p on p.id = u.id
+where p.role in ('admin', 'trainer') or exists (select 1 from public.invoices i where i.student_id = p.id)
+order by p.role;
