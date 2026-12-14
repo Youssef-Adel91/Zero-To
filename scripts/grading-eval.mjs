@@ -12,11 +12,12 @@
 //
 // Every case must be graded by a person (source "trainer"). Model-made or invented
 // grades are refused, because agreement with them measures nothing.
+import { fileURLToPath } from 'node:url'
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { runGrading, finalScore, PROMPT_VERSION } from '../lib/grading/core.ts'
 
-const ROOT = new URL('..', import.meta.url).pathname
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(name)
 const option = (name, fallback) => {

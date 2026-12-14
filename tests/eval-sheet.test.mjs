@@ -1,5 +1,6 @@
 // The grading sheet eval: reading the hand-filled CSV, levels, agreement,
 // and the rule that nothing is compared until every row is graded.
+import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, cpSync, readFileSync, writeFileSync } from 'node:fs'
@@ -12,7 +13,7 @@ import {
 } from '../scripts/lib/eval-sheet.mjs'
 import { graderInstructions } from '../lib/grading/core.ts'
 
-const ROOT = new URL('..', import.meta.url).pathname
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const criteria = [
   { key: 'clarity', label: 'الوضوح', maxScore: 10, passAt: 6 },
   { key: 'next_step', label: 'الخطوة', maxScore: 10, passAt: 5 },

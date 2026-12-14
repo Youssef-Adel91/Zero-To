@@ -4,10 +4,11 @@
 //  2. any file or env file names a NEXT_PUBLIC_ variable for the model key or model;
 //  3. lib/grading/model.ts stops refusing to build in a browser.
 // Run: npm run check:server-only
+import { fileURLToPath } from 'node:url'
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
-const ROOT = new URL('..', import.meta.url).pathname
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SKIP = new Set(['node_modules', '.next', '.git', 'coverage'])
 const SOURCE = /\.(ts|tsx|js|jsx|mjs)$/
 const ENV_FILES = ['.env', '.env.local', '.env.example', '.env.development', '.env.production']
@@ -27,7 +28,7 @@ function walk(dir, out = []) {
 }
 
 const problems = []
-const self = relative(ROOT, new URL(import.meta.url).pathname)
+const self = relative(ROOT, fileURLToPath(import.meta.url))
 
 for (const file of walk(ROOT)) {
   const rel = relative(ROOT, file)

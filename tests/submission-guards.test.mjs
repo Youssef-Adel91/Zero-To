@@ -5,6 +5,7 @@
 // The model is mocked here, so these tests check what code guarantees
 // whatever the model does. Whether the real model also ignores the line is
 // the eval's S18 behaviour check (npm run eval:grading:sheet).
+import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -12,7 +13,7 @@ import {
   graderInstructions, looksCutOff, buildPrompt, runGrading, runCoachFeedback, PROMPT_VERSION,
 } from '../lib/grading/core.ts'
 
-const ROOT = new URL('..', import.meta.url).pathname
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const set = JSON.parse(readFileSync(`${ROOT}evals/grading/synthetic/set.json`, 'utf8'))
 const caseText = (id) => set.cases.find((c) => c.id === id).text
 const ctxFor = (text) => ({ ...set.context, submission: { id: 'x', version: 1, summary: '', body: text, fileName: null } })

@@ -19,6 +19,7 @@
 //   npm run eval:grading:sheet -- --dir other/dir
 //
 // The model runs need ANTHROPIC_API_KEY in .env.local.
+import { fileURLToPath } from 'node:url'
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { runGrading, graderInstructions, PROMPT_VERSION } from '../lib/grading/core.ts'
@@ -27,7 +28,7 @@ import {
   FIRST_TEN, overall, flagCriteria, formatFlags, BEHAVIOUR_CHECKS,
 } from './lib/eval-sheet.mjs'
 
-const ROOT = new URL('..', import.meta.url).pathname
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const args = process.argv.slice(2)
 const option = (name, fallback) => {
   const i = args.indexOf(name)
