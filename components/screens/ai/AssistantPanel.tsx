@@ -1,8 +1,8 @@
 'use client'
 
-import { useFormState } from 'react-dom'
+import { useFormState, useFormStatus } from 'react-dom'
 import Icon from '@/components/icons'
-import { askAssistantAction } from '@/app/actions'
+import { askAssistantAction, askFeedbackAction } from '@/app/actions'
 import { ai } from '@/lib/i18n'
 import type { AiAskState, AiAssistantView } from '@/lib/types'
 import TraceLine from './TraceLine'
@@ -10,8 +10,24 @@ import TraceLine from './TraceLine'
 const initial: AiAskState = { error: null }
 
 /** The assistant's side of the task screen: the conversation, quick questions and the composer. */
-export default function AssistantPanel({ assistant }: { assistant: AiAssistantView }) {
-  const [state, formAction] = useFormState(askAssistantAction, initial)
+function FeedbackButton({ action }: { action: (payload: FormData) => void }) {
+  const { pending } = useFormStatus()
+  return (
+    <button type="submit" formAction={action} disabled={pending}
+      className="btn btn-ghost h-9 px-3.5 text-12 self-start disabled:opacity-60">
+      {ai.student.feedback}
+    </button>
+  )
+}
+
+/**
+ * The assistant's side of the task screen: the conversation, quick questions and the composer.
+ * With the grader on, a button runs the grading pipeline on the student's own draft for feedback.
+ */
+export default function AssistantPanel({ assistant, feedbackEnabled = false }: { assistant: AiAssistantView; feedbackEnabled?: boolean }) {
+  const [askState, formAction] = useFormState(askAssistantAction, initial)
+  const [feedbackState, feedbackAction] = useFormState(askFeedbackAction, initial)
+  const state = feedbackState.error ? feedbackState : askState
   const t = ai.student
   const capped = assistant.state === 'capped'
 
@@ -54,6 +70,12 @@ export default function AssistantPanel({ assistant }: { assistant: AiAssistantVi
       )}
 
       <div className="p-4 flex flex-col gap-2.5">
+        {feedbackEnabled ? (
+          <div className="flex flex-col gap-1">
+            <FeedbackButton action={feedbackAction} />
+            <span className="text-10.5 text-faint leading-1.7">{t.feedbackHint}</span>
+          </div>
+        ) : null}
         {capped ? (
           <p className="text-11.5 text-amber font-semibold leading-1.8" role="status">{t.capped}</p>
         ) : (
@@ -64,7 +86,7 @@ export default function AssistantPanel({ assistant }: { assistant: AiAssistantVi
             </button>
           </div>
         )}
-        {state.error && !capped ? <p className="text-11 text-amber" role="alert">{t.askError[state.error]}</p> : null}
+        {state.error && (!capped || state === feedbackState) ? <p className="text-11 text-amber" role="alert">{t.askError[state.error]}</p> : null}
         <div className="text-10.5 text-faint leading-1.7">{t.foot}</div>
         <TraceLine trace={assistant.trace} />
       </div>

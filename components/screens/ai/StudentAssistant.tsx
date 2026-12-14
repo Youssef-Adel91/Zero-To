@@ -6,7 +6,7 @@ import { num } from '@/lib/format'
 import type { AiStudentView } from '@/lib/types'
 
 /** Student task screen with the assistant panel beside it. */
-export default function StudentAssistant({ view }: { view: AiStudentView }) {
+export default function StudentAssistant({ view, feedbackEnabled = false }: { view: AiStudentView; feedbackEnabled?: boolean }) {
   const { task, assistant } = view
   return (
     <>
@@ -59,7 +59,7 @@ export default function StudentAssistant({ view }: { view: AiStudentView }) {
             </div>
           </div>
 
-          <AssistantPanel assistant={assistant} />
+          <AssistantPanel assistant={assistant} feedbackEnabled={feedbackEnabled} />
         </section>
       </div>
     </>

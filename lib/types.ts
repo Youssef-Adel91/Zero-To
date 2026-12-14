@@ -8,7 +8,7 @@ export type Role = 'student' | 'trainer' | 'admin'
 export type NavKey =
   | 'home' | 'tasks' | 'sessions' | 'submissions' | 'reports' | 'peers' | 'settings'
   | 'queue' | 'cohort' | 'overview' | 'cohorts' | 'payments'
-  | 'assistant' | 'ai' | 'insights'
+  | 'assistant' | 'ai' | 'insights' | 'rubrics'
 
 /** Identity, meter and nav badges shown in the sidebar for one role. GET /{scope}/shell. */
 export interface ShellViewer {
@@ -435,6 +435,49 @@ export interface GradeRubricRow {
   hint: string
   /** null until the trainer scores this row. */
   score: number | null
+  /** Highest score on this row (10 unless the track's rubric says less). */
+  maxScore?: number
+  /** The track criterion this row follows; null when it follows none. */
+  trackCriterionId?: string | null
+  /** The track criterion's weight; null when the row has none. */
+  weight?: number | null
+}
+
+export type CriterionEvidenceStatus = 'scored' | 'insufficient_evidence'
+export type GradingRunStatus = 'ok' | 'invalid_output' | 'refused' | 'error'
+
+/** One criterion of an AI grading draft. */
+export interface AiGradingDraftRow {
+  /** The task's own rubric row this criterion fills; null when the task has none. */
+  taskCriterionId: string | null
+  key: string
+  label: string
+  status: CriterionEvidenceStatus
+  /** null when the submission shows no evidence for the criterion. */
+  score: number | null
+  maxScore: number
+  weight: number
+  passed: boolean | null
+  /** Copied word for word from the submission. */
+  evidence: string | null
+  reason: string
+}
+
+/** The latest AI draft for a submission. A draft never grades anything by itself. */
+export interface AiGradingDraft {
+  runId: string
+  status: GradingRunStatus
+  error: string | null
+  createdAt: string
+  model: string | null
+  promptVersion: string
+  /** Weighted 0-10 score over the criteria that had evidence; computed in code. */
+  score10: number | null
+  weightedTotal: number | null
+  maxTotal: number | null
+  /** Share of the rubric's weight that had evidence, 0 to 1. */
+  coverage: number | null
+  criteria: AiGradingDraftRow[]
 }
 
 /** Everything the grading screen needs for one submission. */
@@ -451,6 +494,77 @@ export interface GradeView {
   maxPerAxis: number
   totalSoFar: number
   maxTotal: number
+  /** The latest AI draft, if one was made. */
+  aiDraft?: AiGradingDraft | null
+}
+
+export interface AdminRubricCriterion {
+  id: string
+  key: string
+  position: number
+  label: string
+  weight: number
+  maxScore: number
+  requiredEvidence: string
+  passAt: number
+  rules: string[]
+  active: boolean
+  updatedAt: string
+}
+
+export interface AdminRubricsView {
+  tracks: { id: string; name: string; weightTotal: number; criteria: AdminRubricCriterion[] }[]
+}
+
+export interface RubricCriterionInput {
+  trackId: string
+  /** null adds a new criterion. */
+  id: string | null
+  key: string
+  label: string
+  weight: number
+  maxScore: number
+  requiredEvidence: string
+  passAt: number
+  rules: string[]
+  active: boolean
+}
+
+export interface AdminMaterialView {
+  material: { id: string; week: number | null; title: string; body: string; active: boolean }[]
+  references: { week: number; taskPosition: number; taskTitle: string; body: string | null }[]
+}
+
+export interface MaterialInput {
+  trackId: string
+  id: string | null
+  week: number | null
+  title: string
+  body: string
+  active: boolean
+}
+
+export interface GradingRunRow {
+  id: string
+  createdAt: string
+  surface: 'trainer_draft' | 'student_feedback' | 'eval'
+  status: GradingRunStatus
+  error: string | null
+  model: string | null
+  promptVersion: string
+  latencyMs: number | null
+  inputTokens: number | null
+  outputTokens: number | null
+  costUsd: number | null
+  score10: number | null
+  coverage: number | null
+  taskTitle: string
+  studentName: string
+}
+
+export interface GradingRunsView {
+  runs: GradingRunRow[]
+  totals: { runs: number; costUsd: number; failed: number }
 }
 
 export interface CohortStudentRow {
@@ -691,7 +805,7 @@ export interface AiAskInput {
   text: string
 }
 
-export type AiAskErrorCode = 'empty' | 'capped' | 'ask_failed'
+export type AiAskErrorCode = 'empty' | 'capped' | 'ask_failed' | 'feedback_off' | 'no_draft' | 'feedback_limit' | 'stale_draft' | 'feedback_failed'
 
 export interface AiAskState {
   error: AiAskErrorCode | null

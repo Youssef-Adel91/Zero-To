@@ -9,6 +9,7 @@
  */
 import type { AiAskInput, AiAssistantView, AiMessageView, AiTraceStep } from '@/lib/types'
 import { decideAsk, type AskDecision } from '@/lib/ai/policy'
+import type { FeedbackRun } from '@/lib/grading/core'
 import { ApiError } from '../client'
 import { aiStudent, trace } from './ai'
 
@@ -92,6 +93,34 @@ export function askAssistant(input: AiAskInput, clientId = MOCK_CLIENT): AiAssis
     messages: [...conversation.view.messages, ask, reply],
     trace: nextTrace,
     state: nextTrace.costUsd + REPLY_COST_USD > CAP_USD + 1e-9 ? 'capped' : 'open',
+  }
+  return conversation.view
+}
+
+/** Mirrors public.me_save_feedback_run: the feedback is posted as an assistant message, with no grade in it. */
+export function addFeedback(conversationId: string, run: FeedbackRun, clientId = MOCK_CLIENT): AiAssistantView {
+  const conversation = clientStore(clientId).get(conversationId)
+  if (!conversation) throw new ApiError(404, 'المحادثة دي مش موجودة.', 'unknown_conversation')
+  if (run.referenceId !== null) throw new ApiError(422, 'بيانات التشغيل مش مظبوطة.', 'invalid_run')
+  const text = run.status === 'ok'
+    ? 'راجعت آخر نسخة من مسودتك على معايير التقييم. ده مش تقييم نهائي، المرشد هو اللي بيقيّم.\n\n' +
+      run.criteria.map((c) => {
+        if (c.status === 'insufficient_evidence') return `• ${c.label}: مش لاقي دليل عليه في مسودتك. ${c.reason}`
+        return `• ${c.label}: ${c.passed ? 'كويس.' : 'محتاج شغل.'} ${c.reason}`
+      }).join('\n')
+    : 'ما قدرتش أراجع مسودتك المرة دي. جرّب تاني بعد شوية، أو اسأل المرشد.'
+  const step = (kind: AiTraceStep['kind'], name: string, ms: number, costUsd: number): AiTraceStep => {
+    conversation.counter += 1
+    return { id: `t_${conversation.counter}`, kind, name, ms, costUsd }
+  }
+  conversation.steps.push(step('tool', 'read_draft', 60, 0))
+  conversation.steps.push(step('model', 'grade_feedback', run.latencyMs ?? 0, run.costUsd ?? 0))
+  const ask: AiMessageView = { id: `m_${conversation.counter}_me`, from: 'me', text: 'راجع مسودتي على معايير التقييم' }
+  const reply: AiMessageView = { id: `m_${conversation.counter}_ai`, from: 'assistant', text }
+  conversation.view = {
+    ...conversation.view,
+    messages: [...conversation.view.messages, ask, reply],
+    trace: trace(conversation.view.conversationId, [...conversation.steps], CAP_USD),
   }
   return conversation.view
 }

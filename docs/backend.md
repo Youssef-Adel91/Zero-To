@@ -44,9 +44,21 @@ The backend is Postgres on Supabase, with Supabase Auth for sign-in and Supabase
 
 ## The assistant
 
-No model is called yet. The student's question goes through `lib/ai/policy.ts` on the server, which picks one of three answers (explain, won't write it for you, hand off to the mentor). The database stores the matching reply from `ai_canned_replies`, the trace steps, and the cost, and stops the conversation at its 0.05 USD cap. The trainer's draft and the admin's weekly insights are built from real data by rules in SQL.
+The student's free questions still go through `lib/ai/policy.ts` on the server, which picks one of three stand-in answers (explain, won't write it for you, hand off to the mentor). The database stores the matching reply from `ai_canned_replies`, the trace steps, and the cost, and stops the conversation at its 0.05 USD cap. The admin's weekly insights are built from real data by rules in SQL.
 
-To add a model, replace the canned reply in `me_assistant_ask` with a call from the Next server (keep the key on the server, never in a `NEXT_PUBLIC_` variable), then pass the model's text and real cost to the database the same way.
+## Rubric grading
+
+All model calls go through `lib/grading`: `core.ts` (pure: retrieval, prompt, output schema, checks, scoring), `model.ts` (the one place that calls the Claude API) and `server.ts` (entry points for server actions). The key is `ANTHROPIC_API_KEY` in `.env.local`, read only in `model.ts`; `npm run check:server-only` fails if a client component imports it or a `NEXT_PUBLIC_` name appears for it. Without a key every grading button explains that the key is missing and the trainer grades by hand as before.
+
+1. **Rubric as data.** `track_rubric_criteria` holds each track's criteria (key, label, weight, max score, required evidence, pass rules). Admins edit them at `/admin/rubrics` (`admin_save_rubric_criterion`). Each task criterion (`rubric_criteria`) links to its track criterion by `track_criterion_id`; a new track criterion is added to every task of the track. No domain knowledge sits in the prompt.
+2. **Retrieval.** `track_material` (passages, per week or general) and `track_reference_answers` (per task) are edited on the same page. `private.grading_context` gathers them; `retrievePassages` keeps the closest three to the task, and only those plus the reference answer go to the model.
+3. **One call per submission** with a JSON schema: per criterion a status, a score, evidence quoted from the submission and a one-line reason. There is no total field. The model is `claude-opus-5-5` (override with `ZT_GRADER_MODEL`), effort medium, with the API's server-side refusal fallback on (`fallbacks: "default"`): a request a safety check declines is re-run on another model inside the same call, and the log keeps the model that answered.
+4. **Score in code.** `scoreRubric` computes the weighted total and the 0-10 score from the rubric weights; both are stored. The trainer's final grade is computed the same way from the scores the trainer typed (`finalScore`).
+5. **Abstain.** A criterion with no evidence, or with a quote that isn't really in the submission, is `insufficient_evidence`, not 0. It is left out of the score and shown in amber on the grading screen. An attached file is not read by the model, only the text.
+6. **Trainer approval.** The run is a draft on the grading screen (`trainer_grade_view.aiDraft`); scores are prefilled and the trainer edits and sends. Nothing writes a grade from the model.
+7. **Logging.** Every run, failed ones too, goes to `grading_runs` (model, prompt version, latency, tokens, cost, request and raw response) with its rows in `grading_run_criteria`. Admins read them at `/admin/rubrics`.
+8. **Eval.** `npm run eval:grading` runs `evals/grading/human-graded.json` through `runGrading` and prints agreement per criterion (exact, within 1 point, pass/fail, mean absolute error, abstentions). Fill the file from `supabase/eval/export_human_graded.sql`, which leaves out demo cohorts. Only trainer grades belong there. `--self-test` checks the harness with a stub and prints no agreement.
+9. **Student feedback.** The assistant's "review my draft" button (`me_feedback_context`, `me_save_feedback_run`) runs the same pipeline on the student's latest version without the reference answer, five times a day at most. The database writes the message from the stored rows: which criteria have evidence and what is missing, with no grade.
 
 ## Demo data
 

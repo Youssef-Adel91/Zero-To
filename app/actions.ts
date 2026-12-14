@@ -8,6 +8,7 @@ import {
   askAssistant,
   backAssessment,
   bookAssessment,
+  getGrade,
   gradeSubmission,
   stepProgress,
   startAssessment,
@@ -27,6 +28,8 @@ import type {
   UploadResult,
 } from '@/lib/types'
 import { checkUpload } from '@/lib/uploads'
+import { finalScore } from '@/lib/grading/core'
+import { makeStudentFeedback, makeTrainerDraft } from '@/lib/grading/server'
 
 /** Mutations live here and call the same typed layer the screens read from. */
 
@@ -47,8 +50,18 @@ export async function gradeSubmissionAction(submissionId: string, formData: Form
     const score = Number(value)
     if (Number.isFinite(score)) rubric.push({ criterionId: key.slice('rubric:'.length), score })
   })
-  const scores = rubric.length ? rubric.map((row) => row.score) : formData.getAll('score').map(Number).filter(Number.isFinite)
-  const score = scores.length ? Math.round((scores.reduce((sum, value) => sum + value, 0) / scores.length) * 10) / 10 : 0
+  let score: number
+  if (rubric.length) {
+    // Weighted by the track rubric, the same way the AI draft is scored.
+    const rows = (await getGrade(submissionId).catch(() => null))?.rubric ?? []
+    score = finalScore(rubric.map((typed) => {
+      const row = rows.find((item) => item.id === typed.criterionId)
+      return { score: typed.score, maxScore: row?.maxScore, weight: row?.weight }
+    }))
+  } else {
+    const scores = formData.getAll('score').map(Number).filter(Number.isFinite)
+    score = scores.length ? Math.round((scores.reduce((sum, value) => sum + value, 0) / scores.length) * 10) / 10 : 0
+  }
   const returnToStudent = formData.get('intent') === 'return'
 
   let failure: string | null = null
@@ -64,6 +77,22 @@ export async function gradeSubmissionAction(submissionId: string, formData: Form
   if (failure === 'already_graded') redirect('/trainer?notice=already_graded')
   if (failure) redirect(`/trainer/grade/${submissionId}?error=${failure}`)
   redirect('/trainer')
+}
+
+/**
+ * Asks the grader for a draft of this submission. The draft shows on the
+ * grading screen for the trainer to accept, change or ignore; nothing is graded.
+ */
+export async function draftGradeAction(submissionId: string) {
+  let outcome: string
+  try {
+    outcome = await makeTrainerDraft(submissionId)
+  } catch (error) {
+    if (!(error instanceof ApiError)) throw error
+    outcome = 'failed'
+  }
+  revalidatePath(`/trainer/grade/${submissionId}`)
+  redirect(`/trainer/grade/${submissionId}${outcome === 'ok' ? '' : `?ai=${outcome}`}`)
 }
 
 /** A tick on a task step from the dashboard: delta 1 marks it (or adds one), -1 undoes. */
@@ -220,6 +249,26 @@ export async function askAssistantAction(_previous: AiAskState, formData: FormDa
       return { error: 'capped' }
     }
     return { error: 'ask_failed' }
+  }
+  revalidatePath('/student/assistant')
+  return { error: null }
+}
+
+/** Runs the grading pipeline on the student's own latest draft and posts the feedback in the conversation. */
+export async function askFeedbackAction(_previous: AiAskState, formData: FormData): Promise<AiAskState> {
+  const conversationId = String(formData.get('conversationId') ?? '')
+  try {
+    const outcome = await makeStudentFeedback(conversationId)
+    if (outcome === 'not_configured') return { error: 'feedback_off' }
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.code === 'no_draft' || error.code === 'feedback_limit' || error.code === 'stale_draft') return { error: error.code }
+      if (error.status === 409) {
+        revalidatePath('/student/assistant')
+        return { error: 'capped' }
+      }
+    }
+    return { error: 'feedback_failed' }
   }
   revalidatePath('/student/assistant')
   return { error: null }

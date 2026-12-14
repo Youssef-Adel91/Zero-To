@@ -9,8 +9,15 @@
 import { authEnabled, useMock } from '@/lib/supabase/env'
 import { http } from './client'
 import type { UploadScope } from './supabase/uploads'
+import type { FeedbackRun, GradingContext, GradingRun } from '@/lib/grading/core'
 import type {
   AccountView,
+  AdminMaterialView,
+  AdminRubricCriterion,
+  AdminRubricsView,
+  GradingRunsView,
+  MaterialInput,
+  RubricCriterionInput,
   AdminCohortRow,
   AdminSessionRow,
   AiAdminView,
@@ -162,6 +169,72 @@ export async function gradeSubmission(submissionId: string, body: GradeInput): P
   if (useMock) return (await mock()).gradeSubmission(submissionId, body)
   if (useSupabase) return (await supabase()).gradeSubmission(submissionId, body)
   return http.patch<Submission>(`/trainer/submissions/${submissionId}/grade`, body)
+}
+
+// ---- Grading pipeline (server only: the model is called in lib/grading) ----
+
+/** What one grading run reads for a submission: rubric, material, reference answer. */
+export async function getGradingContext(submissionId: string): Promise<GradingContext> {
+  if (useMock) return (await mock()).getGradingContext(submissionId)
+  if (useSupabase) return (await supabase()).getGradingContext(submissionId)
+  return http.get<GradingContext>(`/trainer/submissions/${submissionId}/grading-context`)
+}
+
+/** Logs one grading run; the latest one shows as a draft on the grading screen. */
+export async function saveGradingRun(submissionId: string, run: GradingRun): Promise<{ runId: string }> {
+  if (useMock) return (await mock()).saveGradingRun(submissionId, run)
+  if (useSupabase) return (await supabase()).saveGradingRun(submissionId, run)
+  return http.post<{ runId: string }>(`/trainer/submissions/${submissionId}/grading-runs`, run)
+}
+
+/** What a feedback run reads for the signed-in student's latest version of their current task. */
+export async function getFeedbackContext(): Promise<GradingContext> {
+  if (useMock) return (await mock()).getFeedbackContext()
+  if (useSupabase) return (await supabase()).getFeedbackContext()
+  return http.get<GradingContext>('/me/assistant/feedback-context')
+}
+
+/** Logs a feedback run and posts its feedback into the student's conversation. */
+export async function saveFeedbackRun(conversationId: string, run: FeedbackRun): Promise<AiAssistantView> {
+  if (useMock) return (await mock()).saveFeedbackRun(conversationId, run)
+  if (useSupabase) return (await supabase()).saveFeedbackRun(conversationId, run)
+  return http.post<AiAssistantView>(`/me/assistant/feedback`, { conversationId, run })
+}
+
+export async function getAdminRubrics(): Promise<AdminRubricsView> {
+  if (useMock) return (await mock()).getAdminRubrics()
+  if (useSupabase) return (await supabase()).getAdminRubrics()
+  return http.get<AdminRubricsView>('/admin/rubrics')
+}
+
+export async function saveRubricCriterion(input: RubricCriterionInput): Promise<AdminRubricCriterion> {
+  if (useMock) return (await mock()).saveRubricCriterion(input)
+  if (useSupabase) return (await supabase()).saveRubricCriterion(input)
+  return input.id ? http.patch<AdminRubricCriterion>(`/admin/rubrics/${input.id}`, input) : http.post<AdminRubricCriterion>('/admin/rubrics', input)
+}
+
+export async function getAdminMaterial(trackId: string): Promise<AdminMaterialView> {
+  if (useMock) return (await mock()).getAdminMaterial(trackId)
+  if (useSupabase) return (await supabase()).getAdminMaterial(trackId)
+  return http.get<AdminMaterialView>(`/admin/tracks/${trackId}/material`)
+}
+
+export async function saveMaterial(input: MaterialInput): Promise<{ id: string }> {
+  if (useMock) return (await mock()).saveMaterial(input)
+  if (useSupabase) return (await supabase()).saveMaterial(input)
+  return http.post<{ id: string }>(`/admin/tracks/${input.trackId}/material`, input)
+}
+
+export async function saveReference(trackId: string, week: number, position: number, body: string): Promise<{ removed: boolean }> {
+  if (useMock) return (await mock()).saveReference(trackId, week, position, body)
+  if (useSupabase) return (await supabase()).saveReference(trackId, week, position, body)
+  return http.patch<{ removed: boolean }>(`/admin/tracks/${trackId}/references/${week}/${position}`, { body })
+}
+
+export async function getGradingRuns(): Promise<GradingRunsView> {
+  if (useMock) return (await mock()).getGradingRuns()
+  if (useSupabase) return (await supabase()).getGradingRuns()
+  return http.get<GradingRunsView>('/admin/grading-runs')
 }
 
 export async function getCohort(cohortId: string): Promise<CohortView> {

@@ -1,0 +1,4 @@
+{
+  "note": "Empty on purpose. Fill it from supabase/eval/export_human_graded.sql with submissions a trainer graded by hand. Never put model-made or invented grades here.",
+  "cases": []
+}

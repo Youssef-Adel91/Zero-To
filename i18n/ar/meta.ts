@@ -26,6 +26,7 @@ const ar = {
     adminPayments: 'المدفوعات',
     adminCohorts: 'الدفعات',
     adminInsights: 'رؤى الأسبوع',
+    adminRubrics: 'معايير التقييم',
   },
   notFoundTitle: 'الصفحة دي مش موجودة',
   notFoundBody: 'يمكن الرابط اتغير أو اتكتب غلط.',

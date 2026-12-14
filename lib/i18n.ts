@@ -19,6 +19,7 @@ import arMeta from '@/i18n/ar/meta'
 import arPayments from '@/i18n/ar/payments'
 import arQueue from '@/i18n/ar/queue'
 import arResult from '@/i18n/ar/result'
+import arRubrics from '@/i18n/ar/rubrics'
 import arSessions from '@/i18n/ar/sessions'
 import arShell from '@/i18n/ar/shell'
 import arSubmissions from '@/i18n/ar/submissions'
@@ -40,6 +41,7 @@ import enMeta from '@/i18n/en/meta'
 import enPayments from '@/i18n/en/payments'
 import enQueue from '@/i18n/en/queue'
 import enResult from '@/i18n/en/result'
+import enRubrics from '@/i18n/en/rubrics'
 import enSessions from '@/i18n/en/sessions'
 import enShell from '@/i18n/en/shell'
 import enSubmissions from '@/i18n/en/submissions'
@@ -66,6 +68,7 @@ export const grade = locale === 'en' ? enGrade : arGrade
 export const payments = locale === 'en' ? enPayments : arPayments
 export const queue = locale === 'en' ? enQueue : arQueue
 export const result = locale === 'en' ? enResult : arResult
+export const rubrics = locale === 'en' ? enRubrics : arRubrics
 export const sessions = locale === 'en' ? enSessions : arSessions
 export const shell = locale === 'en' ? enShell : arShell
 export const submissions = locale === 'en' ? enSubmissions : arSubmissions

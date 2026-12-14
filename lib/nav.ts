@@ -33,6 +33,7 @@ export const NAV: Record<Role, NavEntry[]> = {
     { key: 'overview', href: '/admin', icon: 'home' },
     { key: 'cohorts', href: '/admin/cohorts', icon: 'people' },
     { key: 'insights', href: '/admin/insights', icon: 'spark' },
+    { key: 'rubrics', href: '/admin/rubrics', icon: 'task' },
     { key: 'payments', href: '/admin/payments', icon: 'money' },
   ],
 }

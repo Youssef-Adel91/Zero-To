@@ -27,6 +27,7 @@ const en: MetaDict = {
     adminPayments: 'Payments',
     adminCohorts: 'Cohorts',
     adminInsights: 'Weekly insights',
+    adminRubrics: 'Rubrics',
   },
   notFoundTitle: 'This page does not exist',
   notFoundBody: 'The link may have changed or been mistyped.',

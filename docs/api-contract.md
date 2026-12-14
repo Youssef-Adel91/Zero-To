@@ -124,6 +124,12 @@ Request: `{ "fullName": "يوسف عادل" }`. Errors: `422 invalid_name` outsi
 ```
 `band` ∈ `low | mid | high`. Before the assessment is finished, return the current question and `score: 0`; after, return the last question with `secondsLeft: 0`.
 
+### GET /me/assistant/feedback-context → `GradingContext`
+The signed-in student's latest version of their current task, with `reference: null`. `404` `no_draft`, `429` `feedback_limit` (5 in 24 hours), `409` `no_track`.
+
+### POST /me/assistant/feedback → `AiAssistantView`
+Body: `{ "conversationId": "...", "run": GradingRun & { "submissionId": "..." } }`. Stores the run with surface `student_feedback` and posts the feedback as an assistant message, with no grade. `409` `stale_draft` when the run read an older version; `422` `invalid_run` when it carries a reference answer.
+
 ### POST /me/assessment/answers → `AssessmentView`
 
 Request: `{ "answers": [{ "questionId": "q_007", "optionId": "o_1" }] }`
@@ -164,6 +170,14 @@ Response: the updated `Submission` with `state: "graded"`, or `state: "returned"
 Errors: `422` `invalid_score` (outside 0-10 or above the criterion's maximum) or `invalid_criterion` (not this task's), `409` `already_graded` by someone else. The UI turns `409` into a notice on the queue, not an error page.
 On Supabase this is two calls: `trainer_save_rubric(p_id, p_scores)` then `trainer_grade`.
 
+### GET /trainer/submissions/{submissionId}/grading-context → `GradingContext`
+What one grading run reads: `submission`, `task`, `track`, active `criteria`, `material` and `reference`. Server use only. `409` `no_track` when the task's cohort has no track. On Supabase: `trainer_grading_context(p_id)`.
+
+### POST /trainer/submissions/{submissionId}/grading-runs → `{ "runId": "..." }`
+Body: a `GradingRun` from `lib/grading/core.ts` (status, model, promptVersion, latencyMs, tokens, costUsd, request, rawResponse, weightedTotal, maxTotal, score10, coverage, criteria). `422` `invalid_run`. The latest run shows as `aiDraft` in the grade view.
+
+`GradeView` also carries `rubric[].maxScore`, `rubric[].weight`, `rubric[].trackCriterionId` and `aiDraft` (`null` when there is none): `AiGradingDraft` in `lib/types.ts`, i.e. `{ runId, status, error, createdAt, model, promptVersion, score10, weightedTotal, maxTotal, coverage, criteria: [{ taskCriterionId, key, label, status: "scored" | "insufficient_evidence", score, maxScore, weight, passed, evidence, reason }] }`.
+
 ### GET /trainer/cohorts/{cohortId} → `CohortView`
 ```json
 {
@@ -194,6 +208,18 @@ Request: `{ "sourceId": "coh_...", "name": "دفعة مارس", "startsOn": "202
 
 ### POST /admin/cohorts/{cohortId}/trainers → `{ "trainerId": "...", "sessionsAssigned": 3 }`
 Request: `{ "email": "coach@..." }`. The account must exist. It becomes a trainer, joins the cohort, leaves any student enrollment, and takes the cohort's upcoming sessions that have no trainer. Errors: `404 user_not_found`, `409 is_admin`, `409 has_submissions`.
+
+### GET /admin/rubrics → `AdminRubricsView`
+### POST /admin/rubrics → `AdminRubricCriterion` (add) · PATCH /admin/rubrics/{criterionId} (edit)
+Body: `RubricCriterionInput`. Errors `422` `invalid_key`, `invalid_label`, `invalid_weight`, `invalid_max`, `invalid_evidence`, `invalid_rules`; `409` `criterion_taken`; `404` `criterion_not_found`, `track_not_found`.
+
+### GET /admin/tracks/{trackId}/material → `AdminMaterialView`
+### POST /admin/tracks/{trackId}/material → `{ "id": "..." }`
+### PATCH /admin/tracks/{trackId}/references/{week}/{position} → `{ "removed": false }`
+Empty `body` removes the reference answer. Errors `422` `invalid_title`, `invalid_body`, `invalid_week`; `404` `material_not_found`, `task_not_found`.
+
+### GET /admin/grading-runs → `GradingRunsView`
+The last 50 runs and 30-day totals.
 
 ### GET /admin/payments → `PaymentsView`
 ```json

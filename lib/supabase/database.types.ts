@@ -50,6 +50,25 @@ export type Database = {
       admin_assign_trainer: { Args: { p_cohort: string; p_email: string }; Returns: Json }
       admin_cohorts: { Args: NoArgs; Returns: Json }
       admin_create_cohort: { Args: { p_name: string; p_source: string; p_starts_on: string }; Returns: Json }
+      admin_rubrics: { Args: NoArgs; Returns: Json }
+      admin_save_rubric_criterion: {
+        Args: {
+          p_track: string | null; p_id: string | null; p_key: string; p_label: string; p_weight: number; p_max_score: number
+          p_required_evidence: string; p_pass_at: number; p_rules: Json; p_active: boolean
+        }
+        Returns: Json
+      }
+      admin_material: { Args: { p_track: string }; Returns: Json }
+      admin_save_material: {
+        Args: { p_track: string; p_id: string | null; p_week: number | null; p_title: string; p_body: string; p_active: boolean }
+        Returns: Json
+      }
+      admin_save_reference: { Args: { p_track: string; p_week: number; p_task_position: number; p_body: string }; Returns: Json }
+      admin_grading_runs: { Args: { p_limit?: number }; Returns: Json }
+      trainer_grading_context: { Args: { p_id: string }; Returns: Json }
+      trainer_save_grading_run: { Args: { p_id: string; p_run: Json }; Returns: Json }
+      me_feedback_context: { Args: NoArgs; Returns: Json }
+      me_save_feedback_run: { Args: { p_conversation: string; p_run: Json }; Returns: Json }
       admin_insights: { Args: NoArgs; Returns: Json }
       admin_overview: { Args: NoArgs; Returns: Json }
       admin_sessions: { Args: NoArgs; Returns: Json }

@@ -3,6 +3,8 @@
  * Only reached when NEXT_PUBLIC_API_MODE is not 'live' and NODE_ENV is not production.
  */
 import type { AccountView, AdminSessionRow, CreateCohortInput, PeersView } from '@/lib/types'
+import type { AdminMaterialView, AdminRubricsView, GradingRunsView, MaterialInput, RubricCriterionInput } from '@/lib/types'
+import type { FeedbackRun, GradingContext, GradingRun } from '@/lib/grading/core'
 import type {
   AdminOverviewView,
   AiAdminView,
@@ -43,6 +45,7 @@ import * as uploads from './uploads'
 import { aiAdmin, aiCoach, aiStudent } from './ai'
 import * as assistant from './assistant'
 import * as extras from './extras'
+import * as grading from './grading'
 
 type DemoState = 'ready' | 'loading' | 'empty' | 'error'
 
@@ -80,7 +83,25 @@ export const getAdminSessions = (): Promise<AdminSessionRow[]> => load(() => ext
 export const setSessionLink = async (sessionId: string, url: string) => extras.setSessionLink(sessionId, url)
 export const stepProgress = async (stepId: string, delta: 1 | -1) => extras.stepProgress(stepId, delta)
 
-export const getGrade = (submissionId: string): Promise<GradeView> => load(() => gradeView(submissionId))
+export const getGrade = (submissionId: string): Promise<GradeView> => load(() => grading.withDraft(gradeView(submissionId)))
+
+// ---- Grading pipeline ----
+export const getGradingContext = async (submissionId: string): Promise<GradingContext> =>
+  grading.gradingContext(gradeView(submissionId))
+export const saveGradingRun = async (submissionId: string, run: GradingRun) =>
+  grading.saveRun(submissionId, run, gradeView(submissionId))
+export const getFeedbackContext = async (): Promise<GradingContext> =>
+  ({ ...grading.gradingContext(gradeView('demo')), reference: null })
+export const saveFeedbackRun = async (conversationId: string, run: FeedbackRun) => {
+  grading.saveRun(run.submissionId, run, gradeView('demo'))
+  return assistant.addFeedback(conversationId, run)
+}
+export const getAdminRubrics = (): Promise<AdminRubricsView> => load(() => grading.getRubrics(gradeView('demo')))
+export const saveRubricCriterion = async (input: RubricCriterionInput) => grading.saveCriterion(input, gradeView('demo'))
+export const getAdminMaterial = (_trackId: string): Promise<AdminMaterialView> => load(grading.getMaterial)
+export const saveMaterial = async (input: MaterialInput) => grading.saveMaterial(input)
+export const saveReference = async (_trackId: string, _week: number, _position: number, _body: string) => ({ removed: false })
+export const getGradingRuns = (): Promise<GradingRunsView> => load(grading.getRuns)
 
 export async function getSubmission(submissionId: string): Promise<Submission> {
   const found = submissions.find((item) => item.id === submissionId)

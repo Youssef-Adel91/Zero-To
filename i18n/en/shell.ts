@@ -6,7 +6,7 @@ const en: ShellDict = {
     reports: 'Reports', peers: 'Cohort', settings: 'Settings',
     queue: 'Review queue', cohort: 'Cohort',
     overview: 'Overview', cohorts: 'Cohorts', payments: 'Payments',
-    assistant: 'Assistant', ai: 'Grading draft', insights: 'Weekly insights',
+    assistant: 'Assistant', ai: 'Grading draft', insights: 'Weekly insights', rubrics: 'Rubrics',
   },
   groupProgram: 'Programme',
   groupAccount: 'Account',

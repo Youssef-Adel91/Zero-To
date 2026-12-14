@@ -5,6 +5,12 @@
  */
 import { decideAsk } from '@/lib/ai/policy'
 import type {
+  AdminMaterialView,
+  AdminRubricCriterion,
+  AdminRubricsView,
+  GradingRunsView,
+  MaterialInput,
+  RubricCriterionInput,
   AccountView,
   AdminCohortRow,
   AdminSessionRow,
@@ -41,6 +47,8 @@ import type {
   TrainerQueueView,
 } from '@/lib/types'
 import { supabaseServer } from '@/lib/supabase/server'
+import type { Json } from '@/lib/supabase/database.types'
+import type { FeedbackRun, GradingContext, GradingRun } from '@/lib/grading/core'
 import { rpc, toApiError } from './rpc'
 import { ensureVisitor, readVisitor } from './visitor'
 
@@ -124,6 +132,56 @@ export function createCohort(input: CreateCohortInput) {
 }
 
 export const getAdminSessions = () => rpc<AdminSessionRow[]>('admin_sessions')
+
+// ---- Grading pipeline ----
+
+export const getGradingContext = (submissionId: string) =>
+  rpc<GradingContext>('trainer_grading_context', { p_id: submissionId })
+
+export const saveGradingRun = (submissionId: string, run: GradingRun) =>
+  rpc<{ runId: string }>('trainer_save_grading_run', { p_id: submissionId, p_run: run as unknown as Json })
+
+/** The student's own latest version, for feedback. No reference answer comes back. */
+export const getFeedbackContext = () => rpc<GradingContext>('me_feedback_context')
+
+export const saveFeedbackRun = (conversationId: string, run: FeedbackRun) =>
+  rpc<AiAssistantView>('me_save_feedback_run', { p_conversation: conversationId, p_run: run as unknown as Json })
+
+export const getAdminRubrics = () => rpc<AdminRubricsView>('admin_rubrics')
+
+export function saveRubricCriterion(input: RubricCriterionInput) {
+  return rpc<AdminRubricCriterion>('admin_save_rubric_criterion', {
+    p_track: input.id ? null : input.trackId,
+    p_id: input.id,
+    p_key: input.key,
+    p_label: input.label,
+    p_weight: input.weight,
+    p_max_score: input.maxScore,
+    p_required_evidence: input.requiredEvidence,
+    p_pass_at: input.passAt,
+    p_rules: input.rules,
+    p_active: input.active,
+  })
+}
+
+export const getAdminMaterial = (trackId: string) => rpc<AdminMaterialView>('admin_material', { p_track: trackId })
+
+export function saveMaterial(input: MaterialInput) {
+  return rpc<{ id: string }>('admin_save_material', {
+    p_track: input.trackId,
+    p_id: input.id,
+    p_week: input.week,
+    p_title: input.title,
+    p_body: input.body,
+    p_active: input.active,
+  })
+}
+
+export function saveReference(trackId: string, week: number, position: number, body: string) {
+  return rpc<{ removed: boolean }>('admin_save_reference', { p_track: trackId, p_week: week, p_task_position: position, p_body: body })
+}
+
+export const getGradingRuns = () => rpc<GradingRunsView>('admin_grading_runs', { p_limit: 50 })
 
 export function setSessionLink(sessionId: string, url: string) {
   return rpc<{ id: string; joinUrl: string | null }>('staff_set_session_link', { p_session: sessionId, p_url: url })
