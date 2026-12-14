@@ -17,11 +17,11 @@ const ar = {
     uploadBody: 'ديك، مالية، قائمة أسعار، سكرين من إعلاناتك — أي حاجة',
     pick: 'اختار من جهازك',
     filesLabel: 'الملفات المرفوعة',
-    uploadRules: 'لحد ٦ ملفات · كل ملف لحد ١٠ ميجا · PDF، صور، Excel، Word، PowerPoint، CSV',
+    uploadRules: 'لحد ٦ ملفات · PDF لحد ٢٠ ميجا، صور لحد ٧ ميجا، وغيرهم لحد ١٠ ميجا · Excel، Word، PowerPoint، CSV',
     fileKind: 'ملف',
     uploadState: { uploading: 'بيترفع', done: 'اترفع', failed: 'ماترفعش' },
     uploadError: {
-      file_too_large: 'الملف أكبر من ١٠ ميجا.',
+      file_too_large: 'الملف أكبر من الحد المسموح (٢٠ ميجا للـ PDF و٧ ميجا للصور).',
       unsupported_type: 'النوع ده مش مدعوم.',
       file_missing: 'الملف فاضي.',
       too_many_uploads: 'رفعت ١٢ ملف النهارده، وده الحد. كمّل بالملفات اللي اترفعت.',

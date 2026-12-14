@@ -52,7 +52,7 @@ import type { CoachContext, FeedbackRun, GradingContext, GradingRun } from '@/li
 import { rpc, toApiError } from './rpc'
 import { ensureVisitor, readVisitor } from './visitor'
 
-export { uploadFile } from './uploads'
+export { confirmUpload, reserveUpload, uploadFile } from './uploads'
 
 const SHELL = { student: 'me_shell', trainer: 'trainer_shell', admin: 'admin_shell' } as const
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

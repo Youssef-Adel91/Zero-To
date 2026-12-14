@@ -26,7 +26,7 @@ const en: TasksDict = {
       summary_missing: 'Write a line describing this version.',
       body_too_long: 'The details are over 8000 characters. Shorten them or put them in a file.',
       version_in_review: 'A version is still under review. Wait for the reply.',
-      file_too_large: 'The file is over 10 MB.',
+      file_too_large: 'The file exceeds the size limit (20 MB for PDF, 7 MB for images).',
       unsupported_type: 'That file type is not accepted.',
       too_many_uploads: 'You uploaded many files today. Send the version without a file or come back tomorrow.',
       failed: 'It did not go through. Try again.',

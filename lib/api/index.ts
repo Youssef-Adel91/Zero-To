@@ -7,7 +7,7 @@
  * NEXT_PUBLIC_API_MODE=live forces a live backend even in development.
  */
 import { authEnabled, useMock } from '@/lib/supabase/env'
-import { http } from './client'
+import { ApiError, http } from './client'
 import type { UploadScope } from './supabase/uploads'
 import type { SubmissionFile } from './supabase/attachment'
 import type { CoachContext, FeedbackRun, GradingContext, GradingRun } from '@/lib/grading/core'
@@ -314,6 +314,19 @@ export async function uploadFile(file: File, scope: UploadScope = 'assess'): Pro
   const body = new FormData()
   body.append('file', file, file.name)
   return http.postForm<UploadedFile>('/uploads', body)
+}
+
+export async function reserveUpload(
+  input: { name: string; sizeBytes: number; mimeType: string },
+  scope: UploadScope = 'assess',
+) {
+  if (!useSupabase) throw new ApiError(400, 'Direct signed upload requires Supabase', 'upload_failed')
+  return (await supabase()).reserveUpload(input, scope)
+}
+
+export async function confirmUpload(id: string, scope: UploadScope = 'assess'): Promise<UploadedFile> {
+  if (!useSupabase) throw new ApiError(400, 'Direct signed upload requires Supabase', 'upload_failed')
+  return (await supabase()).confirmUpload(id, scope)
 }
 
 // ---- Public assessment funnel: no auth, no role ----

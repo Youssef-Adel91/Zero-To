@@ -5,8 +5,14 @@
  */
 import type { UploadErrorCode } from '@/lib/types'
 
-/** Largest file the API accepts, in kilobytes (10 MB). */
-export const UPLOAD_MAX_KB = 10 * 1024
+/** Largest PDF the API accepts, in kilobytes (20 MB, matching lib/grading/attachments.ts). */
+export const UPLOAD_MAX_KB = 20 * 1024
+
+/** Largest image (PNG, JPEG, WEBP) the API accepts, in kilobytes (7 MB, matching lib/grading/attachments.ts). */
+export const UPLOAD_IMAGE_MAX_KB = 7 * 1024
+
+/** Largest Office / text / CSV file the API accepts, in kilobytes (10 MB). */
+export const UPLOAD_OTHER_MAX_KB = 10 * 1024
 
 /** Most files one assessment session can attach. */
 export const UPLOAD_MAX_FILES = 6
@@ -48,10 +54,17 @@ export function mimeOf(file: { name: string; type: string }): string {
   return match ? match[0] : file.type
 }
 
+export function maxUploadKb(mime: string): number {
+  if (mime === 'application/pdf') return UPLOAD_MAX_KB
+  if (mime === 'image/png' || mime === 'image/jpeg' || mime === 'image/webp') return UPLOAD_IMAGE_MAX_KB
+  return UPLOAD_OTHER_MAX_KB
+}
+
 /** Returns the rejection code, or null when the file is within the rules. */
 export function checkUpload(file: { name: string; type: string; size: number }): Exclude<UploadErrorCode, 'upload_failed' | 'too_many_uploads'> | null {
   if (!file.name || file.size <= 0) return 'file_missing'
-  if (sizeKb(file.size) > UPLOAD_MAX_KB) return 'file_too_large'
-  if (!UPLOAD_TYPES[mimeOf(file)]) return 'unsupported_type'
+  const mime = mimeOf(file)
+  if (!UPLOAD_TYPES[mime]) return 'unsupported_type'
+  if (sizeKb(file.size) > maxUploadKb(mime)) return 'file_too_large'
   return null
 }

@@ -8,8 +8,10 @@ import {
   askAssistant,
   backAssessment,
   bookAssessment,
+  confirmUpload,
   getGrade,
   gradeSubmission,
+  reserveUpload,
   stepProgress,
   startAssessment,
   submitAssessment,
@@ -22,11 +24,13 @@ import type {
   AssessFileRef,
   AssessStartErrorCode,
   AssessStartState,
+  ReserveUploadResult,
   SubmitTaskErrorCode,
   SubmitTaskState,
   UploadErrorCode,
   UploadResult,
 } from '@/lib/types'
+import type { UploadScope } from '@/lib/api/supabase/uploads'
 import { checkUpload } from '@/lib/uploads'
 import { finalScore } from '@/lib/grading/core'
 import { makeStudentFeedback, makeTrainerDraft } from '@/lib/grading/server'
@@ -115,10 +119,11 @@ export async function submitVersionAction(taskId: string, _previous: SubmitTaskS
   const body = String(formData.get('body') ?? '').trim()
   if (!summary) return { error: 'summary_missing' }
   if (body.length > 8000) return { error: 'body_too_long' }
+  const fileIdField = String(formData.get('fileId') ?? '').trim()
   const file = formData.get('file')
   try {
-    let fileId: string | undefined
-    if (file instanceof File && file.size > 0) {
+    let fileId: string | undefined = fileIdField || undefined
+    if (!fileId && file instanceof File && file.size > 0) {
       const rejected = checkUpload(file)
       if (rejected === 'file_too_large' || rejected === 'unsupported_type') return { error: rejected }
       fileId = (await uploadFile(file, 'task')).id
@@ -157,8 +162,44 @@ export async function submitAssessmentAction(questionId: string, formData: FormD
 const UPLOAD_CODES: UploadErrorCode[] = ['file_too_large', 'unsupported_type', 'file_missing', 'too_many_uploads']
 
 /**
- * Receives one file as FormData (field `file`) and sends the bytes to
- * POST /uploads. The screen gets the stored file back, or a code it can word.
+ * Step 1 of direct browser upload: checks metadata, sets the visitor cookie if
+ * needed, reserves a pending slot, and returns a signed upload token.
+ */
+export async function reserveUploadAction(input: {
+  name: string
+  sizeBytes: number
+  mimeType: string
+  scope?: UploadScope
+}): Promise<ReserveUploadResult> {
+  const rejected = checkUpload({ name: input.name, size: input.sizeBytes, type: input.mimeType })
+  if (rejected) return { ok: false, code: rejected }
+  try {
+    const reserved = await reserveUpload(input, input.scope ?? 'assess')
+    return { ok: true, ...reserved }
+  } catch (error) {
+    const code = error instanceof ApiError ? UPLOAD_CODES.find((item) => item === error.code) : undefined
+    return { ok: false, code: code ?? 'upload_failed' }
+  }
+}
+
+/**
+ * Step 3 of direct browser upload: verifies magic bytes on the stored object
+ * and marks the upload stored.
+ */
+export async function confirmUploadAction(input: { id: string; scope?: UploadScope }): Promise<UploadResult> {
+  if (!input.id) return { ok: false, code: 'file_missing' }
+  try {
+    return { ok: true, file: await confirmUpload(input.id, input.scope ?? 'assess') }
+  } catch (error) {
+    const code = error instanceof ApiError ? UPLOAD_CODES.find((item) => item === error.code) : undefined
+    return { ok: false, code: code ?? 'upload_failed' }
+  }
+}
+
+/**
+ * Fallback for mock / separate-HTTP-API mode: receives one file as FormData
+ * (field `file`). Live Supabase uploads use reserveUploadAction -> uploadToSignedUrl
+ * -> confirmUploadAction so file bytes never pass through Next.
  */
 export async function uploadFileAction(formData: FormData): Promise<UploadResult> {
   const file = formData.get('file')

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { uploadFileAction } from '@/app/actions'
+import { uploadFileFromBrowser } from '@/lib/uploads-client'
 import type { UploadErrorCode } from '@/lib/types'
 import { checkUpload, sizeKb, UPLOAD_MAX_FILES } from '@/lib/uploads'
 
@@ -30,10 +30,8 @@ export function useUploads() {
   }
 
   async function send(key: string, file: File) {
-    const body = new FormData()
-    body.append('file', file, file.name)
     try {
-      const result = await uploadFileAction(body)
+      const result = await uploadFileFromBrowser(file, 'assess')
       patch(key, result.ok ? { state: 'done', id: result.file.id } : { state: 'failed', error: result.code })
     } catch {
       patch(key, { state: 'failed', error: 'upload_failed' })

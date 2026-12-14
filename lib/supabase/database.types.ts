@@ -126,6 +126,7 @@ export type Database = {
       trainer_shell: { Args: NoArgs; Returns: Json }
       trainer_submission: { Args: { p_id: string }; Returns: Json }
       upload_confirm: { Args: { p_id: string; p_visitor?: string }; Returns: Json }
+      upload_pending: { Args: { p_id: string; p_visitor?: string }; Returns: Json }
       upload_reserve: {
         Args: { p_mime: string; p_name: string; p_size_kb: number; p_visitor?: string }
         Returns: Json

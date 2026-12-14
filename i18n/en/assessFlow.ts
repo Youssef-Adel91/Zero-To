@@ -19,11 +19,11 @@ const en: AssessFlowDict = {
     uploadBody: 'Deck, financials, price list, a screenshot of your ads — anything',
     pick: 'Choose from your device',
     filesLabel: 'Attached files',
-    uploadRules: 'Up to 6 files · 10 MB each · PDF, images, Excel, Word, PowerPoint, CSV',
+    uploadRules: 'Up to 6 files · PDF up to 20 MB, images up to 7 MB, others up to 10 MB · Excel, Word, PowerPoint, CSV',
     fileKind: 'File',
     uploadState: { uploading: 'Uploading', done: 'Uploaded', failed: 'Not uploaded' },
     uploadError: {
-      file_too_large: 'The file is larger than 10 MB.',
+      file_too_large: 'The file exceeds the size limit (20 MB for PDF, 7 MB for images).',
       unsupported_type: 'This file type is not supported.',
       file_missing: 'The file is empty.',
       too_many_uploads: 'You uploaded 12 files today, which is the limit. Go on with the ones already uploaded.',

@@ -668,6 +668,11 @@ export type UploadErrorCode = 'file_too_large' | 'unsupported_type' | 'file_miss
 /** What the upload server action hands back to the screen. */
 export type UploadResult = { ok: true; file: UploadedFile } | { ok: false; code: UploadErrorCode }
 
+/** What the reserve step hands back so the browser can upload directly to Supabase Storage. */
+export type ReserveUploadResult =
+  | { ok: true; id: Id; path: string; token: string; mimeType: string }
+  | { ok: false; code: UploadErrorCode }
+
 // ---- Public assessment funnel (no auth, no role) ----
 
 export type AssessFileState = 'reading' | 'done'

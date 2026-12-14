@@ -9,7 +9,7 @@ import { checkUpload, mimeOf, sizeKb, UPLOAD_ERROR_STATUS } from '@/lib/uploads'
 
 /** The messages the backend returns with each rejection (see the contract). */
 const MESSAGES = {
-  file_too_large: 'الملف أكبر من ١٠ ميجا. صغّره أو ابعت جزء منه.',
+  file_too_large: 'الملف أكبر من الحد المسموح. صغّره أو ابعت جزء منه.',
   unsupported_type: 'نوع الملف ده مش مدعوم. ابعت PDF أو صورة أو Excel أو Word أو PowerPoint.',
   file_missing: 'مفيش ملف في الطلب.',
 } as const
