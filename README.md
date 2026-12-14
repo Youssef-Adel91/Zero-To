@@ -21,12 +21,14 @@ Environment:
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL. With the anon key set, the live backend is Supabase. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon or publishable key (public by design; RLS and the function grants decide what it reaches). |
-| `NEXT_PUBLIC_API_MODE` | `live` uses the live backend in development too. `mock` keeps the design mock in a production build (design review only). Unset = live in production, mock in development. |
+| `NEXT_PUBLIC_API_MODE` | Leave it empty. With the two Supabase values set, the app runs live, sign-in included, in development and production. `mock` forces the design mock with sign-in off (design review only); `live` forces the live backend. |
 | `NEXT_PUBLIC_API_URL` | Only for a separate HTTP API that follows `docs/api-contract.md` instead of Supabase. No trailing slash. |
 | `NEXT_PUBLIC_DEMO_STATE` | `loading`, `empty` or `error` to review those states in the mock. |
 | `NEXT_PUBLIC_LOCALE` | `ar` (default) or `en`. The English build uses the same components, keys and layout with `dir="ltr"`. |
 
 Copy `.env.example` to `.env.local` and fill in the two Supabase values. Never put the service_role key or the database password in this app.
+
+All `NEXT_PUBLIC_*` values are baked in when the app is built. On Vercel or any host, set them in the project's environment variables before the build, and rebuild after you change one. Then add `https://<your-domain>/auth/callback` to Redirect URLs in Supabase (Authentication > URL Configuration), or the confirmation email will not sign anyone in. See `docs/backend.md`.
 
 Build the English version: `NEXT_PUBLIC_LOCALE=en npm run build`.
 Fonts: Noto Sans Arabic and Noto Kufi Arabic are committed under `public/fonts/` (arabic + latin subsets, variable
@@ -71,7 +73,7 @@ components/screens/  one folder per role plus the public landing and the assessm
 components/screens/ai the three assistant surfaces: student, coach, admin
 components/ui/       StatusChip, Kpi
 components/states/   Loading, Empty, Failed (wired through loading.tsx / error.tsx)
-lib/api/             the only data seam: client.ts (fetch), index.ts (typed functions), mock/ (development only)
+lib/api/             the only data seam: client.ts (fetch), index.ts (typed functions), mock/ (when no backend is set)
 app/actions.ts       server actions for every mutation, calling lib/api
 lib/i18n.ts          picks the active locale; screens import their strings from here
 lib/types.ts         every entity shape and API view model, documented
@@ -89,7 +91,7 @@ tailwind.config.ts   design tokens: colour, type scale, spacing, radius, widths,
 
 - No screen imports mock data or calls `fetch`. Screens call `lib/api` only.
 - Every `lib/api` function returns a type from `lib/types.ts` and throws `ApiError` (status, message, code) on failure.
-- The mock lives in `lib/api/mock/` and is imported only from the development branch of `lib/api/index.ts`, so production builds never load it.
+- The mock lives in `lib/api/mock/` and is imported only from the mock branch of `lib/api/index.ts`.
 - Errors render through `components/states/Failed` on every route; empty and loading are real network states, not simulated UI.
 
 ## AI rules

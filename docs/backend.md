@@ -9,12 +9,13 @@ The backend is Postgres on Supabase, with Supabase Auth for sign-in and Supabase
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon or publishable key>
-   NEXT_PUBLIC_API_MODE=live
    ```
-   On Vercel (or any host), set the first two in the project's environment variables. Production uses the live backend by default, so `NEXT_PUBLIC_API_MODE` is only needed in development.
-3. **Auth URLs.** In Authentication > URL Configuration, set Site URL to the app's address and add `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback` for development) to Redirect URLs. The confirmation email links there.
+   Leave `NEXT_PUBLIC_API_MODE` empty: with these two values set, the app runs live with sign-in, in development and in production. `NEXT_PUBLIC_API_MODE=mock` switches to fake data and turns sign-in off, so never set it on the real site.
+   On Vercel (or any host), set the two values in the project's environment variables **before** the build. `NEXT_PUBLIC_*` values are baked into the build, so changing one later needs a redeploy.
+3. **Auth URLs.** In Authentication > URL Configuration, set Site URL to the app's address and add `https://<your-domain>/auth/callback` (and `http://localhost:3000/auth/callback` for development) to Redirect URLs. The confirmation email links there; without this entry, confirming an account fails.
 4. **Email.** Email confirmation is on by default. Supabase's built-in mail sender allows only a few emails per hour, which is fine for testing. Before real students sign up, add your own SMTP in Authentication > Emails.
-5. **First admin and trainer.** Everyone who signs up is a student. After you sign up with the account you want as admin, run this in the SQL editor:
+5. **Demo accounts (quickest).** Sign up three accounts, put their emails at the top of `supabase/demo/demo_accounts.sql`, and run it in the SQL editor. It makes one admin, one coach on «دفعة تجريبية» and one enrolled student with fake work: a graded task with rubric scores, a returned one, one waiting for review, ticked steps, a paid and an overdue invoice, and a join link on the next session. It is safe to run twice.
+6. **First admin and trainer by hand.** Everyone who signs up is a student. After you sign up with the account you want as admin, run this in the SQL editor:
    ```sql
    update public.profiles set role = 'admin'
    where id = (select id from auth.users where email = 'you@example.com');
@@ -38,7 +39,8 @@ The backend is Postgres on Supabase, with Supabase Auth for sign-in and Supabase
 - **Public assessment.** Visitors have no account. The server keeps a random token in the httpOnly cookie `zt_visitor`, and the database stores only its sha256. One visitor can start at most 20 assessments a day. Interview booking can't double-book: each slot has a unique booking.
 - **Uploads.** The server action checks the file's first bytes against its type, then `upload_reserve` records a pending upload and returns a random path. The bytes go to the private `uploads` bucket (10 MB, the types in `lib/uploads.ts`), which refuses any path that wasn't reserved in the last 15 minutes. `upload_confirm` marks it stored.
 - **Route protection.** `middleware.ts` refreshes the session and sends a visitor without a session to `/login`, and a signed-in user of another role to their own home. This only guides the screens; the database checks the role again on every call.
-- **Mock mode** still works and needs no network: it is the default in `npm run dev` unless `NEXT_PUBLIC_API_MODE=live`.
+- **Mock mode** still works and needs no network: it is used in `npm run dev` when the Supabase values are empty, or when `NEXT_PUBLIC_API_MODE=mock`.
+- **Empty accounts.** A student with no cohort and a coach with no cohort see a screen that says so, instead of an error.
 
 ## The assistant
 
@@ -63,7 +65,7 @@ on conflict (starts_at) do nothing;
 
 Before real students join, make your own cohort from the demo one on `/admin/cohorts` (it copies the programme with new dates) or edit it in the Table Editor, then set `auto_enroll` on the cohort new sign-ups should join and turn it off on the demo cohort. Coaches sign up like anyone, then an admin assigns them on `/admin/cohorts`.
 
-Session join links live in `sessions.join_url` (https only). Set them in the Table Editor; the student's session card shows the Join button once a link is there.
+Session join links live in `sessions.join_url` (https only). An admin sets them on `/admin/cohorts` under «لينكات الجلسات» (a coach can set their own sessions' links through `staff_set_session_link`); the student's session card shows the Join button once a link is there.
 
 ## Types
 
@@ -76,3 +78,11 @@ npx supabase gen types typescript --project-id <ref> --schema public > lib/supab
 ## Security advisor notes
 
 The Supabase security advisor lists the `SECURITY DEFINER` functions that signed-in users and visitors can call. That is the design: they are the only write path and each checks the caller. It also lists the funnel tables as "RLS on, no policy", which is intended: nobody reads them directly.
+
+## Abuse limits, and what they don't cover
+
+- The assistant decides its answer in the database (`private.decide_ask`, a port of `lib/ai/policy.ts`); whatever the browser sends as the decision is ignored.
+- `upload_confirm` reads the stored object's real size and type from Storage and refuses a file over 10 MB or of another type than the one reserved, whatever the browser claimed.
+- Per visitor: 20 assessments and 12 uploads a day. Per signed-in user: 50 uploads a day. These count per visitor cookie, so someone who clears the cookie starts again.
+- Global caps stop a flood whatever the cookie: more than 150 new assessments or 300 visitor uploads in an hour across the whole site returns 429 `busy` until the hour passes.
+- The real fix for a scripted attacker is at the edge: a CAPTCHA (for example Cloudflare Turnstile) on the assessment start, or an IP rate limit on the host. Neither is set up yet.

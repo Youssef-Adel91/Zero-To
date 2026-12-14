@@ -65,9 +65,15 @@ Response:
 
 ### POST /me/tasks/{taskId}/submissions → `Submission`
 
-Request: `{ "summary": "one line describing this version", "fileId": "upl_7f3a" }` (`fileId` optional, from `POST /uploads`)
+Request: `{ "summary": "one line describing this version", "body": "the work itself, up to 8000 characters", "fileId": "upl_7f3a" }` (`body` and `fileId` optional; `fileId` from `POST /uploads`)
 Response: `{ "id": "sub_015", "taskId": "tsk_001", "version": 4, "state": "reviewing", "summary": "...", "submittedAt": "..." }`
-Errors: `404` task not yours, `409` a version is already in review.
+Errors: `404` task not yours, `409` a version is already in review, `422` `body_too_long`.
+
+### POST /me/steps/{stepId} → `StepProgressResult`
+
+Request: `{ "delta": 1 }` or `{ "delta": -1 }`. A plain step toggles between done and not done; a counted step («5 مقابلات») moves its count by one, from 0 to its total, and is done at the total.
+Response: `{ "stepId": "...", "done": true, "count": 3 }`
+Errors: `404` `step_not_found` (not in the student's cohort, or its week hasn't started), `422` `invalid_delta`.
 
 ### GET /me/sessions → `SessionsView`
 
@@ -153,9 +159,10 @@ Everything the grading screen renders.
 
 ### PATCH /trainer/submissions/{submissionId}/grade → `Submission`
 
-Request: `{ "score": 6.5, "note": "what to fix", "returnToStudent": false }`
+Request: `{ "score": 6.5, "note": "what to fix", "returnToStudent": false, "rubric": [{ "criterionId": "...", "score": 7 }] }` (`rubric` optional; each score is stored against its criterion, so the grade view and the coach assistant see it)
 Response: the updated `Submission` with `state: "graded"`, or `state: "returned"` when `returnToStudent` is true (the student then submits a new version).
-Errors: `422` score outside 0-10, `409` already graded by someone else.
+Errors: `422` `invalid_score` (outside 0-10 or above the criterion's maximum) or `invalid_criterion` (not this task's), `409` `already_graded` by someone else. The UI turns `409` into a notice on the queue, not an error page.
+On Supabase this is two calls: `trainer_save_rubric(p_id, p_scores)` then `trainer_grade`.
 
 ### GET /trainer/cohorts/{cohortId} → `CohortView`
 ```json
@@ -205,6 +212,17 @@ Request: `{ "email": "coach@..." }`. The account must exist. It becomes a traine
 ```
 `status` ∈ `running | enrolling | finished`.
 
+### GET /admin/sessions → `AdminSessionRow[]`
+```json
+[{ "id": "...", "title": "جلسة الأسبوع 3", "startsAt": "...", "cohortName": "دفعة تجريبية", "trainerName": "...", "joinUrl": null }]
+```
+Sessions from two hours ago on, oldest first.
+
+### PATCH /sessions/{sessionId}/link → `{ "id": "...", "joinUrl": "https://..." }`
+
+Request: `{ "url": "https://meet.example.com/abc" }`; an empty `url` removes the link. Allowed for an admin, or the coach of that session.
+Errors: `422` `invalid_url` (not https, or over 500 characters), `404` `session_not_found`.
+
 ## Uploads
 
 ### POST /uploads → `UploadedFile`
@@ -213,7 +231,7 @@ The only binary endpoint. One file per request.
 
 - Request: `multipart/form-data` with one field, `file`.
 - Auth: none for the public funnel (the upload is tied to the visitor's assessment cookie); the student and trainer surfaces send their session cookie as usual.
-- Limits: at most **10 MB** per file (`UPLOAD_MAX_KB` = 10240 in `lib/uploads.ts`) and at most **6 files** per assessment session.
+- Limits: at most **10 MB** per file (`UPLOAD_MAX_KB` = 10240 in `lib/uploads.ts`) and at most **6 files** per assessment session. A visitor can upload 12 files a day and a signed-in user 50 (`429` `too_many_uploads`). After the bytes are stored, the server checks the stored object's real size and type, not the ones the browser sent.
 - Allowed types (`UPLOAD_TYPES` in `lib/uploads.ts`): `application/pdf`, `image/png`, `image/jpeg`, `image/webp`, `text/csv`, `text/plain`, `application/vnd.ms-excel`, and the Office Open XML types for `.xlsx`, `.docx`, `.pptx`. The server checks the bytes, not only the extension.
 
 Response:
@@ -356,11 +374,13 @@ The weekly numbers, the assistant's summary, the suggested interventions and `tr
 | Settings | change display name | `PATCH /me/profile` |
 | Admin cohorts | new cohort from an existing one | `POST /admin/cohorts` |
 | Admin cohorts | assign a coach | `POST /admin/cohorts/{cohortId}/trainers` |
+| Admin cohorts | set a session's join link | `PATCH /sessions/{sessionId}/link` |
+| Current task | tick a step, or count one more | `POST /me/steps/{stepId}` |
 
 They are called from `app/actions.ts` and `app/admin-actions.ts` (server actions), which call `lib/api` like every read does.
 
 ## Front-end wiring
 
-- Live by default in production. `NEXT_PUBLIC_API_MODE=mock` uses the mock adapter for design review; `NEXT_PUBLIC_API_MODE=live` forces the real API in development.
-- The mock lives in `lib/api/mock/` and is only imported from the development branch in `lib/api/index.ts`.
+- Live whenever the Supabase values are set, in development and production. Without them, development uses the mock and production uses `NEXT_PUBLIC_API_URL`. `NEXT_PUBLIC_API_MODE=mock` forces the mock with sign-in off (design review only); `live` forces the real API. The rule lives in `lib/supabase/env.ts`.
+- The mock lives in `lib/api/mock/` and is only imported from the mock branch in `lib/api/index.ts`.
 - Every mutation goes through a server action in `app/actions.ts`, which calls `lib/api` and revalidates the paths it changed.
