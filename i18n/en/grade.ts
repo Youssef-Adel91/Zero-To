@@ -25,6 +25,7 @@ const en: GradeDict = {
     insufficient: 'Not enough evidence',
     evidence: 'From the student',
     evidenceFileText: 'From the text of the attached file; found there',
+    graderLine: 'The submission has a line aimed at the grader. The draft ignores it and never counts it as evidence; keep it in mind as you grade:',
     unverified: 'Unverified quote',
     unverifiedHint: 'The model says this is from the file, but it is not in the file\'s text (or the file is an image with no text). This score is left out of the draft; set it yourself.',
     unverifiedShow: 'Show what the model quoted',

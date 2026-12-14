@@ -15,11 +15,14 @@ export default function AiDraftCard({
   draft,
   enabled,
   notice,
+  graderLines = [],
 }: {
   submissionId: string
   draft: AiGradingDraft | null | undefined
   enabled: boolean
   notice?: string
+  /** Sentences in the submission that speak to the grader; never evidence. */
+  graderLines?: string[]
 }) {
   const ok = draft?.status === 'ok' ? draft : null
   const note = notice ? t.notes[notice as keyof typeof t.notes] ?? t.notes.failed : null
@@ -32,6 +35,14 @@ export default function AiDraftCard({
       </div>
       <div className="px-5 py-3 text-12 text-muted">{enabled ? t.intro : t.off}</div>
       {note ? <p role="alert" className="px-5 pb-2 text-12 text-amber">{note}</p> : null}
+      {graderLines.length ? (
+        <div className="mx-5 mb-2 rounded-6 bg-amber-wash px-3 py-2 text-12 text-amber">
+          <p className="font-semibold">{t.graderLine}</p>
+          <ul className="mt-1">
+            {graderLines.map((line) => <li key={line}>«<bdi>{line}</bdi>»</li>)}
+          </ul>
+        </div>
+      ) : null}
 
       {ok ? (
         <div className="px-5 pb-2">
