@@ -52,6 +52,7 @@ export type Database = {
       admin_create_cohort: { Args: { p_name: string; p_source: string; p_starts_on: string }; Returns: Json }
       admin_insights: { Args: NoArgs; Returns: Json }
       admin_overview: { Args: NoArgs; Returns: Json }
+      admin_sessions: { Args: NoArgs; Returns: Json }
       admin_payments: { Args: NoArgs; Returns: Json }
       admin_shell: { Args: NoArgs; Returns: Json }
       assess_analysis: { Args: { p_visitor: string }; Returns: Json }
@@ -72,13 +73,20 @@ export type Database = {
       me_dashboard: { Args: NoArgs; Returns: Json }
       me_peers: { Args: NoArgs; Returns: Json }
       me_sessions: { Args: NoArgs; Returns: Json }
+      me_step_progress: { Args: { p_delta: number; p_step: string }; Returns: Json }
       me_shell: { Args: NoArgs; Returns: Json }
       me_submissions: { Args: NoArgs; Returns: Json }
+      me_submit_task: {
+        Args: { p_body?: string; p_file_id?: string; p_summary: string; p_task_id: string }
+        Returns: Json
+      }
       me_submit_version: { Args: { p_file_id?: string; p_summary: string; p_task_id: string }; Returns: Json }
       me_tasks: { Args: NoArgs; Returns: Json }
       me_update_name: { Args: { p_full_name: string }; Returns: Json }
+      staff_set_session_link: { Args: { p_session: string; p_url: string }; Returns: Json }
       trainer_assistant: { Args: NoArgs; Returns: Json }
       trainer_cohort: { Args: { p_cohort?: string }; Returns: Json }
+      trainer_save_rubric: { Args: { p_id: string; p_scores: Json }; Returns: Json }
       trainer_grade: { Args: { p_id: string; p_note: string; p_return?: boolean; p_score: number }; Returns: Json }
       trainer_grade_view: { Args: { p_id: string }; Returns: Json }
       trainer_queue: { Args: NoArgs; Returns: Json }
