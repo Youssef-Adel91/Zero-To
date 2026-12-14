@@ -84,7 +84,7 @@ const en: LandingDict = {
       { q: 'Do I need a ready idea to start?', a: 'No. The assessment starts from what you have, and if you have no idea yet it shows you where to begin.' },
       { q: 'Is the programme online or in person?', a: 'Fully online: tasks and submissions on the platform, and the weekly session is a call at a fixed time.' },
       { q: 'How much of my time does it take?', a: '6 to 8 hours a week, spread over short tasks.' },
-      { q: 'Is the platform working now?', a: 'The platform works end to end: sign-up, accounts, tasks, submissions and grading. The data you see is sample data so you can try it without entering a real company.' },
+      { q: 'Is the platform working now?', a: 'The platform works end to end: sign-up, accounts, tasks, submissions and grading. You sign up, take the assessment, and your first task is waiting for you.' },
     ],
   },
   footer: { meta: 'Zero To · Cairo', cta: 'Start the assessment' },
