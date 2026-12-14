@@ -21,12 +21,13 @@ Environment:
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL. With the anon key set, the live backend is Supabase. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon or publishable key (public by design; RLS and the function grants decide what it reaches). |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server only, never `NEXT_PUBLIC_`. Verifies and deletes pending uploads; uploads fail without it. Mark it Sensitive on Vercel. |
 | `NEXT_PUBLIC_API_MODE` | Leave it empty. With the two Supabase values set, the app runs live, sign-in included, in development and production. `mock` forces the design mock with sign-in off (design review only); `live` forces the live backend. |
 | `NEXT_PUBLIC_API_URL` | Only for a separate HTTP API that follows `docs/api-contract.md` instead of Supabase. No trailing slash. |
 | `NEXT_PUBLIC_DEMO_STATE` | `loading`, `empty` or `error` to review those states in the mock. |
 | `NEXT_PUBLIC_LOCALE` | `ar` (default) or `en`. The English build uses the same components, keys and layout with `dir="ltr"`. |
 
-Copy `.env.example` to `.env.local` and fill in the two Supabase values. Never put the service_role key or the database password in this app.
+Copy `.env.example` to `.env.local` and fill in the Supabase values. The service_role key stays on the server: never give it a `NEXT_PUBLIC_` name (`npm run check:server-only` guards this). Never put the database password in this app.
 
 All `NEXT_PUBLIC_*` values are baked in when the app is built. On Vercel or any host, set them in the project's environment variables before the build, and rebuild after you change one. Then add `https://<your-domain>/auth/callback` to Redirect URLs in Supabase (Authentication > URL Configuration), or the confirmation email will not sign anyone in. See `docs/backend.md`.
 

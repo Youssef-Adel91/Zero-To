@@ -13,6 +13,7 @@
     "test:grading": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/grading-core.test.mjs tests/coach-isolation.test.mjs tests/attachments.test.mjs tests/pdf-text.test.mjs tests/submission-guards.test.mjs tests/eval-sheet.test.mjs",
     "eval:grading": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/grading-eval.mjs",
     "check:server-only": "node scripts/check-server-only.mjs",
+    "check:storage-anon": "node --env-file-if-exists=.env.local scripts/check-storage-anon.mjs",
     "eval:grading:sheet": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/grading-eval-sheet.mjs"
   },
   "keywords": [],

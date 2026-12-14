@@ -5,12 +5,15 @@
  *   2. Browser uploads the file bytes directly to Supabase Storage via `uploadToSignedUrl`
  *      so large files (up to 20 MB) never pass through Next.js / Vercel.
  *   3. confirmUpload: reads the first 4 KB of the stored object to verify magic bytes
- *      (`bytesMatch`), deletes the object if invalid, or confirms it via `upload_confirm`.
+ *      (`bytesMatch`), then confirms it via `upload_confirm`. A file that fails
+ *      either check is deleted. Reading and deleting use the service_role key,
+ *      after `upload_pending` has checked the upload belongs to the caller.
  *
  * The bucket refuses any path that wasn't reserved in the last 15 minutes.
  */
 import type { UploadedFile } from '@/lib/types'
 import { mimeOf, sizeKb } from '@/lib/uploads'
+import { supabaseAdmin } from '@/lib/supabase/admin'
 import { supabaseServer } from '@/lib/supabase/server'
 import { ApiError } from '../client'
 import { rpc } from './rpc'
@@ -53,24 +56,40 @@ export async function confirmUpload(id: string, scope: UploadScope = 'assess'): 
     p_visitor: visitor,
   })
 
-  const storage = supabaseServer().storage.from('uploads')
+  const storage = supabaseAdmin().storage.from('uploads')
   const { data: signed, error: signError } = await storage.createSignedUrl(pending.path, 60)
   if (signError || !signed?.signedUrl) throw new ApiError(502, 'الملف ما اترفعش، جرّب تاني.', 'upload_failed')
 
   const res = await fetch(signed.signedUrl, { headers: { Range: 'bytes=0-4095' }, cache: 'no-store' })
   if (res.status === 416) {
-    await storage.remove([pending.path]).catch(() => {})
+    await discard(pending.path)
     throw new ApiError(422, 'مفيش ملف في الطلب.', 'file_missing')
   }
   if (!res.ok) throw new ApiError(502, 'الملف ما اترفعش، جرّب تاني.', 'upload_failed')
 
   const firstBytes = new Uint8Array(await res.arrayBuffer())
   if (!bytesMatch(pending.mimeType, firstBytes)) {
-    await storage.remove([pending.path]).catch(() => {})
+    await discard(pending.path)
     throw new ApiError(415, 'نوع الملف مش مطابق لمحتواه.', 'unsupported_type')
   }
 
-  return rpc<UploadedFile>('upload_confirm', { p_id: id, p_visitor: visitor })
+  return confirmOrDiscard(id, visitor, pending.path)
+}
+
+async function discard(path: string): Promise<void> {
+  const { error } = await supabaseAdmin().storage.from('uploads').remove([path])
+  if (error) console.error('Could not delete a rejected upload:', path, error.message)
+}
+
+/** `upload_confirm`, deleting the object when it rejects the file's size or type. */
+async function confirmOrDiscard(id: string, visitor: string | undefined, path: string): Promise<UploadedFile> {
+  try {
+    return await rpc<UploadedFile>('upload_confirm', { p_id: id, p_visitor: visitor })
+  } catch (error) {
+    // Only a verdict on the file: after a 5xx it may still be good.
+    if (error instanceof ApiError && [413, 415, 422].includes(error.status)) await discard(path)
+    throw error
+  }
 }
 
 export async function uploadFile(file: File, scope: UploadScope = 'assess'): Promise<UploadedFile> {
@@ -89,5 +108,5 @@ export async function uploadFile(file: File, scope: UploadScope = 'assess'): Pro
   const { error } = await supabaseServer().storage.from('uploads').upload(slot.path, bytes, { contentType: mime, upsert: false })
   if (error) throw new ApiError(502, 'الملف ما اترفعش، جرّب تاني.', 'upload_failed')
 
-  return rpc<UploadedFile>('upload_confirm', { p_id: slot.id, p_visitor: visitor })
+  return confirmOrDiscard(slot.id, visitor, slot.path)
 }
