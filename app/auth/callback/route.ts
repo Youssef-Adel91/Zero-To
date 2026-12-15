@@ -2,10 +2,12 @@ import { NextResponse, type NextRequest } from 'next/server'
 import type { EmailOtpType } from '@supabase/supabase-js'
 import { supabaseServer } from '@/lib/supabase/server'
 import { RECOVERY_COOKIE, RECOVERY_MAX_AGE, RECOVERY_PATH } from '@/lib/auth-recovery'
+import { safeNext } from '@/lib/safe-next'
 
-/** Only same-site paths: an absolute URL in ?next= would be an open redirect. */
-function safeNext(value: string | null): string | null {
-  return value && value.startsWith('/') && !value.startsWith('//') ? value : null
+/** Redirect to a same-site path; anything that would resolve off this origin goes to the fallback. */
+function sameSite(path: string | null, fallback: string, request: NextRequest): URL {
+  const target = new URL(path ?? fallback, request.nextUrl.origin)
+  return target.origin === request.nextUrl.origin ? target : new URL(fallback, request.nextUrl.origin)
 }
 
 /**
@@ -40,5 +42,5 @@ export async function GET(request: NextRequest) {
     })
     return response
   }
-  return NextResponse.redirect(new URL(next ?? '/student', request.url))
+  return NextResponse.redirect(sameSite(next, '/student', request))
 }

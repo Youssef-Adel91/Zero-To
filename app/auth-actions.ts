@@ -7,14 +7,10 @@ import { supabaseServer } from '@/lib/supabase/server'
 import { authEnabled } from '@/lib/supabase/env'
 import type { AuthErrorCode, AuthState } from '@/lib/types'
 import { RECOVERY_COOKIE, RECOVERY_PATH } from '@/lib/auth-recovery'
+import { safeNext } from '@/lib/safe-next'
 
 const HOME = { student: '/student', trainer: '/trainer', admin: '/admin' } as const
 
-/** Only same-site paths: an absolute URL in ?next= would be an open redirect. */
-function safeNext(value: FormDataEntryValue | null): string | null {
-  const next = typeof value === 'string' ? value : ''
-  return next.startsWith('/') && !next.startsWith('//') ? next : null
-}
 
 function codeFor(message: string): AuthErrorCode {
   const text = message.toLowerCase()
