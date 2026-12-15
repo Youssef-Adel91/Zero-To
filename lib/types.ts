@@ -942,9 +942,25 @@ export interface SubmitTaskState {
 
 // ---- Sign-in ----
 
-export type AuthErrorCode = 'invalid' | 'missing' | 'weak' | 'taken' | 'unconfirmed' | 'failed' | 'disabled'
+export type AuthErrorCode =
+  | 'invalid'
+  | 'missing'
+  | 'weak'
+  | 'taken'
+  | 'unconfirmed'
+  | 'mismatch'
+  | 'same_password'
+  | 'failed'
+  | 'disabled'
 
 export interface AuthState {
   error: AuthErrorCode | null
-  notice?: 'check_email'
+  /** check_email: a confirmation email went out (screen 06). reset_sent: a reset link went out (screen 08). */
+  notice?: 'check_email' | 'reset_sent'
+  /** The address an email was sent to, shown back on 06 and 08. */
+  email?: string
+  /** Seconds before another email may be requested; set when a resend came too soon. */
+  retryIn?: number
+  /** Bumped on every successful send so the client restarts its countdown. */
+  sentAt?: number
 }

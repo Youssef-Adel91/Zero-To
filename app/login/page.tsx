@@ -1,13 +1,12 @@
 import type { Metadata } from 'next'
-import LoginForm from '@/components/screens/auth/LoginForm'
+import SignInForm from '@/components/screens/auth/SignInForm'
+import SignUpForm from '@/components/screens/auth/SignUpForm'
 import { meta } from '@/lib/i18n'
 
 export const metadata: Metadata = { title: meta.titles.login }
 
+/** /login is sign in (01, 03, 05); /login?mode=signup is sign up (02, 04, 06). */
 export default function LoginPage({ searchParams }: { searchParams: { next?: string; mode?: string } }) {
-  return (
-    <main className="min-h-screen flex items-center justify-center px-4 py-10 bg-paper">
-      <LoginForm next={searchParams.next ?? ''} signup={searchParams.mode === 'signup'} />
-    </main>
-  )
+  const next = searchParams.next ?? ''
+  return searchParams.mode === 'signup' ? <SignUpForm key="signup" next={next} /> : <SignInForm key="signin" next={next} />
 }
