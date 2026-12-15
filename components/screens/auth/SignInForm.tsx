@@ -6,6 +6,7 @@ import { useFormState } from 'react-dom'
 import { resendConfirmationAction, signInAction } from '@/app/auth-actions'
 import { auth as t } from '@/lib/i18n'
 import type { AuthState } from '@/lib/types'
+import { PASSWORD_RECOVERY_ENABLED } from '@/lib/auth-recovery'
 import EmailSent from './EmailSent'
 import { Alert, AlertButton, Field, PasswordField, SubmitButton } from './parts'
 
@@ -46,9 +47,13 @@ export default function SignInForm({ next }: { next: string }) {
       <h1 className="auth__title">{t.title}</h1>
       <p className="auth__lead">{t.lead}</p>
       {error === 'invalid' ? (
-        <Alert message={t.errors.invalid}>
-          <Link className="alert__act" href="/login/forgot">{t.recover}</Link>
-        </Alert>
+        PASSWORD_RECOVERY_ENABLED ? (
+          <Alert message={t.errors.invalid}>
+            <Link className="alert__act" href="/login/forgot">{t.recover}</Link>
+          </Alert>
+        ) : (
+          <Alert message={t.errors.invalid} />
+        )
       ) : error === 'unconfirmed' ? (
         <Alert message={t.errors.unconfirmed}>
           <form action={resend}>
@@ -77,7 +82,9 @@ export default function SignInForm({ next }: { next: string }) {
           label={t.password}
           name="password"
           autoComplete="current-password"
-          aside={<Link className="link-quiet" href="/login/forgot">{t.forgotLink}</Link>}
+          aside={
+            PASSWORD_RECOVERY_ENABLED ? <Link className="link-quiet" href="/login/forgot">{t.forgotLink}</Link> : undefined
+          }
         />
         <SubmitButton label={t.signIn} />
       </form>
