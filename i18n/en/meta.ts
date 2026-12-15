@@ -4,6 +4,8 @@ const en: MetaDict = {
   description: 'Zero To runs the founder programme: tasks, sessions, submissions and reviews.',
   titles: {
     login: 'Sign in',
+    loginForgot: 'Forgot password',
+    loginReset: 'New password',
     assess: 'Free business assessment',
     assessQuestions: 'Questions built for you',
     assessAnalysis: 'Reading what you sent',

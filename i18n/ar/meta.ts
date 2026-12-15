@@ -3,6 +3,8 @@ const ar = {
   /** Browser tab titles, one per route. */
   titles: {
     login: 'الدخول',
+    loginForgot: 'نسيت كلمة السر',
+    loginReset: 'كلمة سر جديدة',
     assess: 'تقييم مجاني لشركتك',
     assessQuestions: 'أسئلة على مقاسك',
     assessAnalysis: 'بقرأ اللي بعتّه',
