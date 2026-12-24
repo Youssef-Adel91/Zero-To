@@ -40,3 +40,14 @@ export const SKILL_TASKS: Record<SkillKey, string[]> = {
   discipline: ['w1-memo', 'w3-memo', 'w4-final'],
   payer: ['w2-offer', 'w3-commitment'],
 }
+
+/** The task as it applies to this participant: shown above the form, no model needed. */
+export function forYou(profile: Profile, skill: SkillKey): string[] {
+  const s = profile.skills.find((x) => x.key === skill)!
+  const how = {
+    guided: 'ابدأ بصف واحد بس، واعرضه على المساعد قبل ما تكمّل الباقي.',
+    coached: 'اكتب مسودتك كاملة، وبعدين اسأل المساعد عن أضعف سطر فيها.',
+    challenged: 'سلّم من غير مساعدة لو تقدر، وزوّد على المطلوب دليل أقوى.',
+  }[s.level]
+  return [...(s.level === 'challenged' ? [] : [`من البوابة: ${s.evidence}`]), how, ...profile.flags]
+}

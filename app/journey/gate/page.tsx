@@ -142,7 +142,7 @@ export default async function Gate({ searchParams }: { searchParams: { step?: st
             <>
               <h1>قبل ما تبعت</h1>
               {missing.length ? <p className="note">لسه ناقص: {missing.join('، ')}.</p> : <p className="note ok">كله مكتمل. بعد الإرسال مش هتقدر تعدّل.</p>}
-              <p className="muted">الـAI بيعلّم على كل بند «عدّى» أو «على الحد» أو «ما عدّاش»، ومؤسس بيأكد قبل ما توصلك النتيجة.</p>
+              <p className="muted">النظام بيعلّم على كل بند «عدّى» أو «على الحد» أو «ما عدّاش»، ومؤسس بيأكد قبل ما توصلك النتيجة.</p>
             </>
           ) : null}
 

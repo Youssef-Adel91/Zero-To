@@ -29,7 +29,7 @@ export default function Home() {
           <div className="cols">
             <div className="card stack gap-s"><h3>٥ محادثات «آخر مرة»</h3><p className="muted">تكلّم خمسة حصلتلهم المشكلة، وتكتب إيه حصل وكلامهم بالحرف.</p></div>
             <div className="card stack gap-s"><h3>٥ أسئلة مكتوبة</h3><p className="muted">المشكلة، وإزاي توصلهم، وامتى توقّف، ومين هيدفع، وعايز تطلع بإيه.</p></div>
-            <div className="card stack gap-s"><h3>رد بنقط الإصلاح</h3><p className="muted">الـAI بيعلّم على كل بند، ومؤسس بيأكد. لو لسه، بتعرف أنهي بند وإزاي تعيده.</p></div>
+            <div className="card stack gap-s"><h3>رد بنقط الإصلاح</h3><p className="muted">النظام بيعلّم على كل بند، ومؤسس بيأكد. لو لسه، بتعرف أنهي بند وإزاي تعيده.</p></div>
           </div>
         </section>
 

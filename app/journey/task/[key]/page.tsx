@@ -7,6 +7,7 @@ import TaskFields from '@/components/zt/TaskFields'
 import * as store from '@/lib/zt/store'
 import { coachConfigured } from '@/lib/zt/coach'
 import { taskByKey } from '@/lib/zt/program'
+import { buildProfile, forYou } from '@/lib/zt/profile'
 import { askCoach, saveTask } from '../../actions'
 
 export const metadata: Metadata = { title: 'التاسك' }
@@ -31,6 +32,7 @@ export default async function TaskPage({ params, searchParams }: { params: { key
         <Link href="/journey" className="muted small">رجوع لرحلتي</Link>
         <h1>{task.title}</h1>
         <p>{task.brief} <Tag>بيعدّيه: {task.grader}</Tag></p>
+        <div className="card stack gap-s"><h3>ليك انت</h3>{forYou(buildProfile(app.data, work), task.skill).map((line) => <p key={line} className="muted">{line}</p>)}</div>
         {searchParams.error ? <p className="note bad" role="alert">{searchParams.error}</p> : null}
         {searchParams.saved ? <p className="note ok" role="status">{searchParams.saved === 'sent' ? 'اتسلّم.' : 'المسودة اتحفظت.'}</p> : null}
         {mine?.coachNote ? <p className={`note ${mine.status === 'passed' ? 'ok' : ''}`}>المدرب: {mine.coachNote}</p> : null}
