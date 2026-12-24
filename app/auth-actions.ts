@@ -9,7 +9,7 @@ import type { AuthErrorCode, AuthState } from '@/lib/types'
 import { RECOVERY_COOKIE, RECOVERY_PATH } from '@/lib/auth-recovery'
 import { safeNext } from '@/lib/safe-next'
 
-const HOME = { student: '/student', trainer: '/trainer', admin: '/admin' } as const
+const HOME = { student: '/journey', trainer: '/trainer', admin: '/admin' } as const
 
 
 function codeFor(message: string): AuthErrorCode {
@@ -52,7 +52,7 @@ export async function signUpAction(_previous: AuthState, formData: FormData): Pr
   if (error) return { error: codeFor(error.message) }
   // With email confirmation on (the Supabase default) there is no session yet.
   if (!data.session) return { error: null, notice: 'check_email' }
-  redirect(safeNext(formData.get('next')) ?? '/student')
+  redirect(safeNext(formData.get('next')) ?? '/journey')
 }
 
 // ---- Password recovery and resending emails ----

@@ -26,11 +26,13 @@ export const NAV: Record<Role, NavEntry[]> = {
   ],
   trainer: [
     { key: 'queue', href: '/trainer', icon: 'home' },
+    { key: 'journey', href: '/coach', icon: 'task' },
     { key: 'ai', href: '/trainer/ai', icon: 'spark' },
     { key: 'cohort', href: '/trainer/cohort', icon: 'people' },
   ],
   admin: [
     { key: 'overview', href: '/admin', icon: 'home' },
+    { key: 'gate', href: '/founders', icon: 'up' },
     { key: 'cohorts', href: '/admin/cohorts', icon: 'people' },
     { key: 'insights', href: '/admin/insights', icon: 'spark' },
     { key: 'rubrics', href: '/admin/rubrics', icon: 'task' },

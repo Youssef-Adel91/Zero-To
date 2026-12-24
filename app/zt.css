@@ -1,0 +1,53 @@
+/* Zero To 2.0: the tokens of the Figma file "01 Foundations", scoped to .zt so
+   the older portals keep their own styles. html.dark flips them. */
+@font-face{font-family:'Readex Pro';font-weight:160 700;font-display:swap;src:url('/fonts/readex-pro-arabic.woff2') format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:'Readex Pro';font-weight:160 700;font-display:swap;src:url('/fonts/readex-pro-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+
+.zt{--bg:#f4eee7;--cell:#fffcf8;--elev:#fbf6f1;--fill:#0b1a2414;--sep:#0b1a241f;--label:#0b1a24;--label-2:#4a5a66;--primary:#0d2738;--on-primary:#fbf6f1;--signal:#5af2d2;--signal-text:#00715f;--signal-tint:#d9f7ef;--amber:#8a5300;--amber-tint:#f8e7cc;--red:#b3261e;--red-tint:#f9dedc;--track:#0d27381a;--night:#061019;--cream:#fbf6f1;
+  min-height:100svh;background:var(--bg);color:var(--label);font-family:'Noto Sans Arabic',system-ui,sans-serif;font-size:16px;line-height:1.75;direction:rtl}
+html.dark .zt{--bg:#061019;--cell:#0d1c27;--elev:#12263a;--fill:#fbf6f11f;--sep:#fbf6f11f;--label:#fbf6f1;--label-2:#a9b6bf;--primary:#fbf6f1;--on-primary:#0b1a24;--signal-text:#5af2d2;--signal-tint:#0f3a36;--amber:#f2b866;--amber-tint:#3a2a12;--red:#ff8a80;--red-tint:#3d1a18;--track:#fbf6f11f}
+.zt *{box-sizing:border-box}
+.zt h1,.zt h2,.zt h3{font-family:'Readex Pro','Noto Sans Arabic',sans-serif;line-height:1.4;margin:0;font-weight:600;text-wrap:balance}
+.zt h1{font-size:clamp(28px,4.4vw,44px)} .zt h2{font-size:clamp(21px,2.6vw,28px)} .zt h3{font-size:18px}
+.zt p{margin:0} .zt a{color:inherit}
+.zt .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.zt .narrow{max-width:720px}
+.zt .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;padding-bottom:14px}
+.zt .brand{display:flex;align-items:center;gap:10px;font-family:'Readex Pro',sans-serif;font-weight:600;font-size:18px;text-decoration:none}
+.zt .nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.zt .nav a,.zt .nav button{min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px;text-decoration:none;color:var(--label-2);background:none;border:0;font:inherit;cursor:pointer}
+.zt .btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;padding:0 24px;border-radius:14px;border:0;background:var(--primary);color:var(--on-primary);font:600 16px 'Noto Sans Arabic',sans-serif;cursor:pointer;text-decoration:none}
+.zt a.btn{color:var(--on-primary)}
+.zt .btn.quiet{background:var(--fill);color:var(--label)} .zt a.btn.quiet{color:var(--label)}
+.zt .btn.signal,.zt a.btn.signal{background:var(--signal);color:var(--night)}
+.zt .btn:disabled{opacity:.55;cursor:progress}
+.zt :focus-visible{outline:3px solid var(--signal-text);outline-offset:2px}
+.zt .stack{display:flex;flex-direction:column;gap:16px} .zt .gap-s{gap:8px} .zt .gap-l{gap:32px}
+.zt .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center} .zt .between{justify-content:space-between}
+.zt .card{background:var(--cell);border-radius:20px;padding:22px}
+.zt .list{background:var(--cell);border-radius:20px;overflow:hidden}
+.zt .list>*{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 20px;min-height:56px;text-decoration:none;border-bottom:1px solid var(--sep)}
+.zt .list>*:last-child{border-bottom:0}
+.zt .muted{color:var(--label-2)} .zt .small{font-size:14px}
+.zt .tag{display:inline-block;white-space:nowrap;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:600;background:var(--fill)}
+.zt .tag.ok{background:var(--signal-tint);color:var(--signal-text)} .zt .tag.warn{background:var(--amber-tint);color:var(--amber)} .zt .tag.bad{background:var(--red-tint);color:var(--red)}
+.zt .note{border-radius:14px;padding:12px 16px;background:var(--amber-tint);color:var(--amber)} .zt .note.ok{background:var(--signal-tint);color:var(--signal-text)} .zt .note.bad{background:var(--red-tint);color:var(--red)}
+.zt label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.zt input,.zt textarea,.zt select{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--sep);background:var(--elev);color:var(--label);padding:10px 14px;font:400 16px 'Noto Sans Arabic',sans-serif}
+.zt textarea{min-height:96px;resize:vertical}
+.zt .hint{font-weight:400;font-size:14px;color:var(--label-2)}
+.zt .probe{font-weight:400;font-size:14px;color:var(--amber);background:var(--amber-tint);border-radius:10px;padding:6px 12px}
+.zt fieldset{border:0;margin:0;padding:0;min-width:0} .zt legend{font-weight:600;padding:0;margin-bottom:8px}
+.zt .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.zt .rowset{border-top:1px solid var(--sep);padding-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.zt .split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.zt .chat{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto}
+.zt .msg{border-radius:14px;padding:10px 14px;white-space:pre-wrap;font-size:15px}
+.zt .msg.user{background:var(--fill);align-self:flex-start} .zt .msg.assistant{background:var(--signal-tint);align-self:stretch}
+.zt .zbar{height:6px;border-radius:9px;background:var(--track);overflow:hidden} .zt .zbar i{display:block;height:100%;background:var(--primary)}
+.zt .night{background:var(--night);color:var(--cream);border-radius:28px;padding:clamp(24px,5vw,56px)}
+.zt .night .muted{color:#a9b6bf} .zt .night .btn{background:var(--signal);color:var(--night)} .zt .night .btn.quiet{background:#fbf6f11f;color:var(--cream)}
+.zt .hero{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;align-items:center}
+.zt .foot{padding-top:32px;padding-bottom:40px;color:var(--label-2);font-size:14px}
+@media (max-width:820px){.zt .split,.zt .hero{grid-template-columns:1fr}.zt .night{border-radius:20px}}
+@media print{.zt .nav,.zt .btn{display:none}}

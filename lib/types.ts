@@ -9,6 +9,7 @@ export type NavKey =
   | 'home' | 'tasks' | 'sessions' | 'submissions' | 'reports' | 'peers' | 'settings'
   | 'queue' | 'cohort' | 'overview' | 'cohorts' | 'payments'
   | 'assistant' | 'ai' | 'insights' | 'rubrics'
+  | 'journey' | 'gate'
 
 /** Identity, meter and nav badges shown in the sidebar for one role. GET /{scope}/shell. */
 export interface ShellViewer {

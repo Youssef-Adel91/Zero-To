@@ -5,7 +5,7 @@ const ar = {
     queue: 'طابور المراجعة', cohort: 'الدفعة',
     overview: 'نظرة عامة', cohorts: 'الدفعات', payments: 'المدفوعات',
     assistant: 'المساعد', ai: 'مسودة التصحيح', insights: 'رؤى الأسبوع',
-    rubrics: 'معايير التقييم',
+    rubrics: 'معايير التقييم', journey: 'رحلة الأفكار', gate: 'طلبات البوابة',
   },
   groupProgram: 'البرنامج',
   groupAccount: 'الحساب',

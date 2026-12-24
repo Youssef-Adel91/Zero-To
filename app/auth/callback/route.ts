@@ -42,5 +42,5 @@ export async function GET(request: NextRequest) {
     })
     return response
   }
-  return NextResponse.redirect(sameSite(next, '/student', request))
+  return NextResponse.redirect(sameSite(next, '/journey', request))
 }

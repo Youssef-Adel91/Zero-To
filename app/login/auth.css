@@ -17,17 +17,17 @@
    ============================================================ */
 .zero-to-auth{
   /* colour */
-  --paper:#F2F2EC;
-  --paper-raised:#FBFBF7;
-  --ink:#0A2624;
-  --teal-deep:#00796A;
-  --teal:#00A88F;
-  --lime:#D8F25A;
-  --lime-hover:#CBE84B;
-  --lime-active:#BCDA39;
+  --paper:#f4eee7;
+  --paper-raised:#fffcf8;
+  --ink:#0b1a24;
+  --teal-deep:#00715f;
+  --teal:#00a88f;
+  --lime:#5af2d2;
+  --lime-hover:#46e3c2;
+  --lime-active:#33cfae;
 
-  --line:rgba(10,38,36,.16);
-  --line-strong:rgba(10,38,36,.34);
+  --line:rgba(11,26,36,.14);
+  --line-strong:rgba(11,26,36,.32);
   --muted:rgba(10,38,36,.68);
   --line-ink:rgba(242,242,236,.18);
   --muted-ink:rgba(242,242,236,.68);

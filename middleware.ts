@@ -9,8 +9,11 @@ const AREAS = [
   { prefix: '/admin', role: 'admin' },
   // The free assessment needs a student account (owner's call, Dec 14).
   { prefix: '/assess', role: 'student' },
+  { prefix: '/journey', role: 'student' },
+  { prefix: '/founders', role: 'admin' },
+  { prefix: '/coach', role: 'trainer', also: 'admin' },
 ] as const
-const HOME = { student: '/student', trainer: '/trainer', admin: '/admin' } as const
+const HOME = { student: '/journey', trainer: '/trainer', admin: '/admin' } as const
 
 /**
  * Keeps the Supabase session fresh and guards the three portals: no session
@@ -42,13 +45,13 @@ export async function middleware(request: NextRequest) {
     const url = new URL('/login', request.url)
     url.searchParams.set('next', path)
     // A visitor heading for the assessment has no account yet: open sign-up, not sign-in.
-    if (area.prefix === '/assess') url.searchParams.set('mode', 'signup')
+    if (area.prefix === '/assess' || area.prefix === '/journey') url.searchParams.set('mode', 'signup')
     return NextResponse.redirect(url)
   }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', data.user.id).single()
   const role = profile?.role ?? 'student'
-  if (role !== area.role) return NextResponse.redirect(new URL(HOME[role], request.url))
+  if (role !== area.role && !('also' in area && role === area.also)) return NextResponse.redirect(new URL(HOME[role], request.url))
   return response
 }
 
