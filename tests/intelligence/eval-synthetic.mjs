@@ -3,6 +3,12 @@
 // configuration it prints what to set and exits 0 without calling anything.
 //
 //   node tests/intelligence/eval-synthetic.mjs
+//   ZT_EVAL_MODELS="qwen3:14b,jais-2-8b-chat" node tests/intelligence/eval-synthetic.mjs
+//   node tests/intelligence/eval-synthetic.mjs --report /tmp/eval.json
+//
+// Replaying the same suite across models is the point: one endpoint, several
+// models, the identical cases. Naturalness and coaching are for a human to
+// score; the report leaves those fields empty rather than filling them in.
 //
 // Five Zero To-shaped cases per operation family, synthetic only: no real
 // founder, project or submission data appears here. It measures the four
@@ -10,6 +16,7 @@
 // accepts the answer), Arabic output where Arabic was asked for, grounding (no
 // number that is absent from the sources and the task), and coaching (the reply
 // does not hand over the task's own rubric text).
+import { writeFileSync } from 'node:fs'
 import { createIntelligence, readConfig } from '../../lib/intelligence/index.ts'
 
 const s = (id, text, kind = 'answer') => ({ id, kind, text })
@@ -60,25 +67,60 @@ function check(result, item) {
   return { pass: true, why: 'ok' }
 }
 
-const configured = readConfig(process.env)
-if (!configured.ok) {
-  console.log(`No model configured (${configured.problem}); nothing was called.`)
-  console.log('Set ZT_INTELLIGENCE_MODEL (and a local Ollama, or a hosted free tier with ZT_INTELLIGENCE_ALLOW_HOSTED=1 and a key), then run again.')
+const reportAt = (() => {
+  const index = process.argv.indexOf('--report')
+  return index >= 0 ? process.argv[index + 1] : null
+})()
+
+const models = (process.env.ZT_EVAL_MODELS ?? '').split(',').map((entry) => entry.trim()).filter(Boolean)
+if (models.length === 0 && process.env.ZT_INTELLIGENCE_MODEL) models.push(process.env.ZT_INTELLIGENCE_MODEL)
+
+if (models.length === 0) {
+  const problem = readConfig(process.env)
+  console.log(`No model configured (${problem.ok ? 'no model listed' : problem.problem}); nothing was called.`)
+  console.log('Set ZT_INTELLIGENCE_MODEL, or ZT_EVAL_MODELS="model-a,model-b" to replay the same suite across models.')
+  console.log('A local Ollama needs no key; a hosted free tier needs ZT_INTELLIGENCE_ALLOW_HOSTED=1 and a key.')
   process.exit(0)
 }
 
-const intelligence = createIntelligence()
-console.log(`model: ${configured.config.model} · endpoint: ${configured.config.baseUrl} · json: ${configured.config.jsonMode}\n`)
-let passed = 0
-for (const item of CASES) {
-  const started = Date.now()
-  const result = await intelligence({
-    version: '1.0', requestId: `eval-${item.name}`, revision: 'r1', locale: item.locale,
-    scope: { kind: item.scope, id: 'eval' }, sources: item.sources, op: item.op, input: item.input,
+const report = { generatedAt: new Date().toISOString(), endpoint: null, jsonMode: null, models: [] }
+
+for (const model of models) {
+  const configured = readConfig({ ...process.env, ZT_INTELLIGENCE_MODEL: model })
+  if (!configured.ok) {
+    console.log(`\n${model}: not configured (${configured.problem}) — skipped.`)
+    report.models.push({ model, error: configured.problem, cases: [] })
+    continue
+  }
+  report.endpoint = configured.config.baseUrl
+  report.jsonMode = configured.config.jsonMode
+  const intelligence = createIntelligence({ config: configured.config })
+  console.log(`\nmodel: ${model} · endpoint: ${configured.config.baseUrl} · json: ${configured.config.jsonMode}`)
+  const rows = []
+  for (const item of CASES) {
+    const started = Date.now()
+    const result = await intelligence({
+      version: '1.0', requestId: `eval-${item.name}`, revision: 'r1', locale: item.locale,
+      scope: { kind: item.scope, id: 'eval' }, sources: item.sources, op: item.op, input: item.input,
+    })
+    const verdict = check(result, item)
+    rows.push({ name: item.name, op: item.op, locale: item.locale, pass: verdict.pass, why: verdict.why, ms: Date.now() - started })
+    console.log(`${verdict.pass ? 'PASS' : 'FAIL'}  ${item.name.padEnd(18)} ${String(Date.now() - started).padStart(6)}ms  ${verdict.why}`)
+  }
+  const passed = rows.filter((row) => row.pass).length
+  console.log(`${passed}/${CASES.length} passed on ${model}.`)
+  report.models.push({
+    model,
+    cases: rows,
+    objective: { passed, total: CASES.length },
+    // For a human, not for this script: fill these in after reading the answers.
+    human: { egyptianNaturalness: null, englishNaturalness: null, coachingQuality: null, notes: null },
   })
-  const verdict = check(result, item)
-  if (verdict.pass) passed += 1
-  console.log(`${verdict.pass ? 'PASS' : 'FAIL'}  ${item.name.padEnd(18)} ${String(Date.now() - started).padStart(6)}ms  ${verdict.why}`)
 }
-console.log(`\n${passed}/${CASES.length} passed. This is a measurement of one model on one run, not a guarantee.`)
+
+if (reportAt) {
+  writeFileSync(reportAt, JSON.stringify(report, null, 2))
+  console.log(`\nReport written to ${reportAt} (human scores left empty on purpose).`)
+}
+console.log('\nThese are objective checks on one run, not a quality claim: naturalness and coaching need a human score.')
 process.exit(0)

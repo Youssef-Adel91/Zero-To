@@ -107,6 +107,16 @@ Recommended configuration, and what was verified:
 | Groq free plan | free, rate-limited | see Groq's terms | the rate-limits page states the Developer plan base limits and that upgrading raises them; the free plan is rate-limited |
 | OpenRouter `:free` models | free | depends on the model's data policy | limits page read 2026-12-25: under $10 of credits bought, 20 requests/min and 50/day on `:free` variants |
 
+Arabic–English alternative, and the strongest fit for his 16 GB machine:
+**Jais-2-8B-Chat** (MBZUAI, Inception, Cerebras) — Apache 2.0, 8B parameters,
+8K context, "trained from scratch on Arabic and English data ... captures Modern
+Standard Arabic, regional dialects, and mixed Arabic–English code-switching".
+That dialect-and-code-switching line is the closest published claim to Egyptian
+Arabic + English mixing that this codebase needs, and Apache 2.0 is safe for a
+startup. Source: https://huggingface.co/inceptionai/Jais-2-8B-Chat
+It has no official Ollama tag that I verified; run it with llama.cpp or vLLM
+from the HF weights, or use an Ollama tag only if a GGUF build exists.
+
 **Recommendation** (nothing below was measured live, because a live call needs
 either a local model or a key, and no paid test was run): start on local
 **Ollama with `qwen3:14b`** for Egyptian Arabic + JSON, fall back to
