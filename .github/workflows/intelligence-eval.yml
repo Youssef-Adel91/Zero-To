@@ -1,0 +1,104 @@
+# Runs the intelligence evaluation on a real model, on a free GitHub runner.
+#
+# Why here: the target machine is a 12 GB laptop with a weak GPU and the owner
+# cannot run the benchmark on it. A public repository gets free runners with
+# 4 cores and 16 GB, which is the same class of machine for a CPU-only model:
+# no GPU, so the numbers are a fair lower bound rather than a projection.
+#
+# Nothing leaves the runner: the model is downloaded from Hugging Face, the
+# endpoint is 127.0.0.1, and every case is synthetic.
+name: intelligence-eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: 'How many base cases to run'
+        required: false
+        default: '20'
+  push:
+    branches: [feature/ai-intelligence-phase1]
+    paths: ['.github/workflows/intelligence-eval.yml']
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Fetch llama.cpp and the model
+        run: |
+          curl -sL -o llama.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b13712/llama-b13712-bin-ubuntu-x64.tar.gz
+          tar xzf llama.tar.gz
+          curl -sL -o model.gguf https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+          ls -l model.gguf
+
+      - name: Start the model server
+        run: |
+          ./llama-b13712/llama-server -m model.gguf -c 8192 --host 127.0.0.1 --port 8080 -t 4 --jinja --reasoning off > server.log 2>&1 &
+          for i in $(seq 1 120); do sleep 1; curl -s --max-time 2 http://127.0.0.1:8080/health | grep -q ok && break; done
+          curl -s http://127.0.0.1:8080/health && echo " server up"
+
+      - name: Run the suite against the real model
+        env:
+          ZT_INTELLIGENCE_MODEL: qwen3-4b-instruct-2507-q4_k_m
+          ZT_INTELLIGENCE_BASE_URL: http://127.0.0.1:8080/v1
+          EVAL_LIMIT: ${{ inputs.limit || '20' }}
+        run: |
+          cat > eval-ci.mjs <<'EOF'
+          import { writeFileSync } from 'node:fs'
+          import { CASES, check, markers } from './tests/intelligence/eval-synthetic.mjs'
+          import { runIntelligence } from './lib/intelligence/index.ts'
+
+          const limit = Number(process.env.EVAL_LIMIT ?? '20')
+          const started = Date.now()
+          // The base cases: one per operation per language, the shape every
+          // generated variant is built from. Variants run on a fuller pass.
+          const selected = CASES.filter((c) => !c.name.includes('+')).slice(0, limit)
+          const rows = []
+          for (const item of selected) {
+            const t0 = Date.now()
+            let result
+            try {
+              result = await runIntelligence({
+                version: '1.0', requestId: `ci-${item.name}`, revision: 'r1', locale: item.locale,
+                scope: { kind: item.scope, id: 'ci' }, sources: item.sources, op: item.op, input: item.input,
+              })
+            } catch (err) { result = { ok: false, code: 'threw', message: String(err?.message) } }
+            const verdict = result && 'ok' in result ? check(result, item) : { pass: false, why: 'threw' }
+            const answer = result?.ok ? JSON.stringify(result.data) : ''
+            const dialect = item.locale === 'ar' && result?.ok ? markers(answer) : null
+            rows.push({ name: item.name, op: item.op, locale: item.locale, pass: verdict.pass, why: verdict.why, ms: Date.now() - t0, code: result?.code ?? null, answer, dialect })
+            console.log(`${verdict.pass ? 'PASS' : 'FAIL'} ${item.name.padEnd(22)} ${String(Date.now() - t0).padStart(6)}ms ${verdict.why}${dialect ? ` egy:${dialect.egyptian} msa:${dialect.msa}` : ''}`)
+          }
+          const passed = rows.filter((r) => r.pass).length
+          writeFileSync('eval-report.json', JSON.stringify({
+            model: process.env.ZT_INTELLIGENCE_MODEL,
+            endpoint: process.env.ZT_INTELLIGENCE_BASE_URL,
+            runner: { os: process.env.RUNNER_OS, image: process.env.ImageOS, cpu: process.env.RUNNER_ARCH },
+            generatedAt: new Date().toISOString(),
+            totalWallMs: Date.now() - started,
+            summary: { passed, total: rows.length },
+            cases: rows,
+          }, null, 2))
+          console.log(`${passed}/${rows.length} passed`)
+          EOF
+          node --no-warnings eval-ci.mjs
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: |
+            eval-report.json
+            server.log
+          if-no-files-found: warn
