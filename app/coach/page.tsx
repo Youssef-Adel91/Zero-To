@@ -1,22 +1,38 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Page, Tag } from '@/components/zt/ui'
+import { Chip, Head, Shell, ar } from '@/components/zt/ui'
 import * as store from '@/lib/zt/store'
 import { taskByKey } from '@/lib/zt/program'
+import { ago } from '@/lib/zt/ago'
 
-export const metadata: Metadata = { title: 'مراجعة التاسكات' }
+export const metadata: Metadata = { title: 'طابور المراجعة' }
 export const dynamic = 'force-dynamic'
 
-export default async function Coach() {
-  const waiting = await store.listWaiting()
+export default async function Coach({ searchParams }: { searchParams: { only?: string } }) {
+  const final = searchParams.only === 'final'
+  const [me, all] = await Promise.all([store.viewer(), store.listWaiting()])
+  const waiting = final ? all.filter((w) => w.key === 'w4-final') : all
   return (
-    <Page links={[['/coach', 'المراجعة'], ['/trainer', 'لوحة المدرب']]}>
-      <div className="stack">
-        <h1>مستنيين مراجعتك</h1>
-        {waiting.length === 0 ? <p className="card muted">مفيش تسليمات مستنية.</p> : (
-          <div className="list">{waiting.map((w) => <Link key={w.userId + w.key} href={`/coach/${w.userId}/${w.key}`}><div><strong>{w.name}</strong><p className="muted small">{taskByKey(w.key)?.title}</p></div><Tag tone="warn">أسبوع {w.key[1]}</Tag></Link>)}</div>
-        )}
-      </div>
-    </Page>
+    <Shell role="coach" active={final ? 'finals' : 'queue'} name={me.name} sub="مدرب">
+      <Head title={final ? 'المذكرات النهائية' : 'طابور المراجعة'} chip={<Chip>{ar(waiting.length)} مستنيين</Chip>} lead="الأقدم فوق. انت اللي بتقرر." />
+      {waiting.length === 0 ? <p className="card muted">مفيش تسليمات مستنية.</p> : (
+        <div className="tablecard">
+          <table>
+            <thead><tr><th>المشارك</th><th>التسليم</th><th>الأسبوع</th><th>مستني من</th><th /></tr></thead>
+            <tbody>
+              {waiting.map((w) => (
+                <tr key={w.userId + w.key}>
+                  <td className="strong">{w.name}</td>
+                  <td>{taskByKey(w.key)?.title ?? w.key}</td>
+                  <td>{ar(taskByKey(w.key)?.week ?? 1)}</td>
+                  <td>{ago(w.updatedAt)}</td>
+                  <td><Link href={`/coach/${w.userId}/${w.key}`} className="btn sm">افتح</Link></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Shell>
   )
 }
