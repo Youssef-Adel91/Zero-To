@@ -217,6 +217,49 @@ evaluation below, run on the machine that will serve the app.
 `ZT_INTELLIGENCE_MODEL` stays configurable, so the model is a configuration
 decision, not a code change.
 
+## Try it on your own machine
+
+```bash
+git clone -b feature/ai-intelligence-phase1 https://github.com/Mo7ammedSalah-911/Zero-To.git
+cd Zero-To
+npm ci
+```
+
+Set the environment (a `.env.local` file is enough; every one of these is
+server-side and none may get a `NEXT_PUBLIC_` name):
+
+```bash
+ZT_INTELLIGENCE_ALLOW_HOSTED=1        # required before any hosted endpoint is used
+ZT_INTELLIGENCE_API_KEY_GROQ=...      # Groq key, used by the first chain entry
+ZT_INTELLIGENCE_API_KEY_GEMINI=...    # Gemini key, used by the second
+# optional, with the defaults shown
+# ZT_INTELLIGENCE_CHAIN=groq:openai/gpt-oss-120b,gemini:gemini-3.1-flash-lite
+# ZT_INTELLIGENCE_CHAIN_SLICE_PCT=60
+# ZT_INTELLIGENCE_TIMEOUT_MS=45000
+```
+
+Then see a real answer without writing any code:
+
+```bash
+node scripts/intelligence-smoke.mjs --limit 3
+```
+
+It prints the route it will use, runs the first three cases of the synthetic
+suite through the same `runIntelligence` the app calls, and prints the verdict,
+the model that answered and the answer itself. `--locale ar` or `--locale en`
+narrows it. Measured on this machine: one case, 1 026 ms, answered by
+`gemini-3.1-flash-lite` once the Groq key was absent and that entry was dropped.
+
+The full app runs with `npm run dev`, and its own checks are `npm run typecheck`,
+`npm run lint`, `npm run build`, `npm run ai:eval`, `npm run test:grading`,
+`npm run check:server-only`, and `node --test tests/intelligence/*.test.mjs`.
+
+**What the interface is today, plainly:** a server-side library call. No screen
+in the app calls it yet - there are zero references to `lib/intelligence` outside
+that directory - so a user cannot reach this layer through the UI today. What
+exists is the library, the smoke command above, and the 129-case harness in
+`tests/intelligence/eval-synthetic.mjs`. Wiring a screen to it is still to do.
+
 ## Using it from the app: the integration contract
 
 One import, one call, one result object. Nothing else in the app needs to know
