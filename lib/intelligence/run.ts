@@ -1,0 +1,206 @@
+// The pipeline: check the request, choose the sources it may see, ask one
+// model once (twice only when the first failure could be a glitch), check the
+// answer, and return a Result that always carries the request's own tracking
+// fields. No state is kept between calls: two requests never see each other.
+import type { Failure, Operation, Outputs, Request, Result, RunIntelligence } from './contract.ts'
+import { readConfig, type IntelligenceConfig } from './config.ts'
+import { prepareSources } from './context.ts'
+import { httpProvider, ProviderError, type IntelligenceProvider } from './provider.ts'
+import { handlerFor } from './route.ts'
+import { SCHEMAS } from './schema.ts'
+import { systemFor } from './texts.ts'
+import { checkRequest, InputError, minimumSources, NeedsInputError, OutputError } from './validate.ts'
+import { decideAsk } from '../ai/policy.ts'
+
+/** Tracks the wording and the rules the model was held to. */
+export const POLICY_VERSION = '1.0'
+
+type PolicyDecision = 'handoff' | 'no_write' | 'explain'
+
+export type IntelligenceOptions = {
+  /** Injected in tests, or by the platform when it wants its own transport. */
+  provider?: IntelligenceProvider
+  /** Skips the environment: a configuration the caller already built. */
+  config?: IntelligenceConfig
+  env?: Record<string, string | undefined>
+  /** Injected clock, so a test can decide how much of the deadline is left. */
+  now?: () => number
+  /** The bot's own rules. Defaults to lib/ai/policy.ts; never duplicated here. */
+  decide?: (question: string) => PolicyDecision
+}
+
+const DEFAULT_LIMITS = { timeoutMs: 45_000, maxOutputTokens: 2_000, maxSources: 12, maxInputChars: 12_000 }
+
+/** The two answers the bot gives without a model, so no data is invented and no work is written. */
+const LOCAL_REPLY: Record<'ar' | 'en', Record<'handoff' | 'no_write', string>> = {
+  ar: {
+    no_write:
+      'مش هكتب الواجب بدلًا منك، لأن ده هو اللي بيتقاس في البرنامج. تعالى نمشي خطوة خطوة: قولّي إيه اللي عندك دلوقتي، وأنا أسألك أسئلة توصلك للإجابة، والمهمة الأصلية زي ما هي في صفحة التكليف.',
+    handoff:
+      'الرقم أو المعلومة دي مش عندي في البيانات اللي وصلتني، ومش هخترعها. اسأل المدرب أو راجع بيانات مشروعك في المنصة، وأول ما يبقى عندك الرقم تعالى نحسبها مع بعض خطوة خطوة.',
+  },
+  en: {
+    no_write:
+      'I will not write the assignment for you: that is the part being assessed. Let us go step by step. Tell me what you have so far and I will ask questions that lead you to the answer; the task itself stays as it is on the task page.',
+    handoff:
+      'I do not hold that number or fact in the data I was given, and I will not invent it. Ask the coach or check your project data in the platform, and once you have the figure we can work through it together, step by step.',
+  },
+}
+
+/** The JSON object in a reply, with any code fence or stray prose around it removed. */
+export function parseJson(text: string): unknown {
+  const cleaned = text.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '')
+  const start = cleaned.indexOf('{')
+  const end = cleaned.lastIndexOf('}')
+  if (start < 0 || end <= start) throw new Error('the reply carries no JSON object')
+  return JSON.parse(cleaned.slice(start, end + 1))
+}
+
+function envelope<K extends Operation>(req: { op: K; requestId: string; revision: string }) {
+  return { version: '1.0' as const, op: req.op, requestId: req.requestId, revision: req.revision, policyVersion: POLICY_VERSION }
+}
+
+function failure<K extends Operation>(
+  echo: { op: K; requestId: string; revision: string },
+  code: Failure,
+  retryable: boolean,
+  fields?: string[],
+): Result<K> {
+  return { ...envelope(echo), ok: false, code, retryable, ...(fields && fields.length ? { fields } : {}) }
+}
+
+/** The tracking fields of a request that may not have passed validation. */
+function echoOf<K extends Operation>(raw: Request<K>): { op: K; requestId: string; revision: string } {
+  const any = (raw ?? {}) as { op?: unknown; requestId?: unknown; revision?: unknown }
+  return {
+    op: any.op as K,
+    requestId: typeof any.requestId === 'string' ? any.requestId : '',
+    revision: typeof any.revision === 'string' ? any.revision : '',
+  }
+}
+
+export function createIntelligence(options: IntelligenceOptions = {}): RunIntelligence {
+  const now = options.now ?? (() => Date.now())
+  const decide = options.decide ?? decideAsk
+
+  return async function runIntelligence<K extends Operation>(raw: Request<K>): Promise<Result<K>> {
+    const echo = echoOf(raw)
+
+    // 1. The request itself, against the contract, whatever the types said.
+    let req: Request<Operation>
+    try {
+      req = checkRequest(raw)
+    } catch (err) {
+      if (err instanceof InputError) return failure(echo, 'invalid_input', false, err.fields)
+      throw err
+    }
+
+    // 2. Information the request cannot supply: the user answers, no retry helps.
+    const usable = req.sources.filter((source) => source.text.trim().length > 0)
+    const minimum = minimumSources(req.op)
+    if (usable.length < minimum.count) return failure(req, 'needs_input', false, minimum.fields)
+
+    // 3. The bot's own rules, before any call: no model writes the work or
+    //    invents a figure. Only the coaching operation carries them.
+    if (req.op === 'askCoFounder' && req.input.question.trim().length > 0) {
+      const decision = decide(req.input.question)
+      if (decision !== 'explain') {
+        return {
+          ...envelope(req),
+          ok: true,
+          data: { reply: LOCAL_REPLY[req.locale][decision], sourceIds: [], proposedStep: null } as Outputs['askCoFounder'],
+        }
+      }
+    }
+
+    // 4. The endpoint. With no valid configuration the answer is `unavailable`
+    //    and no request leaves the server.
+    const config: IntelligenceConfig | null = options.provider
+      ? (options.config ?? null)
+      : options.config ?? ((): IntelligenceConfig | null => {
+          const result = readConfig(options.env)
+          return result.ok ? result.config : null
+        })()
+    const provider = options.provider ?? (config ? httpProvider(config) : null)
+    if (!provider) return failure(req, 'unavailable', false)
+
+    const timeoutMs = config?.timeoutMs ?? DEFAULT_LIMITS.timeoutMs
+    const maxOutputTokens = config?.maxOutputTokens ?? DEFAULT_LIMITS.maxOutputTokens
+    const budget = {
+      maxSources: config?.maxSources ?? DEFAULT_LIMITS.maxSources,
+      maxChars: config?.maxInputChars ?? DEFAULT_LIMITS.maxInputChars,
+    }
+
+    // 5. The request's own memory: the relevant sources, trimmed, ids kept.
+    const { sent, omitted } = prepareSources(req, budget)
+    const prepared = {
+      req,
+      locale: req.locale,
+      sources: sent,
+      omitted,
+      ids: new Set(sent.map((source) => source.id)),
+      jsonMode: config?.jsonMode ?? ('object' as const),
+    }
+    const handler = handlerFor(req.op)
+    const system = systemFor(req.op, req.locale)
+    const user = handler.user(prepared)
+    const deadline = now() + timeoutMs
+
+    // 6. One call, one extra attempt only when the first failure could pass.
+    let lastCode: Failure = 'unavailable'
+    let lastRetryable = false
+    let lastFields: string[] | undefined
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      let reply
+      try {
+        reply = await provider({ system, user, schema: SCHEMAS[req.op], maxOutputTokens, timeoutMs, jsonMode: prepared.jsonMode })
+      } catch (err) {
+        if (!(err instanceof ProviderError)) return failure(req, 'unavailable', false)
+        lastCode = err.code
+        lastRetryable = err.retryable
+        if (!err.retryable || attempt === 2 || now() >= deadline) break
+        continue
+      }
+
+      if (reply.stopReason === 'refusal') return failure(req, 'policy', false)
+      if (reply.stopReason === 'max_tokens' || reply.stopReason === 'other') {
+        lastCode = 'invalid_output'
+        lastRetryable = false
+        break
+      }
+
+      let data: unknown
+      try {
+        data = parseJson(reply.text)
+      } catch {
+        // A reply that is not JSON can be a one-off; one more try, no more.
+        lastCode = 'invalid_output'
+        lastRetryable = true
+        if (attempt === 2 || now() >= deadline) break
+        continue
+      }
+
+      try {
+        const checked = handler.read(data, prepared)
+        return {
+          ...envelope(req),
+          ok: true,
+          data: checked,
+          ...(reply.usage ? { usage: { inputTokens: reply.usage.inputTokens, outputTokens: reply.usage.outputTokens, model: reply.model } } : {}),
+        }
+      } catch (err) {
+        if (err instanceof NeedsInputError) return failure(req, 'needs_input', false, err.fields)
+        // A contract violation is the model's answer, not a glitch: asking
+        // again with the same input would only cost another call.
+        if (err instanceof OutputError) {
+          lastCode = 'invalid_output'
+          lastRetryable = false
+          lastFields = err.fields
+          break
+        }
+        throw err
+      }
+    }
+    return failure(req, lastCode, lastRetryable, lastFields)
+  }
+}
