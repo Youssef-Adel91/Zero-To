@@ -235,6 +235,21 @@ twenty at once), and the no-writing policy.
 | ten operations, both languages, injection | 32 |
 | config, free-only gates, provider failures | 17 |
 
+## Measuring a model (opt-in, free, synthetic only)
+
+```bash
+node tests/intelligence/eval-synthetic.mjs
+```
+
+Eleven synthetic Zero To cases (five operation families, Arabic and English; no
+real founder or project data). With no model configured it prints what to set
+and calls nothing. With one configured it reports, per case: whether the answer
+passed the contract check, whether the numbers in it appear in the data it was
+given, whether an Arabic request came back in Arabic, and whether the coach
+handed over the task's own rubric text. That is the only honest way to compare
+two free models, and the run must be reported with the model id and
+quantization it used.
+
 ## What needs a live test (not done here)
 
 - A real model on a real endpoint. No live call was made: the environment has no
