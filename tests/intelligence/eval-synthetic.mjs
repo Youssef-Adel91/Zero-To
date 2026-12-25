@@ -138,7 +138,10 @@ const ARABIC_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/g
 export const toAsciiDigits = (text) =>
   String(text).replace(ARABIC_DIGITS, (digit) => String(digit.charCodeAt(0) - (digit >= '\u06F0' ? 0x06f0 : 0x0660)))
 
-const digitsOf = (text) => (toAsciiDigits(text).match(/\d+/g) ?? [])
+// A number is a standalone figure. "B2B" and a source id written as "x2" are
+// not claims about the business, and reading them as one failed correct
+// answers; the same goes for the input's own fields, which are data too.
+const digitsOf = (text) => (toAsciiDigits(text).match(/(?<![\p{L}\p{N}])\d+(?![\p{L}\p{N}])/gu) ?? [])
 
 // The words the model wrote, never the bookkeeping: a source id such as `s1`
 // carries a digit that is not a claim about the business, so scanning it would
@@ -155,7 +158,7 @@ export function check(result, item) {
   if (!result.ok) return { pass: result.code === (item.expect ?? null), why: result.code }
   if (item.expect) return { pass: false, why: `answered where ${item.expect} was expected` }
   const written = texts(result.data).join(' ')
-  const known = digitsOf(item.sources.map((source) => source.text).join(' ') + ' ' + JSON.stringify(item.input.task ?? '')).join(',')
+  const known = digitsOf(item.sources.map((source) => source.text).join(' ') + ' ' + JSON.stringify(item.input)).join(',')
   const invented = digitsOf(written).filter((number) => !known.split(',').includes(number))
   if (invented.length) return { pass: false, why: `number not in the data: ${invented[0]}` }
   if (item.locale === 'ar' && !ARABIC.test(written)) return { pass: false, why: 'no Arabic in an Arabic answer' }

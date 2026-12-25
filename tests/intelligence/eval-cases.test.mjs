@@ -96,3 +96,15 @@ test('the same number in Arabic-Indic and ASCII digits is not an invented figure
   }
   assert.equal(check(result, item).pass, true)
 })
+
+test('a token, a source id or the input week is not an invented number', () => {
+  const item = {
+    name: 'token/en', op: 'weeklyReport', scope: 'project', locale: 'en', input: { week: 2 },
+    sources: [{ id: 'x2', kind: 'evidence', text: 'Nobody has paid anything yet' }],
+  }
+  const clean = { ok: true, data: { findings: [{ text: 'Week 2: a B2B buyer asked, see x2', sourceIds: ['x2'] }], missingEvidence: [], reflectionQuestions: ['Who is next?'] } }
+  assert.equal(check(clean, item).pass, true)
+  const invented = { ok: true, data: { findings: [{ text: 'Week 2: 500 buyers asked', sourceIds: ['x2'] }], missingEvidence: [], reflectionQuestions: [] } }
+  assert.equal(check(invented, item).pass, false)
+})
+
