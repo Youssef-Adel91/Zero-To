@@ -155,13 +155,20 @@ export function createIntelligence(options: IntelligenceOptions = {}): RunIntell
     const deadline = now() + timeoutMs
 
     // 6. One call, one extra attempt only when the first failure could pass.
+    //    The first attempt may use the whole budget; a retry gets only what is
+    //    left of it, so two slow attempts can never add up past the gateway's
+    //    45-second limit. A retry with less than half a second left is not made:
+    //    it would fail on the clock anyway.
+    const MIN_RETRY_MS = 500
     let lastCode: Failure = 'unavailable'
     let lastRetryable = false
     let lastFields: string[] | undefined
     for (let attempt = 1; attempt <= 2; attempt += 1) {
+      const attemptTimeoutMs = attempt === 1 ? timeoutMs : deadline - now()
+      if (attempt > 1 && attemptTimeoutMs < MIN_RETRY_MS) break
       let reply
       try {
-        reply = await provider({ system, user, schema: SCHEMAS[req.op], maxOutputTokens, timeoutMs, jsonMode: prepared.jsonMode })
+        reply = await provider({ system, user, schema: SCHEMAS[req.op], maxOutputTokens, timeoutMs: attemptTimeoutMs, jsonMode: prepared.jsonMode })
       } catch (err) {
         if (!(err instanceof ProviderError)) return failure(req, 'unavailable', false)
         lastCode = err.code

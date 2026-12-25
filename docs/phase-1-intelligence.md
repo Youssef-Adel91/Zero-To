@@ -51,6 +51,12 @@ tests/intelligence/
   request.test.mjs   the request boundary, needs_input, isolation, concurrency
   operations.test.mjs every operation: success and refusal, both languages
   provider.test.mjs  config, free-only gates, timeouts, broken replies
+  boundaries.test.mjs the exact limits, the source budget, a deadline
+  refusals.test.mjs  the four thin operations, the hosted-traffic gate
+  budget.test.mjs    the 45-second budget, the retry included
+  heavy.test.mjs     ten operations in both languages, 100 requests at once, a hostile source in each
+  eval-cases.test.mjs the synthetic suite dry-run: every case passes a contract-shaped answer
+  eval-synthetic.mjs the opt-in evaluation against a real free model (22 cases)
 ```
 
 ## Running the tests
@@ -63,8 +69,12 @@ node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/intelligence/*.
 
 `package.json` is Platform's file, so no `test:intelligence` script was added;
 Platform can add `"test:intelligence": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/intelligence/*.test.mjs"`
-and put it next to `test:grading` in the merge. Current result: **66 tests, 66 pass, 0 fail**.
+and put it next to `test:grading` in the merge. Current result: **98 tests, 98 pass, 0 fail**.
 No test needs a key, a network or a paid call: every one injects a provider.
+
+The repo-wide checks, run on the required base `e981ec0` with a full local
+install: `typecheck` 0 errors · `lint` clean · `build` exit 0 · `ai:eval` 25/25 ·
+`test:grading` 71/71 · `check:server-only` pass · `tests/intelligence` 98/98.
 
 ## Configuration (server env only)
 
@@ -87,10 +97,13 @@ leaves the server — never a crash at import, never a default endpoint.
 
 ### Cost is a requirement: the model must be free
 
-The brief named `ANTHROPIC_API_KEY`; the owner then asked twice (Telegram
-255829364, 255833560) that the model the app actually uses be **free**. Those
-instructions cannot both hold, and the later one wins, so there is no Anthropic
-path in this code at all: no paid key, no paid fallback, no "trial" switch.
+The brief named `ANTHROPIC_API_KEY`. The owner then asked twice that the model
+the app actually uses be **free** (Telegram 255829364, 255833560), and settled it
+on 2026-12-25: "skip Anthropic ... a free model, but the best one I can get
+results from" (256168239, after 256162476: always heavy-test and pick the best
+free model). Those instructions cannot both hold, and the later ones win, so
+there is no Anthropic path in this code at all: no paid key, no paid fallback,
+no "trial" switch.
 
 The only default endpoint is a **local Ollama server** (`http://localhost:11434/v1`):
 zero cost, and no project data leaves the machine. A hosted endpoint is opt-in
@@ -102,30 +115,52 @@ Recommended configuration, and what was verified:
 
 | Option | Cost | Data | Verified how |
 | --- | --- | --- | --- |
-| Ollama + `jais-2-8b-chat` (Apache 2.0) or `qwen3:14b` (Apache 2.0) | free (your hardware) | stays on the server | **recommendation only, not run live here** (no Ollama in this environment) |
-| Google AI Studio free tier (`gemini-4-hydrogen`, `gemini-helium`) | free of charge, rate-limited | free tier says "Used to improve our products: Yes" | pricing page read 2026-12-25: input/output "Free of charge", free-tier data used to improve products |
-| Groq free plan | free, rate-limited | see Groq's terms | the rate-limits page states the Developer plan base limits and that upgrading raises them; the free plan is rate-limited |
-| OpenRouter `:free` models | free | depends on the model's data policy | limits page read 2026-12-25: under $10 of credits bought, 20 requests/min and 50/day on `:free` variants |
+| **llama.cpp + Jais 3 7B, Q4_K_M** (Apache 2.0) | free (your hardware) | stays on the machine | weights, GGUF, licence and llama.cpp support read 2026-12-25 (links below); **not run live here** |
+| Ollama + `qwen3.5:9b` (Apache 2.0) | free (your hardware) | stays on the machine | Ollama library page and model card read 2026-12-25; **not run live here** |
+| Google AI Studio free tier (`gemini-helium`, `gemini-4-hydrogen`) | free of charge, rate-limited | the free tier trains on the data ("Used to improve our products: Yes") | pricing page read 2026-12-25: input and output "Free of charge" for both model codes; `gemini-4-carbon` and `gemini-4-neon` are not on the free tier |
+| Groq free plan | free, rate-limited | see Groq's terms | models page read 2026-12-25; the free plan is rate-limited |
+| OpenRouter `:free` models | free | depends on the model's data policy | limits page read 2026-12-25: under $10 of credit bought, 20 requests/min and 50/day on `:free` |
 
-Arabic–English alternative, and the strongest fit for his 16 GB machine:
-**Jais-2-8B-Chat** (MBZUAI, Inception, Cerebras) — Apache 2.0, 8B parameters,
-8K context, "trained from scratch on Arabic and English data ... captures Modern
-Standard Arabic, regional dialects, and mixed Arabic–English code-switching".
-That dialect-and-code-switching line is the closest published claim to Egyptian
-Arabic + English mixing that this codebase needs, and Apache 2.0 is safe for a
-startup. Source: https://huggingface.co/inceptionai/Jais-2-8B-Chat
-It has no official Ollama tag that I verified; run it with llama.cpp or vLLM
-from the HF weights, or use an Ollama tag only if a GGUF build exists.
+**Starting model: Jais 3 7B.** It is the best-supported free option for this
+product's language, and the one built for Arabic first:
 
-**Recommendation** (nothing below was measured live, because a live call needs
-either a local model or a key, and no paid test was run): start on local
-**Ollama with `qwen3:14b`** for Egyptian Arabic + JSON, fall back to
-`qwen3:14b` where a 14B fits, and `jais-2-8b-chat` where it does not.
+- Apache 2.0 for the weights, every training checkpoint, the training code and
+  the audited Arabic benchmarks.
+- Arabic-native: Modern Standard Arabic plus regional dialects (Emirati, Gulf,
+  North African) and Arabizi, with English kept — the mix this product needs.
+- 7B dense, 512K context, and GGUF builds from BF16 down to Q4_K_M, so a ~5 GB
+  file runs on a laptop CPU. The K2 Horizon architecture is merged in
+  llama.cpp (needs a recent build, and `--jinja`).
+- The vendor's own harness puts its Arabic average at 79.4 against 70.9 for
+  Qwen3.5-9B. Those are the vendor's numbers on the vendor's suite: they
+  justify trying it first, not a claim that it wins on Zero To's cases.
+
+Sources: https://ifm.ai/blog/jais3/ ·
+https://huggingface.co/inception42/Jais-3-7B ·
+https://huggingface.co/IFM/Jais-3-7B-GGUF
+
+**Second model to compare: Qwen3.5-9B** (Apache 2.0, multimodal, 256K context,
+official Ollama tag `qwen3.5`). General reasoning and JSON behaviour are the
+reason to keep it in the comparison, and it is the one to switch to if Jais 3's
+answers come back worse on the suite below.
+
+**Jais-2-8B-Chat** (Apache 2.0, 8K context) is the previous generation of the
+same family, superseded by Jais 3 7B on the vendor's numbers; it stays as a
+fallback only if Jais 3's GGUF build will not run on the target machine. Its HF
+repo is gated; the GGUF repo is `inception42/Jais-2-8B-Chat-GGUF`.
+
 Aya Expanse was my first suggestion and is **withdrawn**: its card says
-`cc-by-nc-4.0`, non-commercial, so it cannot ship in a startup. If a hosted free tier is
-wanted, Gemini's free tier is the strongest Arabic option, but its free tier
-trains on the data, so it should not carry a founder's real project data
-without the owner saying so.
+`cc-by-nc-4.0`, non-commercial, so it cannot ship in a startup.
+
+Hardware is a per-machine question, not a fixed answer. A 7B at Q4 is about 5 GB
+of weights and a 9B about 6–7 GB, so both fit a 16 GB laptop with the app beside
+them; a smaller machine should use the Jais 3 3.7B or 0.9B size instead. The
+16 GB figure belongs to the owner's other project (WEQAYA), not to a measured
+Zero To target, so treat it as an example rather than a requirement.
+
+Nothing above was measured live. This build environment has one CPU, 1 GB of
+RAM and no model runtime, so the numbers the choice must rest on come from the
+evaluation below, run on the machine that will serve the app.
 
 `ZT_INTELLIGENCE_MODEL` stays configurable, so the model is a configuration
 decision, not a code change.
@@ -136,8 +171,9 @@ decision, not a code change.
   first failure could be a glitch (timeout, 429, 5xx, unparseable reply). A
   contract violation, a refusal, a missing configuration or a bad request is
   never retried. The SDK is not in the loop, so nothing multiplies the retries.
-- The second attempt only happens while the request's own deadline (default
-  45 s) has not passed.
+- The second attempt only gets what is left of the request's own deadline
+  (default 45 s), so two slow attempts can never add up past the gateway's
+  45-second limit. With less than 500 ms left, no retry is made at all.
 - Input is capped by `MAX_INPUT_CHARS` and `MAX_SOURCES`; output by
   `MAX_OUTPUT_TOKENS`. A request that would cost more is trimmed, not sent.
 - `usage` comes back when the endpoint reports it (`inputTokens`,
@@ -244,36 +280,83 @@ twenty at once), and the no-writing policy.
 | --- | --- |
 | contract fixed, fit score | 6 |
 | request boundary, needs_input, isolation | 11 |
-| ten operations, both languages, injection | 32 |
-| config, free-only gates, provider failures | 17 |
+| ten operations, both languages, refusal | 31 |
+| exact limits, source budget, deadline | 11 |
+| the four thin operations, hosted-traffic gate | 9 |
+| config, free-only gates, provider failures | 18 |
+| the 45-second budget, retry included | 5 |
+| heavy pass: ten operations × two languages, 100 at once, a hostile source in each | 5 |
+| the synthetic suite, dry-run against a contract-shaped answer | 2 |
 
 ## Measuring a model (opt-in, free, synthetic only)
 
 ```bash
-node tests/intelligence/eval-synthetic.mjs
+# the suite itself, with no model: every case answered by a fake provider
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/intelligence/eval-cases.test.mjs
+
+# the real thing: the same suite on each free model, one report per model
+export ZT_INTELLIGENCE_BASE_URL=http://127.0.0.1:8080/v1     # llama.cpp llama-server
+export ZT_INTELLIGENCE_MODEL=jais-3-7b
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/intelligence/eval-synthetic.mjs --report /tmp/jais-3-7b.json
+
+export ZT_INTELLIGENCE_BASE_URL=http://127.0.0.1:11434/v1    # Ollama
+export ZT_INTELLIGENCE_MODEL=qwen3.5:9b
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/intelligence/eval-synthetic.mjs --report /tmp/qwen3.5-9b.json
 ```
 
-Eleven synthetic Zero To cases (five operation families, Arabic and English; no
-real founder or project data). With no model configured it prints what to set
-and calls nothing. With one configured it reports, per case: whether the answer
-passed the contract check, whether the numbers in it appear in the data it was
-given, whether an Arabic request came back in Arabic, and whether the coach
-handed over the task's own rubric text. That is the only honest way to compare
-two free models, and the run must be reported with the model id and
-quantization it used.
+Twenty-two synthetic Zero To cases: every one of the ten operations in Arabic
+and in English, one hostile source, and one request that cannot be answered yet
+(which must come back `needs_input`, never an invented direction). No real
+founder, project or submission data appears in it. With no model configured the
+script prints what to set and calls nothing. With one configured it reports, per
+case: whether the answer passed the contract check, whether the numbers in it
+appear in the data it was given, whether an Arabic request came back in Arabic,
+and whether the coach handed over the task's own rubric text.
+`eval-cases.test.mjs` runs the same twenty-two cases against a contract-shaped
+fake answer, so a case that would fail for the harness's own reasons is caught
+before any model is called.
+
+**No model has been run against this suite yet.** This environment has no model
+runtime and no key, and the owner asked for no paid call, so the suite and its
+checker are tested but the model comparison is still to be taken. Every run must
+be reported with the model id and the quantization it used.
+
+### The exact path for the starting model
+
+```bash
+# 1. weights, about 5 GB
+curl -L -o Jais-3-7B-Q4_K_M.gguf \
+  https://huggingface.co/IFM/Jais-3-7B-GGUF/resolve/main/Jais-3-7B-Q4_K_M.gguf
+
+# 2. a llama.cpp build recent enough for K2 Horizon
+git clone https://github.com/ggml-org/llama.cpp
+cd llama.cpp && cmake -B build && cmake --build build -j
+
+# 3. serve it on the OpenAI-compatible path the library already speaks
+./build/bin/llama-server -m ../Jais-3-7B-Q4_K_M.gguf --jinja --port 8080 -c 8192
+
+# 4. point the library at it: local, so no key and no hosted switch
+export ZT_INTELLIGENCE_BASE_URL=http://127.0.0.1:8080/v1
+export ZT_INTELLIGENCE_MODEL=jais-3-7b
+export ZT_INTELLIGENCE_JSON_MODE=object
+```
+
+For the second model, `ollama pull qwen3.5:9b` and
+`ZT_INTELLIGENCE_PRESET=ollama ZT_INTELLIGENCE_MODEL=qwen3.5:9b`. Ollama has no
+official Jais 3 tag that I verified; a Modelfile built from the GGUF may work,
+but K2 Horizon support in Ollama is unverified, so llama.cpp is the supported
+route for Jais 3.
 
 ## What needs a live test (not done here)
 
-- A real model on a real endpoint. No live call was made: the environment has no
-  Ollama and no key, and the owner asked for no paid test. Every check above
-  used an injected provider.
-- `npm run typecheck`, `npm run lint`, `npm run build` on a machine with a
-  complete `npm install`. The sandbox's dependency install did not finish
-  (network), so the repo-wide checks could not run here; the new files do load
-  and run under Node's type stripping, and the tests pass.
+- A real model on a real endpoint. No live call was made: this environment has
+  one CPU, 1 GB of RAM and no model runtime, and the owner asked for no paid
+  call. Every check above used an injected provider, plus one real HTTP
+  round-trip to a local mock endpoint that answered in the contract's shape.
 - Arabic quality on real founder answers. The prompts are written for Egyptian
-  Arabic; whether a given free model returns good Arabic is a measurement, not
-  a claim, and it is the one thing that decides the model.
+  Arabic; whether a given free model returns good Arabic is a measurement, not a
+  claim, and it is the one thing that decides the model. The suite above is how
+  it gets decided.
 
 ## Merge instructions (Platform)
 
