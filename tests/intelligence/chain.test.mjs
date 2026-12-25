@@ -3,7 +3,7 @@
 // Run: node --test tests/intelligence/*.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readChain } from '../../lib/intelligence/config.ts'
+import { readChain, readChainSlice } from '../../lib/intelligence/config.ts'
 import { chainProvider } from '../../lib/intelligence/provider.ts'
 import { ProviderError } from '../../lib/intelligence/index.ts'
 
@@ -224,4 +224,23 @@ test('with no injected env the route comes from the process environment', async 
     for (const key of Object.keys(process.env)) if (key.startsWith('ZT_INTELLIGENCE_')) delete process.env[key]
     Object.assign(process.env, saved)
   }
+})
+
+test('one entry may spend only its slice, so a silent hang leaves the rest a chance', async () => {
+  const hung = { call: (_req) => new Promise((_, reject) => { setTimeout(() => reject(new ProviderError('timeout', 'hung', true)), 900) }) }
+  const backup = answers('model-b')
+  const provider = chainProvider([{ label: 'groq', call: hung.call }, { label: 'gemini', call: backup.call }], { slicePct: 20 })
+  const started = Date.now()
+  const reply = await provider(request({ timeoutMs: 4_000 }))
+  assert.equal(reply.model, 'gemini/model-b')
+  assert.equal(backup.count(), 1)
+  assert.ok(Date.now() - started < 2_000)
+})
+
+test('the slice is configuration, clamped so it can neither starve nor swallow the chain', () => {
+  assert.equal(readChainSlice({}), 60)
+  assert.equal(readChainSlice({ ZT_INTELLIGENCE_CHAIN_SLICE_PCT: '35' }), 35)
+  assert.equal(readChainSlice({ ZT_INTELLIGENCE_CHAIN_SLICE_PCT: '5' }), 20)
+  assert.equal(readChainSlice({ ZT_INTELLIGENCE_CHAIN_SLICE_PCT: '100' }), 95)
+  assert.equal(readChainSlice({ ZT_INTELLIGENCE_CHAIN_SLICE_PCT: 'not a number' }), 60)
 })

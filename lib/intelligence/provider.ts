@@ -191,16 +191,23 @@ export function httpProvider(config: IntelligenceConfig, deps: { fetchImpl?: Fet
  * reply. The whole chain shares the caller's deadline, so a first attempt that
  * eats it fails instead of cascading.
  */
-export function chainProvider(entries: { label: string; call: IntelligenceProvider }[]): IntelligenceProvider {
+export function chainProvider(entries: { label: string; call: IntelligenceProvider }[], options: { slicePct?: number } = {}): IntelligenceProvider {
+  const slicePct = options.slicePct && options.slicePct > 0 ? Math.min(95, Math.max(20, options.slicePct)) : 60
   return async function callChain(request: ModelRequest): Promise<ModelReply> {
     const deadline = Date.now() + request.timeoutMs
     let last: ProviderError | null = null
-    for (const entry of entries) {
+    for (let i = 0; i < entries.length; i += 1) {
+      const entry = entries[i]
       const remaining = deadline - Date.now()
       // Under half a second left is not a try, it is a guaranteed timeout.
       if (remaining < 500) break
+      // A silent hang must not take the rest of the chain with it: every entry
+      // but the last is capped at its share of what is left, and the last gets
+      // the remainder. The whole chain still ends inside the one deadline.
+      const lastEntry = i === entries.length - 1
+      const budget = lastEntry ? remaining : Math.min(remaining, Math.max(500, Math.floor((remaining * slicePct) / 100)))
       try {
-        const reply = await entry.call({ ...request, timeoutMs: remaining })
+        const reply = await entry.call({ ...request, timeoutMs: budget })
         return { ...reply, model: `${entry.label}/${reply.model}` }
       } catch (err) {
         if (!(err instanceof ProviderError)) throw err

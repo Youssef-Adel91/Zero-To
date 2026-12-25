@@ -84,7 +84,7 @@ test('a rate limit on the first provider fails over to the second', async () => 
   assert.equal(result.usage.model, 'gemini/gemini-3.1-flash-lite')
 })
 
-test('a provider that hangs eats the budget, and the run fails rather than cascading', async () => {
+test('a provider that hangs is cut at its slice, and the backup still answers', async () => {
   const hosts = []
   const intelligence = createIntelligence({
     env: { ...CHAIN_ENV, ZT_INTELLIGENCE_TIMEOUT_MS: '3000' },
@@ -99,9 +99,25 @@ test('a provider that hangs eats the budget, and the run fails rather than casca
   })
   const started = Date.now()
   const result = await ask(intelligence)
+  assert.equal(result.ok, true, 'a dead first provider must not take the feature down')
+  assert.deepEqual(hosts, ['api.groq.com', 'generativelanguage.googleapis.com'])
+  assert.equal(result.usage.model, 'gemini/gemini-3.1-flash-lite')
+  assert.ok(Date.now() - started <= 3000, 'and the whole chain still ended inside its deadline')
+})
+
+test('even two hung providers end the request inside the one budget', async () => {
+  const intelligence = createIntelligence({
+    env: { ...CHAIN_ENV, ZT_INTELLIGENCE_TIMEOUT_MS: '2500' },
+    fetchImpl: async (_url, init) => new Promise((_, reject) => {
+      init.signal.addEventListener('abort', () => reject(new Error('aborted')))
+    }),
+  })
+  const started = Date.now()
+  const result = await ask(intelligence)
+  const elapsed = Date.now() - started
   assert.equal(result.ok, false)
-  assert.deepEqual(hosts, ['api.groq.com'], 'no time was left, so the backup was never asked')
-  assert.ok(Date.now() - started < 4000, 'the run stayed inside its own deadline')
+  assert.ok(['timeout', 'unavailable'].includes(result.code))
+  assert.ok(elapsed <= 3000, `the request took ${elapsed}ms, past its own 2500ms budget`)
 })
 
 test('a connection failure fails over at once, with the whole budget still available', async () => {

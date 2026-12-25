@@ -87,6 +87,7 @@ install: `typecheck` 0 errors · `lint` clean · `build` exit 0 · `ai:eval` 25/
 | `ZT_INTELLIGENCE_API_KEY` | the key for a hosted endpoint. A local one needs none. |
 | `ZT_INTELLIGENCE_CHAIN` | the ordered route, `preset:model,preset:model,...`. Default `groq:openai/gpt-oss-120b,gemini:gemini-3.1-flash-lite`. Empty means a single endpoint. |
 | `ZT_INTELLIGENCE_API_KEY_<PRESET>` | a key for one provider in the chain (`_GROQ`, `_GEMINI`, ...); falls back to `ZT_INTELLIGENCE_API_KEY`. |
+| `ZT_INTELLIGENCE_CHAIN_SLICE_PCT` | how much of the remaining budget one entry may spend before the next is tried. Default 60, clamped 20-95. The last entry always gets the rest. |
 | `ZT_INTELLIGENCE_ALLOW_HOSTED` | must be `1` before any non-local endpoint is used |
 | `ZT_INTELLIGENCE_JSON_MODE` | `object` (default) · `schema` · `none` |
 | `ZT_INTELLIGENCE_TIMEOUT_MS` | default 45 000, clamped 1 000–45 000: the gateway budget is the ceiling |
@@ -277,9 +278,15 @@ default order is Groq, then Gemini; the local model is not in it.
   not the transport's, and a wrong-but-answered reply must not become a second
   paid-for attempt somewhere else.
 - **One budget for the whole chain.** `ZT_INTELLIGENCE_TIMEOUT_MS` (45 s) is the
-  total, not per provider. An entry with under half a second left is skipped
-  rather than started, so a first attempt that eats the deadline fails instead
-  of cascading through the rest.
+  total, not per provider, and no run can exceed it. Each entry but the last may
+  spend only `ZT_INTELLIGENCE_CHAIN_SLICE_PCT` of what is left (default 60%, so
+  about 27 s of 45), and the last entry gets the remainder. An entry with under
+  half a second left is skipped rather than started.
+- **Why a slice rather than fail-fast:** a provider that hangs silently would
+  otherwise take the whole feature down with it. With a slice, a dead first
+  provider costs at most its share of the budget and the next one still answers.
+  A healthy response is nowhere near the slice: the measured p90 for this model
+  is 1.67 s.
 - **Traceable.** The result's `usage.model` is `preset/model`, for example
   `gemini/gemini-3.1-flash-lite`, so a stored answer always says which provider
   carried it.

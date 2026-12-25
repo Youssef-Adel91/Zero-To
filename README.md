@@ -109,7 +109,8 @@ tailwind.config.ts   design tokens: colour, type scale, spacing, radius, widths,
 - A real model behind the assistant. Replies come from a fixed set picked by `lib/ai/policy.ts`; the trace, cap and handoff are real. See `docs/backend.md`.
   The separate intelligence layer (`lib/intelligence`, ten operations) does call a real model: `openai/gpt-oss-120b`
   on Groq's free tier, with `gemini-3.1-flash-lite` as an automatic fallback when Groq's limit runs out. The order is
-  configuration (`ZT_INTELLIGENCE_CHAIN`), not code. A local Ollama model stays available to anyone who names it, but
+  configuration (`ZT_INTELLIGENCE_CHAIN`), not code, and each provider gets a bounded slice of the 45-second
+  budget so a hung provider cannot take the feature down with it. A local Ollama model stays available to anyone who names it, but
   it is not in the default path: it cannot meet the 45-second budget on this hardware. `docs/phase-1-intelligence.md`
   holds the measured comparison, each free tier's real ceiling (Groq 10 requests a minute and 100 a day; Gemini's own
   daily cap), and the self-host escape hatch. Two free tiers extend capacity; they do not remove the ceiling.

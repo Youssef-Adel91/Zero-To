@@ -143,6 +143,22 @@ export type ChainEntry = { label: string; config: IntelligenceConfig }
  */
 export const DEFAULT_CHAIN = 'groq:openai/gpt-oss-120b,gemini:gemini-3.1-flash-lite'
 
+/**
+ * How much of the remaining budget one entry may spend before the next one is
+ * tried. The default is 60%: a provider that hangs silently still leaves the
+ * rest of the chain a real chance, and a healthy answer (measured p90 1.67 s)
+ * never comes near a slice measured in the high twenties of seconds. The last
+ * entry always gets everything that is left. Clamped to 20-95 so no value can
+ * starve the rest of the chain or leave it nothing to fall back on.
+ */
+export const DEFAULT_CHAIN_SLICE_PCT = 60
+
+export function readChainSlice(env: Record<string, string | undefined> = process.env): number {
+  const raw = Number((env.ZT_INTELLIGENCE_CHAIN_SLICE_PCT ?? '').trim())
+  if (!Number.isFinite(raw) || raw <= 0) return DEFAULT_CHAIN_SLICE_PCT
+  return Math.min(95, Math.max(20, Math.round(raw)))
+}
+
 export function readChain(env: Record<string, string | undefined> = process.env): { ok: true; entries: ChainEntry[] } | { ok: false; problem: ConfigProblem } {
   const raw = ('ZT_INTELLIGENCE_CHAIN' in env ? (env.ZT_INTELLIGENCE_CHAIN ?? '') : DEFAULT_CHAIN).trim()
   if (!raw) return { ok: false, problem: 'no_model' }

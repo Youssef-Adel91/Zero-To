@@ -4,7 +4,7 @@
 // fields. No state is kept between calls: two requests never see each other.
 import type { Failure, Operation, Outputs, Request, Result, RunIntelligence } from './contract.ts'
 import type { AnyRequest } from './anyRequest.ts'
-import { readChain, readConfig, type IntelligenceConfig } from './config.ts'
+import { readChain, readChainSlice, readConfig, type IntelligenceConfig } from './config.ts'
 import { prepareSources } from './context.ts'
 import { chainProvider, httpProvider, ProviderError, type IntelligenceProvider } from './provider.ts'
 import { handlerFor } from './route.ts'
@@ -142,7 +142,10 @@ export function createIntelligence(options: IntelligenceOptions = {}): RunIntell
         const chain = readChain(env)
         if (chain.ok) {
           config = chain.entries[0].config
-          provider = chainProvider(chain.entries.map((entry) => ({ label: entry.label, call: httpProvider(entry.config, transport) })))
+          provider = chainProvider(
+            chain.entries.map((entry) => ({ label: entry.label, call: httpProvider(entry.config, transport) })),
+            { slicePct: readChainSlice(env) },
+          )
         }
       }
       if (!provider) {
