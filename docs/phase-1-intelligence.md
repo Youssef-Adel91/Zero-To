@@ -433,17 +433,25 @@ not on every change.
 
 ```bash
 # 1. a free local model server (Ollama shown; llama.cpp works the same way)
-ollama pull qwen3:4b-instruct              # 4B Q4, non-thinking artifact, fits 12 GB beside the app
+# the measured choice: a hosted free tier, no local model needed
+# key from console.groq.com/keys, then:
+export ZT_INTELLIGENCE_PRESET=groq
+export ZT_INTELLIGENCE_ALLOW_HOSTED=1
+export ZT_INTELLIGENCE_API_KEY=...        # his key; never commit it
+export ZT_INTELLIGENCE_MODEL=openai/gpt-oss-120b
+
+# or, entirely on the machine, accepting a smaller and slower model:
+ollama pull qwen3:4b-instruct
 
 # 2. point the library at it: the only two variables a local run needs
-export ZT_INTELLIGENCE_MODEL=qwen3:4b-instruct
+export ZT_INTELLIGENCE_MODEL=openai/gpt-oss-120b
 export ZT_INTELLIGENCE_BASE_URL=http://localhost:11434/v1
 
 # 3. all cases, one report, each answer kept beside its verdict
 node tests/intelligence/eval-synthetic.mjs --report ./eval-report.json
 ```
 
-Windows PowerShell uses `$env:ZT_INTELLIGENCE_MODEL="qwen3:4b-instruct"` for the same two
+Windows PowerShell uses `$env:ZT_INTELLIGENCE_MODEL="openai/gpt-oss-120b"` and sets the three Groq variables the same way, for the same
 variables. A hosted free tier additionally needs `ZT_INTELLIGENCE_ALLOW_HOSTED=1`
 and `ZT_INTELLIGENCE_API_KEY`; a local endpoint needs neither and sends nothing
 off the machine.
@@ -489,3 +497,54 @@ for numbers that are absent from the sources, and for a coaching reply that does
 not hand over the task's own rubric. The answers themselves are printed and kept
 in the report: schema compliance is not dialect quality, and a reply that keeps
 the shape while changing what the evidence says is still wrong.
+
+## The measured choice
+
+Four candidates ran the same 129 synthetic cases through this library, with the
+same checks and the same 45-second deadline. The numbers below are from those
+runs, not from vendor claims.
+
+| Model | Route | Cases run | Passed | Median latency | Egyptian vs MSA markers |
+| --- | --- | --- | --- | --- | --- |
+| `openai/gpt-oss-120b` | Groq free tier | 129 | **109** | 1.06 s | 218 vs 55 |
+| `gemini-3.1-flash-lite` | Google AI Studio free tier | 129 | 96 | 1.19 s | 318 vs 138 |
+| `qwen3-4b-instruct-2507` | llama.cpp on 4 CPU cores | 129 | 62 | 43.8 s | 39 vs 41 |
+| `gemini-3.5-flash` | Google AI Studio free tier | 27 (stopped) | 13 | 15.3 s | - |
+
+`openai/gpt-oss-120b` on Groq is the choice: the highest pass rate, the fastest
+median, the most Egyptian of the four, and the only one comfortably inside the
+45-second budget. The local 4B is not a fallback worth shipping behind a 45s
+deadline: its median case is 43.8 seconds, so the deadline itself, not the
+model, is what fails most of its cases.
+
+### The free tier is an operating limit, not a footnote
+
+Groq's published limits for `openai/gpt-oss-120b`, which are the numbers to
+plan against:
+
+| Plan | Requests / min | Requests / day | Tokens / min | Tokens / day |
+| --- | --- | --- | --- | --- |
+| Free | 10 | 100 | 8,000 | 200,000 |
+| Developer | 1,000 | - | 250,000 | - |
+
+One full pass of this evaluation is 129 requests and roughly 200,000 tokens:
+it consumes the free plan's entire day. In production that is the real ceiling -
+a hundred requests a day is one founder working through a session, not a
+product with users. The measured behaviour matches the table: the first pass
+ran at five to six cases a minute before `429`s started, and later cases failed
+even when spaced fifteen seconds apart, because the daily cap had been reached.
+
+Paid, on the same model: $0.33 per million input tokens and $0.71 per million
+output tokens, which puts a typical request at well under a cent. The model is
+open-weight, so the escape hatch from both the cap and the vendor is to serve
+it yourself on a GPU with llama.cpp or vLLM and point `ZT_INTELLIGENCE_BASE_URL`
+at it - the same code, no rewrite, because the provider is configuration.
+
+`429` handling: the library reads `Retry-After`, waits inside the request's own
+deadline when the wait fits, fails at once when it does not, and retries once.
+It never spins on a rate limit.
+
+Two known limits of the evaluation itself, so nobody reads more into the score
+than it carries: numbers the source spells as words are still counted as
+invented figures, and the checks cover the ten operations and their case
+classes, not every sentence a founder might write.

@@ -42,6 +42,19 @@ export class ProviderError extends Error {
   }
 }
 
+
+/** `Retry-After` is seconds or an HTTP date; anything else is no instruction. */
+export function retryAfterMs(header: string | null): number | null {
+  if (!header) return null
+  const trimmed = header.trim()
+  if (/^\d+$/.test(trimmed)) return Number(trimmed) * 1000
+  const at = Date.parse(trimmed)
+  if (Number.isNaN(at)) return null
+  return Math.max(0, at - Date.now())
+}
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
 type FetchLike = (input: string, init: Record<string, unknown>) => Promise<Response>
 
 function stopReasonOf(finish: unknown): StopReason {
@@ -129,7 +142,17 @@ export function httpProvider(config: IntelligenceConfig, deps: { fetchImpl?: Fet
 
     if (!response.ok) {
       const status = response.status
-      if (status === 429) throw new ProviderError('rate_limited', 'the endpoint is rate limited', true)
+      if (status === 429) {
+        // A free tier says how long to wait, and hammering it just burns the
+        // deadline: wait inside the budget when the provider asks for a wait
+        // that fits, and fail at once when it does not.
+        const after = retryAfterMs(response.headers?.get?.('retry-after') ?? null)
+        if (after !== null && after > request.timeoutMs) {
+          throw new ProviderError('rate_limited', `the endpoint asked for ${after} ms, past the deadline`, false)
+        }
+        if (after !== null && after > 0) await sleep(after)
+        throw new ProviderError('rate_limited', 'the endpoint is rate limited', true)
+      }
       if (status === 408 || status === 504) throw new ProviderError('timeout', 'the endpoint timed out', true)
       if (status >= 500) throw new ProviderError('unavailable', `the endpoint failed with ${status}`, true)
       // 400/401/403/404: a wrong key, a wrong model name or a rejected body.
