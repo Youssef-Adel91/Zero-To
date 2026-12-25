@@ -216,6 +216,54 @@ evaluation below, run on the machine that will serve the app.
 `ZT_INTELLIGENCE_MODEL` stays configurable, so the model is a configuration
 decision, not a code change.
 
+## Using it from the app: the integration contract
+
+One import, one call, one result object. Nothing else in the app needs to know
+which provider answered or how the fallback works.
+
+```ts
+import { runIntelligence } from '@/lib/intelligence'
+
+const result = await runIntelligence({
+  version: '1.0',
+  requestId: 'req-123',        // the caller's own id, echoed back
+  revision: 'r1',
+  locale: 'ar',                // 'ar' | 'en'
+  scope: { kind: 'project', id: 'p1' },
+  sources: [{ id: 's1', kind: 'answer', text: '...' }],
+  op: 'assessIdea',            // one of the ten operations
+  input: { /* that operation's input */ },
+})
+
+if (result.ok) {
+  result.data     // typed per operation
+  result.usage    // { inputTokens, outputTokens, model } - model is `preset/model`
+} else {
+  result.code     // 'needs_input' | 'invalid_input' | 'unavailable' | 'timeout'
+                  // | 'rate_limited' | 'invalid_output' | 'policy'
+  result.retryable
+  result.fields   // which fields to ask for, on needs_input
+}
+```
+
+- **Stable shape.** The result always carries `version`, `op`, `requestId`,
+  `revision` and `policyVersion`, so a stored answer is traceable to the rules it
+  was held to. The success and failure shapes are a discriminated union on `ok`.
+- **It never throws** for an expected failure. A bad request, a missing
+  configuration, a provider that is down, a rate limit, a timeout and an
+  unparseable reply all come back as `ok: false` with a code. Only a programming
+  error throws.
+- **When every provider is unavailable** the answer is `ok: false`,
+  `code: 'unavailable'`, `retryable: true`, and no request leaves the server. The
+  same is true when nothing is configured: the library fails closed rather than
+  guessing an endpoint.
+- **Configuration is entirely external** (the table above). There is no key, no
+  model name and no endpoint in the code, and no `NEXT_PUBLIC_` variable: the
+  library is server-only and refuses to run in a browser.
+- **The caller owns the request, not the transport.** `createIntelligence(options)`
+  exists for tests and for a platform that wants to inject its own transport; the
+  app uses `runIntelligence`.
+
 ### Which provider answers: the chain
 
 Requests go to the first usable entry in `ZT_INTELLIGENCE_CHAIN`, in order. The
