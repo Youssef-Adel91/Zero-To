@@ -192,3 +192,36 @@ test('a run on a chain fails over and reports the provider that answered', async
   assert.equal(result.usage.model, 'gemini/gemini-3.1-flash-lite')
   assert.equal(result.usage.inputTokens, 40)
 })
+
+test('with no injected env the route comes from the process environment', async () => {
+  const { createIntelligence } = await import('../../lib/intelligence/index.ts')
+  const { request: harnessRequest, claim } = await import('./helpers.mjs')
+  const saved = { ...process.env }
+  const hosts = []
+  try {
+    for (const key of Object.keys(process.env)) if (key.startsWith('ZT_INTELLIGENCE_')) delete process.env[key]
+    process.env.ZT_INTELLIGENCE_ALLOW_HOSTED = '1'
+    process.env.ZT_INTELLIGENCE_API_KEY = 'k'
+    const intelligence = createIntelligence({
+      fetchImpl: async (url) => {
+        hosts.push(new URL(url).host)
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => null },
+          json: async () => ({
+            model: 'gpt-oss-120b',
+            choices: [{ message: { content: JSON.stringify({ extracted: [claim('شاف محل')], missing: [], followUp: null }) }, finish_reason: 'stop' }],
+            usage: { prompt_tokens: 1, completion_tokens: 1 },
+          }),
+        }
+      },
+    })
+    const result = await intelligence(harnessRequest('interview', { path: 'idea', axis: 'problem', followUpUsed: false }))
+    assert.equal(result.ok, true)
+    assert.deepEqual(hosts, ['api.groq.com'])
+  } finally {
+    for (const key of Object.keys(process.env)) if (key.startsWith('ZT_INTELLIGENCE_')) delete process.env[key]
+    Object.assign(process.env, saved)
+  }
+})

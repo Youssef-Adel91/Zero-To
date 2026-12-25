@@ -125,7 +125,9 @@ export function createIntelligence(options: IntelligenceOptions = {}): RunIntell
 
     // 4. The endpoint. With no valid configuration the answer is `unavailable`
     //    and no request leaves the server.
-    const env = options.env ?? {}
+    // No injected env means the real process environment: this library is
+    // server-only, and a deployment configures it through variables.
+    const env = options.env ?? (typeof process !== 'undefined' ? process.env : {})
     const transport = options.fetchImpl ? { fetchImpl: options.fetchImpl as never } : {}
     let config: IntelligenceConfig | null = options.config ?? null
     let provider: IntelligenceProvider | null = options.provider ?? null
