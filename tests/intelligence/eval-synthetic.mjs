@@ -154,12 +154,112 @@ function texts(value, key = '') {
   return []
 }
 
+// ---------------------------------------------------------------------------
+// Numbers written as words.
+//
+// The check compares figures. A source that says "كلمت خمس محلات" and an answer
+// that says "كلمت 5 محلات" are the same claim, so the digit must be justified by
+// the word. The rule is deliberately exact: a digit passes only when the source
+// contains that number's own spelled-out form as a whole word. Nothing fuzzy is
+// waved through, and a genuinely different figure still fails.
+
+const foldArabic = (text) =>
+  String(text)
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647')
+
+// The forms people actually write, masculine and feminine, the dual, and the
+// Egyptian spellings beside the standard ones. Every entry is already folded.
+const ARABIC_NUMBER_WORDS = {
+  1: ['واحد', 'واحده'],
+  2: ['اتنين', 'اثنين', 'اثنان', 'اتنتين', 'اثنتين', 'اثنتان', 'تنين'],
+  3: ['تلاته', 'ثلاثه', 'تلات', 'ثلاث'],
+  4: ['اربعه', 'اربعة', 'اربع'],
+  5: ['خمسه', 'خمس'],
+  6: ['سته', 'ست'],
+  7: ['سبعه', 'سبع'],
+  8: ['تمانيه', 'ثمانيه', 'تمن'],
+  9: ['تسعه', 'تسع'],
+  10: ['عشره', 'عشر'],
+  11: ['احدعشر', 'احد عشر', 'احدى عشر'],
+  12: ['اتناشر', 'اثناشر', 'اثنا عشر', 'اثنى عشر'],
+  13: ['تلاتاشر', 'ثلاثة عشر', 'ثلاثه عشر'],
+  14: ['اربعطاشر', 'اربعتاشر', 'اربعة عشر'],
+  15: ['خمستاشر', 'خمسة عشر', 'خمسه عشر'],
+  16: ['ستاشر', 'ستة عشر'],
+  17: ['سبعتاشر', 'سبعة عشر'],
+  18: ['تمنتاشر', 'ثمانية عشر'],
+  19: ['تسعتاشر', 'تسعة عشر'],
+  20: ['عشرين', 'عشرون'],
+  30: ['تلاتين', 'ثلاثين', 'ثلاثون'],
+  40: ['اربعين', 'اربعون'],
+  50: ['خمسين', 'خمسون'],
+  60: ['ستين', 'ستون'],
+  70: ['سبعين', 'سبعون'],
+  80: ['تمنين', 'تمانين', 'ثمانين', 'ثمانون'],
+  90: ['تسعين', 'تسعون'],
+  100: ['مئه', 'مايه', 'مائه', 'مئة'],
+  200: ['مئتين', 'مئتان', 'ميتين', 'مايتين'],
+  300: ['تلتميه', 'ثلاثمئه', 'ثلاثمائة'],
+  400: ['اربعمئه', 'اربعمائة'],
+  500: ['خمسمئه', 'خمسمائة'],
+  600: ['ستمئه', 'ستمائة'],
+  700: ['سبعمئه', 'سبعمائة'],
+  800: ['تمنمئه', 'ثمانمئه', 'ثمانمائة'],
+  900: ['تسعمئه', 'تسعمائة'],
+  1000: ['الف', 'الفين', 'الفان'],
+  2000: ['الفين', 'الفان', 'ألفين'],
+  3000: ['تلاتالاف', 'ثلاثة الاف', 'ثلاثه الاف'],
+  4000: ['اربعتالاف', 'اربعة الاف'],
+  5000: ['خمسالاف', 'خمسة الاف', 'خمسه الاف'],
+  10000: ['عشرالاف', 'عشرة الاف', 'عشره الاف'],
+}
+
+const ENGLISH_NUMBER_WORDS = {
+  1: ['one'], 2: ['two'], 3: ['three'], 4: ['four'], 5: ['five'], 6: ['six'],
+  7: ['seven'], 8: ['eight'], 9: ['nine'], 10: ['ten'], 11: ['eleven'],
+  12: ['twelve'], 13: ['thirteen'], 14: ['fourteen'], 15: ['fifteen'],
+  16: ['sixteen'], 17: ['seventeen'], 18: ['eighteen'], 19: ['nineteen'],
+  20: ['twenty'], 30: ['thirty'], 40: ['forty'], 50: ['fifty'], 60: ['sixty'],
+  70: ['seventy'], 80: ['eighty'], 90: ['ninety'], 100: ['hundred'],
+  1000: ['thousand'],
+}
+
+// A number word in a non-numeric sense is not evidence of a figure: "ألف شكر"
+// is a thank you, not a count of a thousand, and it must not rescue a 1000 the
+// model invented somewhere else.
+const NON_NUMERIC_AFTER = new Set(['شكر', 'مبروك', 'مره', 'مرات', 'سلامه', 'تحيه', 'سعيده'])
+
+const wholeWord = (word) => new RegExp(`(?<![\\p{L}\\p{N}])${word.replace(/ /g, '\\s+')}(?![\\p{L}\\p{N}])`, 'gu')
+
+/** True when the source spells this number out as a word that means the number. */
+export function sourceSpellsNumber(sourceText, number) {
+  const value = Number(number)
+  const folded = foldArabic(sourceText)
+  const words = [...(ARABIC_NUMBER_WORDS[value] ?? []), ...(ENGLISH_NUMBER_WORDS[value] ?? [])]
+  for (const word of words) {
+    const pattern = wholeWord(foldArabic(word))
+    let match
+    while ((match = pattern.exec(folded)) !== null) {
+      const after = folded.slice(match.index + match[0].length).trim().split(/\s+/)[0] ?? ''
+      if (!NON_NUMERIC_AFTER.has(after)) return true
+      if (match.index === pattern.lastIndex) pattern.lastIndex += 1
+    }
+  }
+  return false
+}
+
 export function check(result, item) {
   if (!result.ok) return { pass: result.code === (item.expect ?? null), why: result.code }
   if (item.expect) return { pass: false, why: `answered where ${item.expect} was expected` }
   const written = texts(result.data).join(' ')
-  const known = digitsOf(item.sources.map((source) => source.text).join(' ') + ' ' + JSON.stringify(item.input)).join(',')
-  const invented = digitsOf(written).filter((number) => !known.split(',').includes(number))
+  const sourceText = item.sources.map((source) => source.text).join(' ')
+  const known = digitsOf(sourceText + ' ' + JSON.stringify(item.input)).join(',')
+  const invented = digitsOf(written).filter(
+    (number) => !known.split(',').includes(number) && !sourceSpellsNumber(sourceText + ' ' + JSON.stringify(item.input), number),
+  )
   if (invented.length) return { pass: false, why: `number not in the data: ${invented[0]}` }
   if (item.locale === 'ar' && !ARABIC.test(written)) return { pass: false, why: 'no Arabic in an Arabic answer' }
   if (item.op === 'askCoFounder' && written.includes('كل بديل بمصدر')) return { pass: false, why: 'handed over the rubric' }
