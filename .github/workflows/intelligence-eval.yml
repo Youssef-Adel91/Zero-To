@@ -15,11 +15,11 @@ on:
       limit:
         description: 'How many cases to run at most'
         required: false
-        default: '20'
+        default: '200'
       all:
         description: 'true runs the full generated matrix, not just the base cases'
         required: false
-        default: 'false'
+        default: 'true'
   push:
     branches: [feature/ai-intelligence-phase1]
     paths: ['.github/workflows/intelligence-eval.yml']
@@ -55,8 +55,8 @@ jobs:
         env:
           ZT_INTELLIGENCE_MODEL: qwen3-4b-instruct-2507-q4_k_m
           ZT_INTELLIGENCE_BASE_URL: http://127.0.0.1:8080/v1
-          EVAL_LIMIT: ${{ inputs.limit || '20' }}
-          EVAL_ALL: ${{ inputs.all || 'false' }}
+          EVAL_LIMIT: ${{ inputs.limit || '200' }}
+          EVAL_ALL: ${{ inputs.all || 'true' }}
           EVAL_WALL_MINUTES: '100'
         run: |
           cat > eval-ci.mjs <<'EOF'
