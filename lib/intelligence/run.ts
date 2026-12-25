@@ -141,6 +141,11 @@ export function createIntelligence(options: IntelligenceOptions = {}): RunIntell
 
     // 5. The request's own memory: the relevant sources, trimmed, ids kept.
     const { sent, omitted } = prepareSources(req, budget)
+    // The check in step 2 counted the sources the request carried. What the
+    // model actually gets is what the budget allowed, and the two are not the
+    // same number: a request that passes with sources it cannot send would ask
+    // the model to answer from nothing.
+    if (sent.length < minimum.count) return failure(req, 'needs_input', false, minimum.fields)
     const prepared = {
       req,
       locale: req.locale,

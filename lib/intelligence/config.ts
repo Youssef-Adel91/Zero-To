@@ -83,7 +83,10 @@ export function readConfig(env: Record<string, string | undefined> = process.env
   const model = (env.ZT_INTELLIGENCE_MODEL ?? '').trim()
   if (!model) return { ok: false, problem: 'no_model' }
 
-  const presetName = (env.ZT_INTELLIGENCE_PRESET ?? DEFAULT_PRESET).trim() as ProviderPreset
+  // A blank variable is unset here too, for the same reason as the limits
+  // below: `??` does not catch '', so an empty line in .env (or a compose entry
+  // with no value) would otherwise make every call `unavailable`.
+  const presetName = ((env.ZT_INTELLIGENCE_PRESET ?? '').trim().toLowerCase() || DEFAULT_PRESET) as ProviderPreset
   const preset = PRESETS[presetName]
   if (!preset) return { ok: false, problem: 'bad_preset' }
 

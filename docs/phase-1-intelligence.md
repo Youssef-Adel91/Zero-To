@@ -51,6 +51,7 @@ tests/intelligence/
   request.test.mjs   the request boundary, needs_input, isolation, concurrency
   operations.test.mjs every operation: success and refusal, both languages
   provider.test.mjs  config, free-only gates, timeouts, broken replies
+  config-entry.test.mjs a blank variable is unset, a tight budget keeps the source
   boundaries.test.mjs the exact limits, the source budget, a deadline
   refusals.test.mjs  the four thin operations, the hosted-traffic gate
   budget.test.mjs    the 45-second budget, the retry included

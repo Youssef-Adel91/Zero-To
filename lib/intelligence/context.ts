@@ -60,7 +60,9 @@ export type PreparedSources = { sent: Source[]; omitted: string[] }
  * it is refused rather than silently trusted.
  */
 export function prepareSources(req: AnyRequest, budget: SourceBudget): PreparedSources {
-  const perSource = budget.perSourceChars ?? 1_500
+  // One source may never be longer than what the whole budget allows, or a
+  // budget smaller than the per-source cap would drop every source at once.
+  const perSource = Math.min(budget.perSourceChars ?? 1_500, Math.max(1, budget.maxChars - 1))
   const focus = tokens(focusFor(req))
   const scored = req.sources.map((source, index) => {
     let shared = 0
@@ -90,6 +92,15 @@ export function prepareSources(req: AnyRequest, budget: SourceBudget): PreparedS
     if (used + length > budget.maxChars) continue
     used += length
     chosen.add(item.index)
+  }
+
+  // A budget too small for even the best source would otherwise send nothing,
+  // while the request already passed the "enough sources" check: the model
+  // then cites ids it never saw and the call fails for the harness's reason,
+  // not the model's. One source, cut to the budget, is the honest answer.
+  if (chosen.size === 0) {
+    const best = ranked.find((item) => keep.has(item.index))
+    if (best) chosen.add(best.index)
   }
 
   const sent: Source[] = []
