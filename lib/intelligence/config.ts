@@ -48,7 +48,7 @@ export const PRESETS: Record<ProviderPreset, Preset> = {
   mistral: { baseUrl: 'https://api.mistral.ai/v1', jsonMode: 'object' },
 }
 
-export const DEFAULT_PRESET: ProviderPreset = 'ollama'
+export const DEFAULT_PRESET: ProviderPreset = 'groq'
 
 export type ConfigProblem = 'no_model' | 'bad_preset' | 'no_endpoint' | 'no_key' | 'hosted_not_allowed'
 export type ConfigResult = { ok: true; config: IntelligenceConfig } | { ok: false; problem: ConfigProblem }
@@ -118,4 +118,66 @@ export function readConfig(env: Record<string, string | undefined> = process.env
       hosted,
     },
   }
+}
+
+/**
+ * The ordered chain of endpoints, from ZT_INTELLIGENCE_CHAIN:
+ *
+ *   ZT_INTELLIGENCE_CHAIN="groq:openai/gpt-oss-120b,gemini:gemini-3.1-flash-lite,ollama:qwen3:4b-instruct"
+ *
+ * Each entry is `preset:model`, and each hosted entry takes its key from
+ * ZT_INTELLIGENCE_API_KEY_<PRESET> (so two providers can be configured at
+ * once) or, for a single entry, from ZT_INTELLIGENCE_API_KEY. An entry that is
+ * not usable - unknown preset, hosted without the switch or without a key - is
+ * dropped rather than silently used; if nothing usable is left, that is the
+ * problem reported. Order is the configuration, and nothing else.
+ */
+export type ChainEntry = { label: string; config: IntelligenceConfig }
+
+/**
+ * The default route: the two free cloud tiers that were measured, in the order
+ * they were measured. The local preset is deliberately absent - it cannot meet
+ * a 45-second budget on this hardware, so it is a choice to opt into, never a
+ * default anyone falls back to by surprise. Override the whole order with
+ * ZT_INTELLIGENCE_CHAIN, or set it empty to run a single endpoint instead.
+ */
+export const DEFAULT_CHAIN = 'groq:openai/gpt-oss-120b,gemini:gemini-3.1-flash-lite'
+
+export function readChain(env: Record<string, string | undefined> = process.env): { ok: true; entries: ChainEntry[] } | { ok: false; problem: ConfigProblem } {
+  const raw = ('ZT_INTELLIGENCE_CHAIN' in env ? (env.ZT_INTELLIGENCE_CHAIN ?? '') : DEFAULT_CHAIN).trim()
+  if (!raw) return { ok: false, problem: 'no_model' }
+  const entries: ChainEntry[] = []
+  let firstProblem: ConfigProblem = 'no_model'
+  for (const part of raw.split(',')) {
+    // Split on the first colon only: an Ollama tag such as `ollama:qwen3:14b`
+    // keeps its tag, and only the preset name is taken off the front.
+    const piece = part.trim()
+    const at = piece.indexOf(':')
+    const presetName = (at === -1 ? piece : piece.slice(0, at)).trim()
+    const modelName = (at === -1 ? '' : piece.slice(at + 1)).trim()
+    const preset = PRESETS[presetName as ProviderPreset]
+    if (!preset || !modelName) {
+      if (entries.length === 0) firstProblem = preset ? 'no_model' : 'bad_preset'
+      continue
+    }
+    const key = (env[`ZT_INTELLIGENCE_API_KEY_${presetName.toUpperCase()}`] ?? env.ZT_INTELLIGENCE_API_KEY ?? '').trim()
+    const baseUrl = preset.baseUrl
+    const hosted = !isLocalEndpoint(baseUrl)
+    if (hosted && env.ZT_INTELLIGENCE_ALLOW_HOSTED !== '1') {
+      if (entries.length === 0) firstProblem = 'hosted_not_allowed'
+      continue
+    }
+    if (hosted && !key) {
+      if (entries.length === 0) firstProblem = 'no_key'
+      continue
+    }
+    const single = readConfig({ ...env, ZT_INTELLIGENCE_MODEL: modelName, ZT_INTELLIGENCE_PRESET: presetName, ZT_INTELLIGENCE_API_KEY: key, ZT_INTELLIGENCE_BASE_URL: baseUrl })
+    if (!single.ok) {
+      if (entries.length === 0) firstProblem = single.problem
+      continue
+    }
+    entries.push({ label: presetName, config: single.config })
+  }
+  if (entries.length === 0) return { ok: false, problem: firstProblem }
+  return { ok: true, entries }
 }

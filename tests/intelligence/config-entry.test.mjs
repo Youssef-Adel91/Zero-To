@@ -8,11 +8,14 @@ import { createIntelligence, readConfig } from '../../lib/intelligence/index.ts'
 
 const MIN = { ZT_INTELLIGENCE_MODEL: 'm', ZT_INTELLIGENCE_BASE_URL: 'http://127.0.0.1:11434/v1' }
 
-test('a blank preset is unset, not a bad preset', () => {
-  // No BASE_URL: the preset alone has to produce the endpoint.
-  const result = readConfig({ ZT_INTELLIGENCE_MODEL: 'm', ZT_INTELLIGENCE_PRESET: '' })
+test('a blank preset is unset, not a bad preset, so the default applies', () => {
+  // No BASE_URL: the preset alone has to produce the endpoint. Blank falls
+  // through to the default preset, which is hosted and therefore still needs
+  // the explicit switch and a key before it is usable.
+  assert.deepEqual(readConfig({ ZT_INTELLIGENCE_MODEL: 'm', ZT_INTELLIGENCE_PRESET: '' }), { ok: false, problem: 'hosted_not_allowed' })
+  const result = readConfig({ ZT_INTELLIGENCE_MODEL: 'm', ZT_INTELLIGENCE_PRESET: '', ZT_INTELLIGENCE_ALLOW_HOSTED: '1', ZT_INTELLIGENCE_API_KEY: 'k' })
   assert.equal(result.ok, true)
-  if (result.ok) assert.equal(result.config.baseUrl, 'http://localhost:11434/v1')
+  if (result.ok) assert.equal(result.config.baseUrl, 'https://api.groq.com/openai/v1')
 })
 
 test('a preset written in another case is still the same preset', () => {

@@ -82,9 +82,11 @@ install: `typecheck` 0 errors · `lint` clean · `build` exit 0 · `ai:eval` 25/
 | Variable | Purpose |
 | --- | --- |
 | `ZT_INTELLIGENCE_MODEL` | the model id. Required; there is no default model name. |
-| `ZT_INTELLIGENCE_PRESET` | `ollama` (default) · `groq` · `gemini` · `openrouter` · `cerebras` · `mistral` |
+| `ZT_INTELLIGENCE_PRESET` | `groq` (default) · `gemini` · `ollama` · `openrouter` · `cerebras` · `mistral`. Naming one runs that single endpoint instead of the chain. |
 | `ZT_INTELLIGENCE_BASE_URL` | an explicit OpenAI-compatible endpoint; wins over the preset |
 | `ZT_INTELLIGENCE_API_KEY` | the key for a hosted endpoint. A local one needs none. |
+| `ZT_INTELLIGENCE_CHAIN` | the ordered route, `preset:model,preset:model,...`. Default `groq:openai/gpt-oss-120b,gemini:gemini-3.1-flash-lite`. Empty means a single endpoint. |
+| `ZT_INTELLIGENCE_API_KEY_<PRESET>` | a key for one provider in the chain (`_GROQ`, `_GEMINI`, ...); falls back to `ZT_INTELLIGENCE_API_KEY`. |
 | `ZT_INTELLIGENCE_ALLOW_HOSTED` | must be `1` before any non-local endpoint is used |
 | `ZT_INTELLIGENCE_JSON_MODE` | `object` (default) · `schema` · `none` |
 | `ZT_INTELLIGENCE_TIMEOUT_MS` | default 45 000, clamped 1 000–45 000: the gateway budget is the ceiling |
@@ -106,11 +108,19 @@ free model). Those instructions cannot both hold, and the later ones win, so
 there is no Anthropic path in this code at all: no paid key, no paid fallback,
 no "trial" switch.
 
-The only default endpoint is a **local Ollama server** (`http://localhost:11434/v1`):
-zero cost, and no project data leaves the machine. A hosted endpoint is opt-in
-and needs two things: `ZT_INTELLIGENCE_ALLOW_HOSTED=1` and a key. That switch
-exists because a hosted free tier still carries the founder's project data to
-someone else's server.
+The default route is the **measured cloud chain**: Groq's `openai/gpt-oss-120b`
+first, then Gemini's `gemini-3.1-flash-lite`. It is still opt-in in the sense
+that matters: every hosted entry needs `ZT_INTELLIGENCE_ALLOW_HOSTED=1` and a
+key, and an entry missing either is dropped instead of used. That switch exists
+because a hosted free tier carries the founder's project data to someone else's
+server, and Gemini's free tier uses prompts to improve Google's products.
+
+The **local Ollama server** (`http://localhost:11434/v1`) stays available and
+still needs no key and no switch, but it is not in the default path. A 4B model
+on one CPU answered in a median of 43.8 s, and 60 of its 67 failures were
+timeouts, so putting it in the fallback order would mean a slow failure rather
+than a working one. Name it to use it: `ZT_INTELLIGENCE_CHAIN=ollama:qwen3:14b`
+or `ZT_INTELLIGENCE_PRESET=ollama`.
 
 Recommended configuration, and what was verified:
 
@@ -205,6 +215,31 @@ evaluation below, run on the machine that will serve the app.
 
 `ZT_INTELLIGENCE_MODEL` stays configurable, so the model is a configuration
 decision, not a code change.
+
+### Which provider answers: the chain
+
+Requests go to the first usable entry in `ZT_INTELLIGENCE_CHAIN`, in order. The
+default order is Groq, then Gemini; the local model is not in it.
+
+- **What fails over:** a real provider failure. A 429 and its quota, a 5xx, a
+  connection failure, a timeout, a refused request. The next entry is tried with
+  what is left of the same deadline.
+- **What does not:** an answer. A weak, off-dialect or wrong answer is never
+  retried on another model. Whether an answer is good is the library's check,
+  not the transport's, and a wrong-but-answered reply must not become a second
+  paid-for attempt somewhere else.
+- **One budget for the whole chain.** `ZT_INTELLIGENCE_TIMEOUT_MS` (45 s) is the
+  total, not per provider. An entry with under half a second left is skipped
+  rather than started, so a first attempt that eats the deadline fails instead
+  of cascading through the rest.
+- **Traceable.** The result's `usage.model` is `preset/model`, for example
+  `gemini/gemini-3.1-flash-lite`, so a stored answer always says which provider
+  carried it.
+
+Capacity: Groq's free tier is 10 requests a minute and 100 a day for this model,
+and Gemini's free tier has its own daily cap. Two free tiers extend capacity;
+they do not remove the ceiling, and one full 129-case evaluation consumes a
+day's Groq quota on its own.
 
 ### Timeouts, retries, cost
 

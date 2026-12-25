@@ -40,11 +40,25 @@ test('no model configured is a reason, not a guess', () => {
   assert.deepEqual(readConfig({}), { ok: false, problem: 'no_model' })
 })
 
-test('the default endpoint is local, free and needs no key', () => {
-  const result = readConfig({ ZT_INTELLIGENCE_MODEL: 'qwen3:14b' })
+test('the default preset is Groq, and it stays refused until the switch and the key are both set', () => {
+  assert.deepEqual(readConfig({ ZT_INTELLIGENCE_MODEL: 'openai/gpt-oss-120b' }), { ok: false, problem: 'hosted_not_allowed' })
+  assert.deepEqual(
+    readConfig({ ZT_INTELLIGENCE_MODEL: 'openai/gpt-oss-120b', ZT_INTELLIGENCE_ALLOW_HOSTED: '1' }),
+    { ok: false, problem: 'no_key' },
+  )
+  const result = readConfig({ ZT_INTELLIGENCE_MODEL: 'openai/gpt-oss-120b', ZT_INTELLIGENCE_ALLOW_HOSTED: '1', ZT_INTELLIGENCE_API_KEY: 'k' })
+  assert.equal(result.ok, true)
+  assert.equal(result.config.baseUrl, 'https://api.groq.com/openai/v1')
+  assert.equal(result.config.hosted, true)
+  assert.equal(result.config.jsonMode, 'object')
+})
+
+test('the local preset is still one env var away, with no key and no bill', () => {
+  const result = readConfig({ ZT_INTELLIGENCE_MODEL: 'qwen3:14b', ZT_INTELLIGENCE_PRESET: 'ollama' })
   assert.equal(result.ok, true)
   assert.equal(result.config.baseUrl, 'http://localhost:11434/v1')
   assert.equal(result.config.hosted, false)
+  assert.equal(result.config.apiKey, '')
   assert.equal(result.config.jsonMode, 'object')
 })
 
@@ -66,7 +80,7 @@ test('an unknown preset and a bad endpoint are refused', () => {
 })
 
 test('the limits are clamped to a sane range and the JSON mode can be chosen', () => {
-  const result = readConfig({ ZT_INTELLIGENCE_MODEL: 'm', ZT_INTELLIGENCE_TIMEOUT_MS: '10', ZT_INTELLIGENCE_MAX_SOURCES: '0', ZT_INTELLIGENCE_JSON_MODE: 'schema', ZT_INTELLIGENCE_MAX_OUTPUT_TOKENS: '999999' })
+  const result = readConfig({ ZT_INTELLIGENCE_MODEL: 'm', ZT_INTELLIGENCE_PRESET: 'ollama', ZT_INTELLIGENCE_TIMEOUT_MS: '10', ZT_INTELLIGENCE_MAX_SOURCES: '0', ZT_INTELLIGENCE_JSON_MODE: 'schema', ZT_INTELLIGENCE_MAX_OUTPUT_TOKENS: '999999' })
   assert.equal(result.config.timeoutMs, 1_000)
   assert.equal(result.config.maxSources, 1)
   assert.equal(result.config.jsonMode, 'schema')
@@ -74,7 +88,7 @@ test('the limits are clamped to a sane range and the JSON mode can be chosen', (
 })
 
 test('an unset limit is the documented default, not its minimum', () => {
-  const unset = readConfig({ ZT_INTELLIGENCE_MODEL: 'm' })
+  const unset = readConfig({ ZT_INTELLIGENCE_MODEL: 'm', ZT_INTELLIGENCE_PRESET: 'ollama' })
   assert.equal(unset.config.timeoutMs, 45_000)
   assert.equal(unset.config.maxInputChars, 12_000)
   assert.equal(unset.config.maxOutputTokens, 2_000)
@@ -82,7 +96,7 @@ test('an unset limit is the documented default, not its minimum', () => {
 })
 
 test('a timeout longer than the gateway budget is clamped to the budget', () => {
-  const asked = readConfig({ ZT_INTELLIGENCE_MODEL: 'm', ZT_INTELLIGENCE_TIMEOUT_MS: '120000' })
+  const asked = readConfig({ ZT_INTELLIGENCE_MODEL: 'm', ZT_INTELLIGENCE_PRESET: 'ollama', ZT_INTELLIGENCE_TIMEOUT_MS: '120000' })
   assert.equal(asked.config.timeoutMs, 45_000)
 })
 

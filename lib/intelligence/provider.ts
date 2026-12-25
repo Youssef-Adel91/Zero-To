@@ -180,3 +180,33 @@ export function httpProvider(config: IntelligenceConfig, deps: { fetchImpl?: Fet
     }
   }
 }
+
+/**
+ * Several endpoints behind one provider, tried in the configured order.
+ *
+ * Failover is for provider failures only - a 429 and its quota, a 5xx, a
+ * connection that never opened, a timeout with no budget left. An answer that
+ * arrives and then fails the contract is the model's answer, and is never sent
+ * to a second model: that would turn the chain into a lottery for a better
+ * reply. The whole chain shares the caller's deadline, so a first attempt that
+ * eats it fails instead of cascading.
+ */
+export function chainProvider(entries: { label: string; call: IntelligenceProvider }[]): IntelligenceProvider {
+  return async function callChain(request: ModelRequest): Promise<ModelReply> {
+    const deadline = Date.now() + request.timeoutMs
+    let last: ProviderError | null = null
+    for (const entry of entries) {
+      const remaining = deadline - Date.now()
+      // Under half a second left is not a try, it is a guaranteed timeout.
+      if (remaining < 500) break
+      try {
+        const reply = await entry.call({ ...request, timeoutMs: remaining })
+        return { ...reply, model: `${entry.label}/${reply.model}` }
+      } catch (err) {
+        if (!(err instanceof ProviderError)) throw err
+        last = err
+      }
+    }
+    throw last ?? new ProviderError('unavailable', 'no endpoint in the chain had time left', false)
+  }
+}

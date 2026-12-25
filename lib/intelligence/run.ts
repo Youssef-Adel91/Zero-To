@@ -4,9 +4,9 @@
 // fields. No state is kept between calls: two requests never see each other.
 import type { Failure, Operation, Outputs, Request, Result, RunIntelligence } from './contract.ts'
 import type { AnyRequest } from './anyRequest.ts'
-import { readConfig, type IntelligenceConfig } from './config.ts'
+import { readChain, readConfig, type IntelligenceConfig } from './config.ts'
 import { prepareSources } from './context.ts'
-import { httpProvider, ProviderError, type IntelligenceProvider } from './provider.ts'
+import { chainProvider, httpProvider, ProviderError, type IntelligenceProvider } from './provider.ts'
 import { handlerFor } from './route.ts'
 import { SCHEMAS } from './schema.ts'
 import { systemFor } from './texts.ts'
@@ -26,6 +26,8 @@ export type IntelligenceOptions = {
   env?: Record<string, string | undefined>
   /** Injected clock, so a test can decide how much of the deadline is left. */
   now?: () => number
+  /** Injected transport, so a chain can be tested without a network. */
+  fetchImpl?: typeof fetch
   /** The bot's own rules. Defaults to lib/ai/policy.ts; never duplicated here. */
   decide?: (question: string) => PolicyDecision
 }
@@ -123,13 +125,32 @@ export function createIntelligence(options: IntelligenceOptions = {}): RunIntell
 
     // 4. The endpoint. With no valid configuration the answer is `unavailable`
     //    and no request leaves the server.
-    const config: IntelligenceConfig | null = options.provider
-      ? (options.config ?? null)
-      : options.config ?? ((): IntelligenceConfig | null => {
-          const result = readConfig(options.env)
-          return result.ok ? result.config : null
-        })()
-    const provider = options.provider ?? (config ? httpProvider(config) : null)
+    const env = options.env ?? {}
+    const transport = options.fetchImpl ? { fetchImpl: options.fetchImpl as never } : {}
+    let config: IntelligenceConfig | null = options.config ?? null
+    let provider: IntelligenceProvider | null = options.provider ?? null
+    if (!provider) {
+      // The default route is the cloud chain, because that is the route that
+      // was measured. A caller who names a preset or an endpoint explicitly,
+      // or who sets ZT_INTELLIGENCE_CHAIN empty, asks for one endpoint instead
+      // and gets exactly that: an explicit choice is never overridden.
+      const chainOff = 'ZT_INTELLIGENCE_CHAIN' in env && !(env.ZT_INTELLIGENCE_CHAIN ?? '').trim()
+      const single = Boolean((env.ZT_INTELLIGENCE_PRESET ?? '').trim() || (env.ZT_INTELLIGENCE_BASE_URL ?? '').trim())
+      if (!config && !chainOff && !single) {
+        const chain = readChain(env)
+        if (chain.ok) {
+          config = chain.entries[0].config
+          provider = chainProvider(chain.entries.map((entry) => ({ label: entry.label, call: httpProvider(entry.config, transport) })))
+        }
+      }
+      if (!provider) {
+        const one = readConfig(env)
+        if (one.ok) {
+          config = one.config
+          provider = httpProvider(one.config, transport)
+        }
+      }
+    }
     if (!provider) return failure(req, 'unavailable', false)
 
     const timeoutMs = config?.timeoutMs ?? DEFAULT_LIMITS.timeoutMs
@@ -206,6 +227,10 @@ export function createIntelligence(options: IntelligenceOptions = {}): RunIntell
           ...envelope(req),
           ok: true,
           data: checked,
+          // Which model answered is part of the answer. The token counts are
+          // only passed through when the endpoint reported them: an invented
+          // zero is worse than a missing number. The model name carries the
+          // chain label, so the caller can tell which provider answered.
           ...(reply.usage ? { usage: { inputTokens: reply.usage.inputTokens, outputTokens: reply.usage.outputTokens, model: reply.model } } : {}),
         }
       } catch (err) {
