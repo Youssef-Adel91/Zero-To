@@ -1,5 +1,5 @@
 // The request boundary: what is refused before a call, what asks for input,
-// and that two requests never see each other. Run: node --test tests/intelligence
+// and that two requests never see each other. Run: node --test tests/intelligence/*.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { run, request, source, claim, task } from './helpers.mjs'

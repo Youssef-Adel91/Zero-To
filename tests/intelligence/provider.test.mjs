@@ -1,7 +1,7 @@
 // The endpoint and the failure paths: no key, no config, a hosted endpoint
 // nobody allowed, a timeout, a rate limit, a broken reply. No test touches the
 // network: the transport is injected everywhere.
-// Run: node --test tests/intelligence
+// Run: node --test tests/intelligence/*.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readConfig, createIntelligence, ProviderError } from '../../lib/intelligence/index.ts'
@@ -71,6 +71,19 @@ test('the limits are clamped to a sane range and the JSON mode can be chosen', (
   assert.equal(result.config.maxSources, 1)
   assert.equal(result.config.jsonMode, 'schema')
   assert.equal(result.config.maxOutputTokens, 8_000)
+})
+
+test('an unset limit is the documented default, not its minimum', () => {
+  const unset = readConfig({ ZT_INTELLIGENCE_MODEL: 'm' })
+  assert.equal(unset.config.timeoutMs, 45_000)
+  assert.equal(unset.config.maxInputChars, 12_000)
+  assert.equal(unset.config.maxOutputTokens, 2_000)
+  assert.equal(unset.config.maxSources, 12)
+})
+
+test('a timeout longer than the gateway budget is clamped to the budget', () => {
+  const asked = readConfig({ ZT_INTELLIGENCE_MODEL: 'm', ZT_INTELLIGENCE_TIMEOUT_MS: '120000' })
+  assert.equal(asked.config.timeoutMs, 45_000)
 })
 
 test('the request body is the OpenAI-compatible shape, with no key when local', async () => {

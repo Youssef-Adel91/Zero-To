@@ -3,7 +3,7 @@
 // payload, and the suite's own checker must accept all of them. This proves the
 // suite is sound before anyone spends a free-tier call on it, and it catches a
 // case that would fail for the harness's reasons rather than the model's.
-// Run: node --test tests/intelligence
+// Run: node --test tests/intelligence/*.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createIntelligence } from '../../lib/intelligence/index.ts'

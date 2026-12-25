@@ -1,7 +1,7 @@
 // Refusal and safety cases for the four operations that had a single test
 // (reviewAssignment, weeklyReport, pivot, finalDecision), and the rule that no
 // traffic leaves the machine unless a hosted endpoint was explicitly allowed.
-// Run: node --test tests/intelligence
+// Run: node --test tests/intelligence/*.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { run, request, source, claim, task } from './helpers.mjs'

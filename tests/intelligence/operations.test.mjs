@@ -1,6 +1,6 @@
 // Every operation, in both languages: the success it must produce, the answers
 // it must refuse, and the rules code enforces whatever the model says.
-// Run: node --test tests/intelligence
+// Run: node --test tests/intelligence/*.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { run, request, source, claim, task, option } from './helpers.mjs'

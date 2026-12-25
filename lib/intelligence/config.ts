@@ -66,7 +66,11 @@ export function isLocalEndpoint(baseUrl: string): boolean {
 }
 
 function clamp(raw: string | undefined, fallback: number, min: number, max: number): number {
-  const value = Number((raw ?? '').trim())
+  // An unset variable is the fallback, not zero: `Number('')` is 0, so reading
+  // it as a number would quietly give every unset limit its minimum instead.
+  const written = (raw ?? '').trim()
+  if (written.length === 0) return fallback
+  const value = Number(written)
   if (!Number.isFinite(value)) return fallback
   return Math.min(max, Math.max(min, Math.round(value)))
 }
@@ -101,7 +105,10 @@ export function readConfig(env: Record<string, string | undefined> = process.env
       model,
       apiKey,
       jsonMode: jsonMode === 'schema' || jsonMode === 'object' || jsonMode === 'none' ? jsonMode : preset.jsonMode,
-      timeoutMs: clamp(env.ZT_INTELLIGENCE_TIMEOUT_MS, 45_000, 1_000, 180_000),
+      // The gateway gives the whole request 45 seconds, retries included, so a
+      // longer wait here would only be cut off outside this library: the
+      // ceiling is that budget, not a bigger number nobody can use.
+      timeoutMs: clamp(env.ZT_INTELLIGENCE_TIMEOUT_MS, 45_000, 1_000, 45_000),
       maxInputChars: clamp(env.ZT_INTELLIGENCE_MAX_INPUT_CHARS, 12_000, 1_000, 60_000),
       maxOutputTokens: clamp(env.ZT_INTELLIGENCE_MAX_OUTPUT_TOKENS, 2_000, 256, 8_000),
       maxSources: clamp(env.ZT_INTELLIGENCE_MAX_SOURCES, 12, 1, 40),

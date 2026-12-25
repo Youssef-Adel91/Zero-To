@@ -1,4 +1,4 @@
-// The shared contract and the fit score. Run: node --test tests/intelligence
+// The shared contract and the fit score. Run: node --test tests/intelligence/*.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

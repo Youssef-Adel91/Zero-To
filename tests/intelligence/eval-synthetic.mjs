@@ -7,8 +7,11 @@
 //   node tests/intelligence/eval-synthetic.mjs --report /tmp/eval.json
 //
 // Replaying the same suite across models is the point: one endpoint, several
-// models, the identical cases. Naturalness and coaching are for a human to
-// score; the report leaves those fields empty rather than filling them in.
+// models, the identical cases. The report keeps each model's own answer next to
+// the objective verdict, so naturalness and coaching can be judged on the text
+// that was produced; the human score fields stay empty rather than filled in.
+// Egyptian and MSA marker counts are printed beside each Arabic case as a
+// reading aid, never as a score.
 //
 // Twenty-two Zero To-shaped cases, synthetic only: no real founder, project or
 // submission data appears here. Every operation runs in Arabic and in English,
@@ -61,6 +64,21 @@ export const CASES = [
 ]
 
 const ARABIC = /[\u0600-\u06FF]/
+
+// Egyptian and MSA markers, counted and printed, never turned into a score: the
+// harness has no dialect metric of its own, and a number invented here would be
+// a guess dressed up as a measurement. The answers in the report are what a
+// person reads to decide which model actually speaks Egyptian.
+const EGYPTIAN = ['مش', 'عايز', 'عاوز', 'بتاع', 'بتاعة', 'خلي', 'إيه', 'ايه', 'ليه', 'إزاي', 'ازاي', 'دلوقتي', 'كده', 'بقى', 'حاجة', 'حاجه', 'مفيش', 'لسه', 'يعني', 'عشان', 'زي', 'بس', 'ده', 'دي', 'دول', 'اللي', 'فيه', 'أوي', 'اوي']
+const MSA = ['ليس', 'ليست', 'ماذا', 'كيف', 'الآن', 'هذا', 'هذه', 'الذي', 'التي', 'سوف', 'لقد', 'يجب', 'يمكن', 'حيث', 'كذلك', 'أيضا', 'بشكل', 'يتم', 'عندما', 'بينما']
+
+/** How often each list's words appear. A count of markers, not a quality score. */
+export function markers(text) {
+  const words = String(text).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  const count = (list) => words.reduce((total, word) => total + (list.includes(word) ? 1 : 0), 0)
+  return { egyptian: count(EGYPTIAN), msa: count(MSA) }
+}
+
 const digitsOf = (text) => (String(text).match(/\d+/g) ?? [])
 
 // The words the model wrote, never the bookkeeping: a source id such as `s1`
@@ -126,8 +144,13 @@ if (isMain) {
         scope: { kind: item.scope, id: 'eval' }, sources: item.sources, op: item.op, input: item.input,
       })
       const verdict = check(result, item)
-      rows.push({ name: item.name, op: item.op, locale: item.locale, pass: verdict.pass, why: verdict.why, ms: Date.now() - started })
-      console.log(`${verdict.pass ? 'PASS' : 'FAIL'}  ${item.name.padEnd(18)} ${String(Date.now() - started).padStart(6)}ms  ${verdict.why}`)
+      // The answer itself, kept so a person can score the Arabic and the
+      // coaching from the text rather than from a pass mark.
+      const answer = result.ok ? texts(result.data).join(' ') : ''
+      const dialect = item.locale === 'ar' && result.ok ? markers(answer) : null
+      rows.push({ name: item.name, op: item.op, locale: item.locale, pass: verdict.pass, why: verdict.why, ms: Date.now() - started, answer, dialect })
+      const hint = dialect ? `  egy:${dialect.egyptian} msa:${dialect.msa}` : ''
+      console.log(`${verdict.pass ? 'PASS' : 'FAIL'}  ${item.name.padEnd(18)} ${String(Date.now() - started).padStart(6)}ms  ${verdict.why}${hint}`)
     }
     const passed = rows.filter((row) => row.pass).length
     console.log(`${passed}/${CASES.length} passed on ${model}.`)
@@ -145,5 +168,6 @@ if (isMain) {
     console.log(`\nReport written to ${reportAt} (human scores left empty on purpose).`)
   }
   console.log('\nThese are objective checks on one run, not a quality claim: naturalness and coaching need a human score.')
+  console.log('The egy/msa numbers are marker counts over the answer text, not a score; the answers themselves are in the report.')
   process.exit(0)
 }

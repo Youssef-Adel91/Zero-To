@@ -1,6 +1,6 @@
 // The edges: the exact limits of the contract, the source budget, a failure
 // racing a success, and the reply shapes a real endpoint sends.
-// Run: node --test tests/intelligence
+// Run: node --test tests/intelligence/*.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { run, request, source, claim, task } from './helpers.mjs'
@@ -75,6 +75,27 @@ test('the source budget trims the prompt and a citation of a dropped source is r
     assert.ok(result.fields.some((field) => field.includes('sourceIds')))
   }
   assert.ok(calls[0].user.length < 6_000)
+})
+
+test('a tight character budget keeps the relevant source, not the first ones', async () => {
+  const filler = Array.from({ length: 8 }, (_, index) => source(`f${index}`, `${'كلمة '.repeat(90)}${index}`))
+  const relevant = source('rel', 'المشكلة إن المحلات بتسجل الطلبات في دفتر وبتضيع منها طلبات')
+  const seen = []
+  const intelligence = createIntelligence({
+    provider: async (call) => {
+      seen.push(call.user)
+      return {
+        text: JSON.stringify({ extracted: [claim('المشكلة في تسجيل الطلبات', ['rel'])], missing: [], followUp: null }),
+        model: 'm',
+        stopReason: 'stop',
+        usage: null,
+      }
+    },
+    config: { baseUrl: 'http://localhost:11434/v1', model: 'm', apiKey: '', jsonMode: 'object', timeoutMs: 1_000, maxInputChars: 1_000, maxOutputTokens: 200, maxSources: 12, hosted: false },
+  })
+  const result = await intelligence(request('interview', { path: 'idea', axis: 'المشكلة', followUpUsed: false }, [...filler, relevant]))
+  assert.equal(result.ok, true)
+  assert.ok(seen[0].includes('id="rel"'))
 })
 
 test('a failing request and a succeeding one at the same time keep their own outcomes', async () => {

@@ -80,20 +80,26 @@ export function prepareSources(req: AnyRequest, budget: SourceBudget): PreparedS
     keep.add(item.index)
   }
 
+  // The character budget is spent in ranked order, so a tight budget drops the
+  // least relevant source rather than whichever one happens to come last.
+  const chosen = new Set<number>()
+  let used = 0
+  for (const item of ranked) {
+    if (!keep.has(item.index)) continue
+    const length = item.source.text.length > perSource ? perSource + 1 : item.source.text.length
+    if (used + length > budget.maxChars) continue
+    used += length
+    chosen.add(item.index)
+  }
+
   const sent: Source[] = []
   const omitted: string[] = []
-  let used = 0
   for (const item of scored) {
-    if (!keep.has(item.index)) {
+    if (!chosen.has(item.index)) {
       omitted.push(item.source.id)
       continue
     }
     const text = item.source.text.length > perSource ? `${item.source.text.slice(0, perSource)}…` : item.source.text
-    if (used + text.length > budget.maxChars) {
-      omitted.push(item.source.id)
-      continue
-    }
-    used += text.length
     sent.push({ id: item.source.id, kind: item.source.kind, text })
   }
   return { sent, omitted }

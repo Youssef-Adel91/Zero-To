@@ -1,7 +1,7 @@
 // The 45-second gateway budget: one request, at most one retry, and the retry
 // may only spend what the first attempt left. Nothing here waits on a real
 // clock long enough to slow the suite down.
-// Run: node --test tests/intelligence
+// Run: node --test tests/intelligence/*.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createIntelligence, ProviderError } from '../../lib/intelligence/index.ts'

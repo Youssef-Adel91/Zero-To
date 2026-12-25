@@ -6,9 +6,9 @@ each, a local check of every answer, and a deterministic fit score. It owns
 other file: no UI, no route, no migration, no auth, no database client, no
 `package.json`, no env file.
 
-Branch: `feature/ai-intelligence`, from `main` at `4d7d099`. The shared contract
-came from `1a4ed69`, which is an ancestor of that commit; the branch is built
-from the current `HEAD` as the contract asks, not from the older commit.
+Branch: `feature/ai-intelligence`, rebased onto the required base `e981ec0`
+(`refs/heads/phase1-ai-base`), whose prerequisite is `1a4ed69`, where the shared
+contract came from. Nothing here is built on `main` at `4d7d099`.
 
 ## What it exports
 
@@ -69,7 +69,7 @@ node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/intelligence/*.
 
 `package.json` is Platform's file, so no `test:intelligence` script was added;
 Platform can add `"test:intelligence": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/intelligence/*.test.mjs"`
-and put it next to `test:grading` in the merge. Current result: **98 tests, 98 pass, 0 fail**.
+and put it next to `test:grading` in the merge. Current result: **101 tests, 101 pass, 0 fail**.
 No test needs a key, a network or a paid call: every one injects a provider.
 
 The repo-wide checks, run on the required base `e981ec0` with a full local
@@ -86,7 +86,7 @@ install: `typecheck` 0 errors · `lint` clean · `build` exit 0 · `ai:eval` 25/
 | `ZT_INTELLIGENCE_API_KEY` | the key for a hosted endpoint. A local one needs none. |
 | `ZT_INTELLIGENCE_ALLOW_HOSTED` | must be `1` before any non-local endpoint is used |
 | `ZT_INTELLIGENCE_JSON_MODE` | `object` (default) · `schema` · `none` |
-| `ZT_INTELLIGENCE_TIMEOUT_MS` | default 45 000, clamped 1 000–180 000 |
+| `ZT_INTELLIGENCE_TIMEOUT_MS` | default 45 000, clamped 1 000–45 000: the gateway budget is the ceiling |
 | `ZT_INTELLIGENCE_MAX_OUTPUT_TOKENS` | default 2 000, clamped 256–8 000 |
 | `ZT_INTELLIGENCE_MAX_INPUT_CHARS` | default 12 000, clamped 1 000–60 000 |
 | `ZT_INTELLIGENCE_MAX_SOURCES` | default 12, clamped 1–40 |
@@ -126,9 +126,10 @@ product's language, and the one built for Arabic first:
 
 - Apache 2.0 for the weights, every training checkpoint, the training code and
   the audited Arabic benchmarks.
-- Arabic-native: Modern Standard Arabic plus regional dialects (Emirati, Gulf,
-  North African) and Arabizi, with English kept — the mix this product needs.
-- 7B dense, 512K context, and GGUF builds from BF16 down to Q4_K_M, so a ~5 GB
+- Arabic-native: Modern Standard Arabic plus the dialects the vendor names,
+  Emirati and Egyptian, and Arabizi, with English kept — the mix this product
+  needs, Egyptian included.
+- 7B dense, 512K context, and GGUF builds from BF16 down to Q4_K_M, so a 5.6 GB
   file runs on a laptop CPU. The K2 Horizon architecture is merged in
   llama.cpp (needs a recent build, and `--jinja`).
 - The vendor's own harness puts its Arabic average at 79.4 against 70.9 for
@@ -152,7 +153,46 @@ repo is gated; the GGUF repo is `inception42/Jais-2-8B-Chat-GGUF`.
 Aya Expanse was my first suggestion and is **withdrawn**: its card says
 `cc-by-nc-4.0`, non-commercial, so it cannot ship in a startup.
 
-Hardware is a per-machine question, not a fixed answer. A 7B at Q4 is about 5 GB
+### Egyptian Arabic is the acceptance test
+
+The owner's bar (Telegram 256250744, 256256938) is that the model answers
+naturally in Egyptian colloquial, not merely understands it, next to English,
+inside the 45-second budget and the JSON contract. That reorders the candidates:
+the question is not "which free model is best at Arabic" but "which free model
+writes Egyptian Arabic and still returns the contract's object".
+
+Read 2026-12-25, none of it measured here:
+
+| Candidate | Free and shippable | Egyptian Arabic | On a laptop | Verdict |
+| --- | --- | --- | --- | --- |
+| **Jais 3 7B** (Apache 2.0, official GGUF) | yes, local | the vendor names dialects "such as Emirati and Egyptian" and tests Egyptian in its dialect suite | 5.6 GB at Q4_K_M | **start here** |
+| Jais 3 3.7B (Apache 2.0, official GGUF) | yes, local | same family, smaller | 3.2 GB at Q4_K_M | fallback on a weaker machine, or if 7B misses 45 s |
+| Karnak-6B-v1.0 (Apache 2.0, Egypt's AIC/MCIT) | weights yes; GGUF third-party only | built for MSA **and Egyptian colloquial** (vendor), 20K safe context | ~4 GB at Q4 | the strongest Egyptian claim, but no official GGUF and `trust_remote_code`: compare before trusting |
+| Nile-Chat-4B / 12B (MBZUAI-Paris, Gemma Terms of Use) | weights yes; GGUF third-party; an API serving them counts as distribution under those terms | Egyptian specialist, Arabic script and Arabizi | 4B ~2.5 GB at Q4 | trained at 2 048 tokens while this library sends up to 12 000 characters: truncation risk, so a comparison candidate only |
+| Qwen3.5-9B (262K context; licence card not re-read in this pass) | yes, local | general; weakest Arabic of the set on the vendor's own numbers | ~6 GB at Q4 | the JSON-reliability fallback, not the Arabic pick |
+| Karnak-40B, Jais 3 32B and up | free weights, not on a laptop | — | needs a GPU node | out of scope |
+| Anthropic or any paid key | no | — | — | excluded by the owner |
+
+Two pieces of outside evidence shape the test rather than the pick:
+
+- **AMIYA** (VarDial 2026) is the first shared task on dialectal Arabic
+  generation. Its Egyptian human evaluation found the strongest system
+  understood the prompt but made grammatical errors and fell short of
+  native-like production, and that dialect-specialist systems drifted into
+  English or another dialect exactly on prompts asking for technical or highly
+  structured output. This product's answers are structured JSON in Egyptian
+  Arabic, which is that hard case. The expected failure is an English or MSA
+  answer that still passes the contract check, which is why the evaluation keeps
+  the answer text and counts Egyptian and MSA markers beside it.
+- **A vendor benchmark is not a measurement of this product.** Jais 3's Arabic
+  scores are the vendor's, on the vendor's suite, and no public benchmark covers
+  these ten operations in Egyptian Arabic. That is what the suite is for.
+
+So: start with Jais 3 7B Q4_K_M, replay the same 22 cases on Karnak-6B,
+Nile-Chat-4B and Qwen3.5-9B, read the answers, and keep the winner. None of the
+above is a measured winner, and no number here should be reported as one.
+
+Hardware is a per-machine question, not a fixed answer. A 7B at Q4_K_M is 5.6 GB
 of weights and a 9B about 6–7 GB, so both fit a 16 GB laptop with the app beside
 them; a smaller machine should use the Jais 3 3.7B or 0.9B size instead. The
 16 GB figure belongs to the owner's other project (WEQAYA), not to a measured
@@ -281,9 +321,9 @@ twenty at once), and the no-writing policy.
 | contract fixed, fit score | 6 |
 | request boundary, needs_input, isolation | 11 |
 | ten operations, both languages, refusal | 31 |
-| exact limits, source budget, deadline | 11 |
+| exact limits, source budget, deadline | 12 |
 | the four thin operations, hosted-traffic gate | 9 |
-| config, free-only gates, provider failures | 18 |
+| config, free-only gates, provider failures | 20 |
 | the 45-second budget, retry included | 5 |
 | heavy pass: ten operations × two languages, 100 at once, a hostile source in each | 5 |
 | the synthetic suite, dry-run against a contract-shaped answer | 2 |
@@ -314,7 +354,10 @@ appear in the data it was given, whether an Arabic request came back in Arabic,
 and whether the coach handed over the task's own rubric text.
 `eval-cases.test.mjs` runs the same twenty-two cases against a contract-shaped
 fake answer, so a case that would fail for the harness's own reasons is caught
-before any model is called.
+before any model is called. The report keeps each model's own answer, and beside
+every Arabic case a count of Egyptian and MSA markers, so the dialect question is
+judged on the text a model actually produced. Those counts are a reading aid, not
+a score, and they never change a pass.
 
 **No model has been run against this suite yet.** This environment has no model
 runtime and no key, and the owner asked for no paid call, so the suite and its
@@ -351,7 +394,9 @@ route for Jais 3.
 
 - A real model on a real endpoint. No live call was made: this environment has
   one CPU, 1 GB of RAM and no model runtime, and the owner asked for no paid
-  call. Every check above used an injected provider, plus one real HTTP
+  call. The one input this needs is a machine that can serve a 7B model (any
+  laptop with 16 GB of RAM does) plus the four commands under "The exact path
+  for the starting model" above; the 22-case report then decides the model. Every check above used an injected provider, plus one real HTTP
   round-trip to a local mock endpoint that answered in the contract's shape.
 - Arabic quality on real founder answers. The prompts are written for Egyptian
   Arabic; whether a given free model returns good Arabic is a measurement, not a

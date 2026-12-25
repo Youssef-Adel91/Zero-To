@@ -2,7 +2,7 @@
 // once across a hundred projects, a hostile source in every operation, and an
 // answer that carries a field it should not. All of it against a fake provider:
 // no key, no network, no paid call.
-// Run: node --test tests/intelligence
+// Run: node --test tests/intelligence/*.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createIntelligence } from '../../lib/intelligence/index.ts'
