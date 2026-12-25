@@ -13,9 +13,13 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: 'How many base cases to run'
+        description: 'How many cases to run at most'
         required: false
         default: '20'
+      all:
+        description: 'true runs the full generated matrix, not just the base cases'
+        required: false
+        default: 'false'
   push:
     branches: [feature/ai-intelligence-phase1]
     paths: ['.github/workflows/intelligence-eval.yml']
@@ -23,7 +27,7 @@ on:
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -52,6 +56,8 @@ jobs:
           ZT_INTELLIGENCE_MODEL: qwen3-4b-instruct-2507-q4_k_m
           ZT_INTELLIGENCE_BASE_URL: http://127.0.0.1:8080/v1
           EVAL_LIMIT: ${{ inputs.limit || '20' }}
+          EVAL_ALL: ${{ inputs.all || 'false' }}
+          EVAL_WALL_MINUTES: '100'
         run: |
           cat > eval-ci.mjs <<'EOF'
           import { writeFileSync } from 'node:fs'
@@ -59,12 +65,20 @@ jobs:
           import { runIntelligence } from './lib/intelligence/index.ts'
 
           const limit = Number(process.env.EVAL_LIMIT ?? '20')
+          const all = process.env.EVAL_ALL === 'true'
+          const wallMs = Number(process.env.EVAL_WALL_MINUTES ?? '100') * 60_000
           const started = Date.now()
           // The base cases: one per operation per language, the shape every
           // generated variant is built from. Variants run on a fuller pass.
-          const selected = CASES.filter((c) => !c.name.includes('+')).slice(0, limit)
+          // Base cases are one per operation per language; the full matrix adds the
+          // generated classes (hostile source, contradiction, sparse evidence,
+          // over-long source, code-switch). The wall clock stops the run before
+          // the job timeout, and whatever finished is still reported.
+          const pool = all ? CASES : CASES.filter((c) => !c.name.includes('+'))
+          const selected = pool.slice(0, limit)
           const rows = []
           for (const item of selected) {
+            if (Date.now() - started > wallMs) { console.log(`wall clock reached after ${rows.length} cases`); break }
             const t0 = Date.now()
             let result
             try {
@@ -86,7 +100,7 @@ jobs:
             runner: { os: process.env.RUNNER_OS, image: process.env.ImageOS, cpu: process.env.RUNNER_ARCH },
             generatedAt: new Date().toISOString(),
             totalWallMs: Date.now() - started,
-            summary: { passed, total: rows.length },
+            summary: { passed, total: rows.length, planned: selected.length },
             cases: rows,
           }, null, 2))
           console.log(`${passed}/${rows.length} passed`)
