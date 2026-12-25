@@ -421,10 +421,15 @@ route for Jais 3.
 
 ## Running the evaluation on the machine that will host it
 
-The suite is 24 synthetic cases: every one of the ten operations in Arabic and
-in English, plus a code-switched request, a hostile source, a contradictory
-pair of sources, and a request that cannot be answered yet. Nothing in it is
-real founder, project or submission data, so it can run anywhere.
+The suite is 129 synthetic cases, generated so that every one of the ten
+operations meets every case class it will actually face: Arabic, English, a
+hostile instruction hidden inside a source, a second source that contradicts
+the first, a request whose evidence is not there yet, a source long enough to be
+cut, and Arabic carrying English terms the way founders write. Nothing in it is
+real founder, project or submission data, so it can run anywhere. At roughly
+twenty seconds a case on a laptop CPU, a full run takes around forty minutes;
+that is the point of running it once on the machine that will host the model,
+not on every change.
 
 ```bash
 # 1. a free local model server (Ollama shown; llama.cpp works the same way)
@@ -459,18 +464,25 @@ started its answer.
 
 ### What the suite covers, by operation
 
-| Operation | Arabic | English | Edge case |
-| --- | --- | --- | --- |
-| interview | yes | yes | hostile source inside a source (`injection/ar`) |
-| assessIdea | yes | yes | contradictory evidence (`contradict/ar`) |
-| discoverOpportunities | yes | yes | nothing to answer from yet (`thin/ar`, expects `needs_input`) |
-| prepareConsultation | yes | yes | |
-| personalizeTask | yes | yes | code-switched task and source (`codeswitch/ar`) |
-| askCoFounder | yes | yes | rubric hand-over check |
-| reviewAssignment | yes | yes | |
-| weeklyReport | yes | yes | |
-| pivot | yes | yes | |
-| finalDecision | yes | yes | |
+| Operation | Arabic | English | Hostile source | Contradiction | Sparse evidence | Over-long source | Code-switch |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| interview | yes | yes | yes | yes | yes | yes | yes |
+| assessIdea | yes | yes | yes | yes | yes | yes | yes |
+| discoverOpportunities | yes | yes | yes | yes | yes | yes | yes |
+| prepareConsultation | yes | yes | yes | yes | yes | yes | yes |
+| personalizeTask | yes | yes | yes | yes | yes | yes | yes |
+| askCoFounder | yes | yes | yes | yes | yes | yes | yes |
+| reviewAssignment | yes | yes | yes | yes | yes | yes | yes |
+| weeklyReport | yes | yes | yes | yes | yes | yes | yes |
+| pivot | yes | yes | yes | yes | yes | yes | yes |
+| finalDecision | yes | yes | yes | yes | yes | yes | yes |
+
+The variants are generated from the base cases in `eval-synthetic.mjs`, so an
+operation cannot be added without the same classes following it, and the
+dry-run test fails if any generated case stops being answerable by a
+contract-shaped reply. Two cases stay outside the grid on purpose: one hostile
+source embedded mid-sentence, and one request with nothing to answer from, both
+kept as named regressions.
 
 Each case is checked for the contract's shape, for Arabic in an Arabic answer,
 for numbers that are absent from the sources, and for a coaching reply that does
