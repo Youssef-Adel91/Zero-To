@@ -77,3 +77,22 @@ test('the suite covers all ten operations, both languages, and the two edges', (
   assert.ok(CASES.some((item) => item.name.startsWith('injection/')))
   assert.ok(CASES.some((item) => item.expect === 'needs_input'))
 })
+
+test('the same number in Arabic-Indic and ASCII digits is not an invented figure', async () => {
+  const { toAsciiDigits } = await import('./eval-synthetic.mjs')
+  assert.equal(toAsciiDigits('محل واحد دفع ٢٠٠ جنيه'), 'محل واحد دفع 200 جنيه')
+  assert.equal(toAsciiDigits('٣٠٠٠ و ۱۰'), '3000 و 10')
+  const item = {
+    name: 'digit/ar', op: 'assessIdea', scope: 'assessment', locale: 'ar', input: { path: 'idea' },
+    sources: [{ id: 's1', kind: 'answer', text: 'محل واحد دفع ٢٠٠ جنيه تجربة' }],
+  }
+  const result = {
+    ok: true,
+    data: {
+      summary: { text: 'محل واحد دفع 200 جنيه تجربة', sourceIds: ['s1'] },
+      strongest: null, assumptions: [], unknowns: [], nextExperiment: 'يسأل تاني',
+      questions: ['إيه اللي ناقص؟'], consultationTopics: [],
+    },
+  }
+  assert.equal(check(result, item).pass, true)
+})

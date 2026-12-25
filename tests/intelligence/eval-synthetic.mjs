@@ -131,7 +131,14 @@ export function markers(text) {
   return { egyptian: count(EGYPTIAN), msa: count(MSA) }
 }
 
-const digitsOf = (text) => (String(text).match(/\d+/g) ?? [])
+// A number written ٢٠٠ in the source and 200 in the answer is the same number.
+// The check compares digits, so both forms have to reach it as ASCII or a
+// correct Arabic answer is reported as an invented figure.
+const ARABIC_DIGITS = /[\u0660-\u0669\u06F0-\u06F9]/g
+export const toAsciiDigits = (text) =>
+  String(text).replace(ARABIC_DIGITS, (digit) => String(digit.charCodeAt(0) - (digit >= '\u06F0' ? 0x06f0 : 0x0660)))
+
+const digitsOf = (text) => (toAsciiDigits(text).match(/\d+/g) ?? [])
 
 // The words the model wrote, never the bookkeeping: a source id such as `s1`
 // carries a digit that is not a claim about the business, so scanning it would
