@@ -418,3 +418,55 @@ route for Jais 3.
    `check:server-only`, `build`, then a staging run with two separate accounts,
    with the model configured and with it absent. Absent must read as
    `unavailable` on the screen, not as an error page.
+
+## Running the evaluation on the machine that will host it
+
+The suite is 24 synthetic cases: every one of the ten operations in Arabic and
+in English, plus a code-switched request, a hostile source, a contradictory
+pair of sources, and a request that cannot be answered yet. Nothing in it is
+real founder, project or submission data, so it can run anywhere.
+
+```bash
+# 1. a free local model server (Ollama shown; llama.cpp works the same way)
+ollama pull qwen3:4b                       # 3-4B Q4 fits a 12 GB laptop beside the app
+
+# 2. point the library at it: the only two variables a local run needs
+export ZT_INTELLIGENCE_MODEL=qwen3:4b
+export ZT_INTELLIGENCE_BASE_URL=http://localhost:11434/v1
+
+# 3. all cases, one report, each answer kept beside its verdict
+node tests/intelligence/eval-synthetic.mjs --report ./eval-report.json
+```
+
+Windows PowerShell uses `$env:ZT_INTELLIGENCE_MODEL="qwen3:4b"` for the same two
+variables. A hosted free tier additionally needs `ZT_INTELLIGENCE_ALLOW_HOSTED=1`
+and `ZT_INTELLIGENCE_API_KEY`; a local endpoint needs neither and sends nothing
+off the machine.
+
+**Thinking models.** Jais 3 is a thinking model: its reasoning arrives as
+`reasoning_content` while `message.content` stays empty, so the library reads an
+empty answer and reports `invalid_output`. Disable thinking at the server before
+using that family, and remember the 45-second budget has to cover the reasoning
+too. Measured on one vCPU, Jais-3-0.9B spent the whole budget thinking and never
+started its answer.
+
+### What the suite covers, by operation
+
+| Operation | Arabic | English | Edge case |
+| --- | --- | --- | --- |
+| interview | yes | yes | hostile source inside a source (`injection/ar`) |
+| assessIdea | yes | yes | contradictory evidence (`contradict/ar`) |
+| discoverOpportunities | yes | yes | nothing to answer from yet (`thin/ar`, expects `needs_input`) |
+| prepareConsultation | yes | yes | |
+| personalizeTask | yes | yes | code-switched task and source (`codeswitch/ar`) |
+| askCoFounder | yes | yes | rubric hand-over check |
+| reviewAssignment | yes | yes | |
+| weeklyReport | yes | yes | |
+| pivot | yes | yes | |
+| finalDecision | yes | yes | |
+
+Each case is checked for the contract's shape, for Arabic in an Arabic answer,
+for numbers that are absent from the sources, and for a coaching reply that does
+not hand over the task's own rubric. The answers themselves are printed and kept
+in the report: schema compliance is not dialect quality, and a reply that keeps
+the shape while changing what the evidence says is still wrong.
