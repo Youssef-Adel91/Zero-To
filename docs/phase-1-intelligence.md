@@ -102,7 +102,7 @@ Recommended configuration, and what was verified:
 
 | Option | Cost | Data | Verified how |
 | --- | --- | --- | --- |
-| Ollama + `qwen3:14b` or `aya-expanse:32b` | free (your hardware) | stays on the server | **recommendation only, not run live here** (no Ollama in this environment) |
+| Ollama + `jais-2-8b-chat` (Apache 2.0) or `qwen3:14b` (Apache 2.0) | free (your hardware) | stays on the server | **recommendation only, not run live here** (no Ollama in this environment) |
 | Google AI Studio free tier (`gemini-4-hydrogen`, `gemini-helium`) | free of charge, rate-limited | free tier says "Used to improve our products: Yes" | pricing page read 2026-12-25: input/output "Free of charge", free-tier data used to improve products |
 | Groq free plan | free, rate-limited | see Groq's terms | the rate-limits page states the Developer plan base limits and that upgrading raises them; the free plan is rate-limited |
 | OpenRouter `:free` models | free | depends on the model's data policy | limits page read 2026-12-25: under $10 of credits bought, 20 requests/min and 50/day on `:free` variants |
@@ -120,7 +120,9 @@ from the HF weights, or use an Ollama tag only if a GGUF build exists.
 **Recommendation** (nothing below was measured live, because a live call needs
 either a local model or a key, and no paid test was run): start on local
 **Ollama with `qwen3:14b`** for Egyptian Arabic + JSON, fall back to
-`aya-expanse:32b` if the machine has the memory. If a hosted free tier is
+`qwen3:14b` where a 14B fits, and `jais-2-8b-chat` where it does not.
+Aya Expanse was my first suggestion and is **withdrawn**: its card says
+`cc-by-nc-4.0`, non-commercial, so it cannot ship in a startup. If a hosted free tier is
 wanted, Gemini's free tier is the strongest Arabic option, but its free tier
 trains on the data, so it should not carry a founder's real project data
 without the owner saying so.
