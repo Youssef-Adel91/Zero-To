@@ -241,7 +241,7 @@ ZT_INTELLIGENCE_API_KEY_GEMINI=...    # Gemini key, used by the second
 Then see a real answer without writing any code:
 
 ```bash
-node scripts/intelligence-smoke.mjs --limit 3
+node tests/intelligence/smoke.mjs --limit 3
 ```
 
 It prints the route it will use, runs the first three cases of the synthetic

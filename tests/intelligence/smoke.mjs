@@ -8,8 +8,8 @@
 // here is what a screen would get back: the same request shape, the same checks,
 // the same result object. It is a smoke test, not the evaluation: the full
 // 129-case matrix lives in tests/intelligence/eval-synthetic.mjs.
-import { CASES, check } from '../tests/intelligence/eval-synthetic.mjs'
-import { runIntelligence, readChain, readChainSlice } from '../lib/intelligence/index.ts'
+import { CASES, check } from './eval-synthetic.mjs'
+import { runIntelligence, readChain, readChainSlice } from '../../lib/intelligence/index.ts'
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`)
