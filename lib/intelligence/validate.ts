@@ -1,8 +1,9 @@
 // Every rule the request and the model's answer have to pass, checked at run
 // time even when the types already line up. A schema sent to a model is a
 // request, not a promise: this file is the promise.
-import type { Claim, Inputs, Operation, Option, Outputs, Request, Source, Task } from './contract.ts'
+import type { Claim, Inputs, Operation, Option, Outputs, Source, Task } from './contract.ts'
 import { AXES, sameDirection } from './score.ts'
+import type { AnyRequest } from './anyRequest.ts'
 
 export const OPERATIONS: Operation[] = [
   'interview',
@@ -289,7 +290,7 @@ function readInput(op: Operation, value: unknown, report: Collector): Inputs[Ope
 }
 
 /** The request as the contract defines it, or every field that is wrong with it. */
-export function checkRequest(raw: unknown): Request<Operation> {
+export function checkRequest(raw: unknown): AnyRequest {
   const report = collector()
   if (!isRec(raw)) throw new InputError('the request is not an object', ['request'])
   const request = raw
@@ -329,7 +330,7 @@ export function checkRequest(raw: unknown): Request<Operation> {
 
   const input = readInput(op, request.input, report)
   if (report.any()) throw new InputError('the request does not follow the contract', report.list())
-  return { version: '1.0', requestId, revision, locale, scope: { kind, id: scopeId }, sources, op, input } as unknown as Request<Operation>
+  return { version: '1.0', requestId, revision, locale, scope: { kind, id: scopeId }, sources, op, input } as unknown as AnyRequest
 }
 
 // ------------------------------------------------------------------- output

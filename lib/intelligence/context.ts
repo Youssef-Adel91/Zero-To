@@ -1,7 +1,8 @@
 // The request's own memory, built fresh from the sources Platform sent with it.
 // A pure function: same request, same context, nothing kept between calls and
 // nothing read from another project. The model never sees more than this.
-import type { Operation, Request, Source } from './contract.ts'
+import type { Source } from './contract.ts'
+import type { AnyRequest } from './anyRequest.ts'
 
 export type SourceBudget = { maxSources: number; maxChars: number; perSourceChars?: number }
 
@@ -21,7 +22,7 @@ function tokens(text: string): Set<string> {
  * What this operation is about, in the request's own words. It only decides
  * which sources are relevant; it is never sent to the model.
  */
-export function focusFor(req: Request<Operation>): string {
+export function focusFor(req: AnyRequest): string {
   switch (req.op) {
     case 'interview':
       return `${req.input.axis} ${req.input.path}`
@@ -58,7 +59,7 @@ export type PreparedSources = { sent: Source[]; omitted: string[] }
  * id it sends. A source it leaves out is named in `omitted`, so a citation of
  * it is refused rather than silently trusted.
  */
-export function prepareSources(req: Request<Operation>, budget: SourceBudget): PreparedSources {
+export function prepareSources(req: AnyRequest, budget: SourceBudget): PreparedSources {
   const perSource = budget.perSourceChars ?? 1_500
   const focus = tokens(focusFor(req))
   const scored = req.sources.map((source, index) => {

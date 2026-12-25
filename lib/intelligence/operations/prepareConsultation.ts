@@ -3,11 +3,12 @@
 import type { Outputs } from '../contract.ts'
 import { escapeForPrompt } from '../context.ts'
 import { compose, field, type Handler } from '../prepared.ts'
+import type { Request } from '../contract.ts'
 import { checkOutput } from '../validate.ts'
 
-export const prepareConsultation: Handler<'prepareConsultation'> = {
+export const prepareConsultation: Handler = {
   user: (prepared) => {
-    const input = prepared.req.input
+    const input = (prepared.req as Request<'prepareConsultation'>).input
     return compose(prepared, [
       field('path', input.path),
       input.selectedOptionId ? field('selected_option', escapeForPrompt(input.selectedOptionId)) : '',

@@ -1,12 +1,13 @@
 // What a request looks like once it has been checked and its sources chosen:
 // the one shape every operation's prompt and answer check is written against.
-import type { Operation, Outputs, Request, Source } from './contract.ts'
+import type { Operation, Outputs, Source } from './contract.ts'
+import type { AnyRequest } from './anyRequest.ts'
 import type { JsonMode } from './config.ts'
 import { SCHEMAS } from './schema.ts'
 import { block, sourcesBlock } from './texts.ts'
 
-export type Prepared<K extends Operation> = {
-  req: Request<K>
+export type Prepared = {
+  req: AnyRequest
   locale: 'ar' | 'en'
   /** The sources actually sent; a citation of anything else is refused. */
   sources: Source[]
@@ -16,18 +17,18 @@ export type Prepared<K extends Operation> = {
   jsonMode: JsonMode
 }
 
-export type Handler<K extends Operation> = {
+export type Handler = {
   /** The user turn: the operation's own fields, then the sources. */
-  user(prepared: Prepared<K>): string
+  user(prepared: Prepared): string
   /** The checked answer, with the deterministic rules of the operation applied. */
-  read(data: unknown, prepared: Prepared<K>): Outputs[K]
+  read(data: unknown, prepared: Prepared): Outputs[Operation]
 }
 
 /**
  * One user turn: scope and locale, the operation's fields, the sources, and
  * the schema as text when the endpoint cannot take a schema itself.
  */
-export function compose<K extends Operation>(prepared: Prepared<K>, extra: string[]): string {
+export function compose(prepared: Prepared, extra: string[]): string {
   const parts = [
     block('scope', `${prepared.req.scope.kind}:${prepared.req.scope.id}`),
     block('locale', prepared.locale),

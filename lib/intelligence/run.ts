@@ -3,6 +3,7 @@
 // answer, and return a Result that always carries the request's own tracking
 // fields. No state is kept between calls: two requests never see each other.
 import type { Failure, Operation, Outputs, Request, Result, RunIntelligence } from './contract.ts'
+import type { AnyRequest } from './anyRequest.ts'
 import { readConfig, type IntelligenceConfig } from './config.ts'
 import { prepareSources } from './context.ts'
 import { httpProvider, ProviderError, type IntelligenceProvider } from './provider.ts'
@@ -56,24 +57,24 @@ export function parseJson(text: string): unknown {
   return JSON.parse(cleaned.slice(start, end + 1))
 }
 
-function envelope<K extends Operation>(req: { op: K; requestId: string; revision: string }) {
+function envelope(req: { op: Operation; requestId: string; revision: string }) {
   return { version: '1.0' as const, op: req.op, requestId: req.requestId, revision: req.revision, policyVersion: POLICY_VERSION }
 }
 
-function failure<K extends Operation>(
-  echo: { op: K; requestId: string; revision: string },
+function failure(
+  echo: { op: Operation; requestId: string; revision: string },
   code: Failure,
   retryable: boolean,
   fields?: string[],
-): Result<K> {
+): Result<Operation> {
   return { ...envelope(echo), ok: false, code, retryable, ...(fields && fields.length ? { fields } : {}) }
 }
 
 /** The tracking fields of a request that may not have passed validation. */
-function echoOf<K extends Operation>(raw: Request<K>): { op: K; requestId: string; revision: string } {
+function echoOf(raw: Request<Operation>): { op: Operation; requestId: string; revision: string } {
   const any = (raw ?? {}) as { op?: unknown; requestId?: unknown; revision?: unknown }
   return {
-    op: any.op as K,
+    op: any.op as Operation,
     requestId: typeof any.requestId === 'string' ? any.requestId : '',
     revision: typeof any.revision === 'string' ? any.revision : '',
   }
@@ -83,11 +84,18 @@ export function createIntelligence(options: IntelligenceOptions = {}): RunIntell
   const now = options.now ?? (() => Date.now())
   const decide = options.decide ?? decideAsk
 
-  return async function runIntelligence<K extends Operation>(raw: Request<K>): Promise<Result<K>> {
+  /**
+   * One pipeline serves all ten operations, so it works on the union of their
+   * requests. The public signature is the contract's generic one; the cast at
+   * the end is where the two meet. It is a type-level seam only: the value is
+   * exactly a Result<K> for the request that came in, and every field of it is
+   * built from that request.
+   */
+  async function run(raw: Request<Operation>): Promise<Result<Operation>> {
     const echo = echoOf(raw)
 
     // 1. The request itself, against the contract, whatever the types said.
-    let req: Request<Operation>
+    let req: AnyRequest
     try {
       req = checkRequest(raw)
     } catch (err) {
@@ -203,4 +211,6 @@ export function createIntelligence(options: IntelligenceOptions = {}): RunIntell
     }
     return failure(req, lastCode, lastRetryable, lastFields)
   }
+
+  return run as RunIntelligence
 }

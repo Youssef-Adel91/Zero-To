@@ -13,7 +13,7 @@ import { prepareConsultation } from './operations/prepareConsultation.ts'
 import { reviewAssignment } from './operations/reviewAssignment.ts'
 import { weeklyReport } from './operations/weeklyReport.ts'
 
-const HANDLERS: { [K in Operation]: Handler<K> } = {
+const HANDLERS: Record<Operation, Handler> = {
   interview,
   assessIdea,
   discoverOpportunities,
@@ -26,6 +26,6 @@ const HANDLERS: { [K in Operation]: Handler<K> } = {
   finalDecision,
 }
 
-export function handlerFor<K extends Operation>(op: K): Handler<K> {
+export function handlerFor(op: Operation): Handler {
   return HANDLERS[op]
 }
