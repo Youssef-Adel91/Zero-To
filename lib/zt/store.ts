@@ -14,9 +14,9 @@ const check = <T>(res: { data: T; error: unknown }): T => {
   return res.data
 }
 
-type Mock = { apps: Map<string, Application>; work: Work[]; messages: (Message & { userId: string; task: string })[] }
+type Mock = { apps: Map<string, Application>; work: Work[]; messages: (Message & { userId: string; task: string })[]; extra: Map<string, Extra> }
 const g = globalThis as unknown as { __zt?: Mock }
-const mock = (): Mock => (g.__zt ??= { apps: new Map(), work: [], messages: [] })
+const mock = (): Mock => (g.__zt ??= { apps: new Map(), work: [], messages: [], extra: new Map() })
 const ME = 'mock-student'
 
 export async function viewer(): Promise<{ id: string; name: string }> {
@@ -120,4 +120,33 @@ export async function addMessage(task: string, role: Message['role'], text: stri
     return
   }
   check(await db().rpc('zt_add_message', { p_task: task, p_role: role, p_text: text, p_level: level }))
+}
+
+export type ExtraKind = 'booking' | 'seat' | 'welcome' | 'contract' | 'number' | 'match' | 'membership'
+export type Extra = Record<string, string>
+
+export async function getExtra(userId: string, kind: ExtraKind): Promise<Extra | null> {
+  if (useMock) return mock().extra.get(`${userId}:${kind}`) ?? null
+  const row = check(await db().from('zt_extra').select('data').eq('user_id', userId).eq('kind', kind).maybeSingle()) as { data: Extra } | null
+  return row?.data ?? null
+}
+
+export async function putExtra(kind: ExtraKind, data: Extra) {
+  if (useMock) {
+    mock().extra.set(`${ME}:${kind}`, data)
+    return
+  }
+  check(await db().rpc('zt_put_extra', { p_kind: kind, p_data: data }))
+}
+
+/** Everything for the founder tables, drafts included. */
+export async function listAllApplications(): Promise<Application[]> {
+  if (useMock) return [...mock().apps.values()]
+  const rows = check(await db().from('zt_applications').select('*, profiles!zt_applications_user_id_fkey(full_name)').order('updated_at', { ascending: false }).limit(500)) as Record<string, any>[]
+  return rows.map((r) => toApplication(r, r.profiles?.full_name || 'مشارك'))
+}
+
+export async function listAllWork(): Promise<Work[]> {
+  if (useMock) return mock().work
+  return (check(await db().from('zt_work').select('*').order('updated_at', { ascending: false }).limit(2000)) as Record<string, any>[]).map(toWork)
 }
