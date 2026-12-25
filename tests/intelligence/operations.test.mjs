@@ -305,3 +305,25 @@ test('a fenced JSON reply is read, not refused', async () => {
   const result = await runIntelligence(request('interview', interviewInput))
   assert.equal(result.ok, true)
 })
+
+test('a correction travels with the request, and the answer may rest on it', async () => {
+  // The brief's "correction" case: the user corrects an earlier figure. The
+  // correction is a source like any other, it reaches the model, and a claim
+  // built on it is valid because its id is in this request.
+  const sources = [
+    source('s1', 'المشروع بيكسب 5000 جنيه في الشهر'),
+    source('s2', 'تصحيح: المشروع بيكسب 3000 جنيه في الشهر', 'feedback'),
+  ]
+  const { runIntelligence, calls } = run({ extracted: [claim('الدخل 3000 جنيه في الشهر', ['s2'])], missing: [], followUp: null })
+  const result = await runIntelligence(request('interview', { path: 'idea', axis: 'problem', followUpUsed: false }, sources))
+  assert.equal(result.ok, true)
+  assert.ok(calls[0].user.includes('تصحيح'), 'the correction reaches the model')
+  assert.deepEqual(result.data.extracted[0].sourceIds, ['s2'])
+})
+
+test('a claim that cites a source the request does not carry is refused', async () => {
+  const { runIntelligence } = run({ extracted: [claim('الدخل 3000 جنيه', ['s9'])], missing: [], followUp: null })
+  const result = await runIntelligence(request('interview', { path: 'idea', axis: 'problem', followUpUsed: false }))
+  assert.equal(result.ok, false)
+  assert.equal(result.code, 'invalid_output')
+})

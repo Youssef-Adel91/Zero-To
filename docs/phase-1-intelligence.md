@@ -418,7 +418,7 @@ Request (the contract's own example, trimmed):
 Result:
 
 ```json
-{"version":"1.0","op":"interview","requestId":"demo-01","revision":"r1","policyVersion":"1.0","ok":true,"data":{"extracted":[{"text":"المتقدم شاف محل بيسجل طلباته في دفتر","sourceIds":["s1"]}],"missing":[],"followUp":null},"usage":{"inputTokens":1200,"outputTokens":180,"model":"qwen3:14b"}}
+{"version":"1.0","op":"interview","requestId":"demo-01","revision":"r1","policyVersion":"1.0","ok":true,"data":{"extracted":[{"text":"المتقدم شاف محل بيسجل طلباته في دفتر","sourceIds":["s1"]}],"missing":[],"followUp":null},"usage":{"inputTokens":1200,"outputTokens":180,"model":"groq/openai/gpt-oss-120b"}}
 ```
 
 ## Example: failure
@@ -426,7 +426,7 @@ Result:
 Same request, no configuration on the server:
 
 ```json
-{"version":"1.0","op":"interview","requestId":"demo-01","revision":"r1","policyVersion":"1.0","ok":false,"code":"unavailable","retryable":false}
+{"version":"1.0","op":"interview","requestId":"demo-01","revision":"r1","policyVersion":"1.0","ok":false,"code":"unavailable","retryable":true}
 ```
 
 A broken answer from the model:
