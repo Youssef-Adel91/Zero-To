@@ -428,17 +428,17 @@ real founder, project or submission data, so it can run anywhere.
 
 ```bash
 # 1. a free local model server (Ollama shown; llama.cpp works the same way)
-ollama pull qwen2.5:3b                     # 3B Q4 fits a 12 GB laptop beside the app
+ollama pull qwen3:4b-instruct              # 4B Q4, non-thinking artifact, fits 12 GB beside the app
 
 # 2. point the library at it: the only two variables a local run needs
-export ZT_INTELLIGENCE_MODEL=qwen2.5:3b
+export ZT_INTELLIGENCE_MODEL=qwen3:4b-instruct
 export ZT_INTELLIGENCE_BASE_URL=http://localhost:11434/v1
 
 # 3. all cases, one report, each answer kept beside its verdict
 node tests/intelligence/eval-synthetic.mjs --report ./eval-report.json
 ```
 
-Windows PowerShell uses `$env:ZT_INTELLIGENCE_MODEL="qwen2.5:3b"` for the same two
+Windows PowerShell uses `$env:ZT_INTELLIGENCE_MODEL="qwen3:4b-instruct"` for the same two
 variables. A hosted free tier additionally needs `ZT_INTELLIGENCE_ALLOW_HOSTED=1`
 and `ZT_INTELLIGENCE_API_KEY`; a local endpoint needs neither and sends nothing
 off the machine.
@@ -448,7 +448,8 @@ library has no switch for it: the request it sends carries no chat-template
 argument, and a local OpenAI-compatible server has no per-request flag for it
 either. So a thinking model either needs a server-side model whose template
 disables thinking, or the 45-second budget has to cover the reasoning as well.
-A non-thinking model such as Qwen2.5 is the safe default for the first run.
+Use the explicit instruct tag: on Ollama, `qwen3:4b` is the thinking artifact
+and `qwen3:4b-instruct` is the separate non-thinking one, so the tag matters.
 Jais 3 is a thinking model: its reasoning arrives as
 `reasoning_content` while `message.content` stays empty, so the library reads an
 empty answer and reports `invalid_output`. Disable thinking at the server before
