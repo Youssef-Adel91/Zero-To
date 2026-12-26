@@ -42,10 +42,12 @@ export async function middleware(request: NextRequest) {
   if (!area) return response
 
   if (!data.user) {
+    // The gate has its own account screen.
+    if (area.prefix === '/journey') return NextResponse.redirect(new URL('/start', request.url))
     const url = new URL('/login', request.url)
     url.searchParams.set('next', path)
     // A visitor heading for the assessment has no account yet: open sign-up, not sign-in.
-    if (area.prefix === '/assess' || area.prefix === '/journey') url.searchParams.set('mode', 'signup')
+    if (area.prefix === '/assess') url.searchParams.set('mode', 'signup')
     return NextResponse.redirect(url)
   }
 

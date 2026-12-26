@@ -47,7 +47,7 @@ export async function signUpAction(_previous: AuthState, formData: FormData): Pr
   const { data, error } = await supabaseServer().auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName }, emailRedirectTo: `${origin}/auth/callback` },
+    options: { data: { full_name: fullName, phone: String(formData.get('phone') ?? '').trim().slice(0, 20) }, emailRedirectTo: `${origin}/auth/callback` },
   })
   if (error) return { error: codeFor(error.message) }
   // With email confirmation on (the Supabase default) there is no session yet.
